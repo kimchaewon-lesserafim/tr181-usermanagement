@@ -1,0 +1,27 @@
+%config {
+    // Application specific settings
+    // persistent storage location
+    rw_data_path = "${prefix}/etc/config";
+
+    // main files
+    definition_file = "${name}_definition.odl";
+    save_file = "${rw_data_path}/${name}/${name}.odl";
+    defaults_file = "${name}_defaults.odl";
+
+    sahtrace = {
+        type = "syslog",
+        level = 200
+    };
+    trace-zones = { usermngment = 200 };
+}
+
+import "mod-dmext.so";
+import "${name}.so" as "${name}";
+
+#include "mod_sahtrace.odl";
+include "${definition_file}";
+?include "${save_file}":"${defaults_file}";
+
+%define {
+    entry-point tr181-usermanagement.usermanagement_main;
+}

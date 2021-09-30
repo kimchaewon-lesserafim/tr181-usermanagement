@@ -1,0 +1,14 @@
+Format: http://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: tr181-usermanagement
+Source: https://gitlab.com/soft.at.home/plugins/tr181-management
+
+Files: *
+Copyright: 2021 SoftAtHome
+License:  Closed
+
+License: Closed
+ The information and source code contained herein is the exclusive
+ property of SoftAtHome and may not be disclosed, examined, or
+ reproduced in whole or in part without explicit written authorization
+ of the copyright owner.
+

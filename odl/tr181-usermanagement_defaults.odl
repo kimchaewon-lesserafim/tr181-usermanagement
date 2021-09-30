@@ -1,0 +1,24 @@
+%populate {
+    object Users.Role {
+        instance add(1, "admin-role", RoleName="admin", RoleID=1) {
+            parameter StaticRole = true;
+            parameter Enable = true;
+        }
+        instance add(2, "acl-role", RoleName="acl", RoleID=2) {
+            parameter StaticRole = true;
+            parameter Enable = true;
+        }
+        instance add(3, "guest-role", RoleName="guest", RoleID=3) {
+            parameter StaticRole = true;
+            parameter Enable = true;
+        }
+    }
+
+    object Users.Group {
+        instance add(1, "acl-group", Groupname="acl", GroupID=1) {
+            parameter Enable = true;
+            parameter StaticGroup = true;
+            parameter RoleParticipation = "Users.Role.cpe-acl-role.";
+        }
+    }
+}

@@ -1,0 +1,151 @@
+%define {
+    select Users {
+        /**
+         * This object contains parameters relating to the user characteristics.
+         *
+         * At most one enabled entry in this table can exist with a given value for Username,
+         * or with a given value for UserID.
+         *
+         * @version 1.0
+         */
+        %persistent object User[] {
+            counted with UserNumberOfEntries;
+
+            /**
+             * A non-volatile unique key used to reference this instance.
+             * Alias provides a mechanism for a Controller to label this instance
+             * for future reference.
+             *
+             * The following mandatory constraints MUST be reinforced:
+             *  - The value MUST NOT be empty.
+             *  - The value MUST start with a letter.
+             *  - If the value is not assigned by the Controller at creation time,
+             *    the agent MUST assign a value with a "cpe-" prefix.
+             *
+             * The value MUST NOT change once it's been assigned.
+             *
+             * @version 1.0
+             */
+            %unique %key %persistent string Alias {
+                on action validate call check_maximum_length 64;
+                on action validate call matches_regexp "^[[:alpha:]]";
+            }
+
+            /**
+             * Enables/disables this user object instance.
+             *
+             * If the User being configured is currently accessing the device
+             * then a disable MUST apply to the next user session and the current
+             * user session MUST NOT be abruptly terminated.
+             *
+             * @version 1.0
+             */
+            %persistent bool Enable = false;
+
+            /*
+             * Unique Identifier of the user. Depending on the implementation
+             * this can be the unique identifier assigned by the underlying system.
+             *
+             * @version 1.0
+             */
+            %unique %key %persistent uint32 UserID;
+
+            /**
+             * Allows this user to remotely access the UserInterface via the
+             * mechanism defined in UserInterface.RemoteAccess
+             *
+             * @version 1.0
+             */
+            %persistent bool RemoteAccessCapable = false;
+
+            /**
+             * Name of the current user. MUST NOT be an empty string for an enabled entry.
+             *
+             * @version 1.0
+             */
+            %unique %key %persistent string Username {
+                on action validate call check_maximum_length 64;
+                on action validate call check_minimum_length 1;
+            }
+
+            /**
+             * The user's password.
+             *
+             * When read, this parameter returns an empty string, regardless of
+             * the actual value.
+             *
+             * @version 1.0
+             */
+            %persistent string Password = "" {
+                on action validate call check_maximum_length 64;
+                on action read call hide_value;
+            }
+
+            /*
+             * Comma-separated list (maximum list length 1024) of strings.
+             * Each list item MUST be the Path Name of a row in the Group table.
+             * The Groups of which this User is a member.
+             *
+             * @version 1.0
+             */
+            %persistent csv_string GroupParticipation {
+                on action validate call check_maximum_length 1024;
+                on action validate call matches_regexp
+                    "(^$)|(^(Users\.Group\.[^,\.]+\.?,)*Users.Group.[^,\.]+\.?$)";
+            }
+
+            /*
+             * Comma-separated list (maximum list length 1024) of strings.
+             * Each list item MUST be the Path Name of a row in the Role table.
+             * The Roles which are assigned to this user.
+             *
+             * @version 1.0
+             */
+            %persistent csv_string RoleParticipation {
+                on action validate call check_maximum_length 1024;
+                on action validate call matches_regexp
+                    "(^$)|(^(Users\.Role\.[^,\.]+\.?,)*Users.Role.[^,\.]+\.?$)";
+            }
+
+            /*
+             * A static user is a fixed user that is always available in the system.
+             * When set to true, the user cannot be removed.
+             *
+             * @version 1.0
+             */
+            bool StaticUser = false;
+
+            /**
+             * String describing the default language for the local configuration
+             * interface, specified according to [RFC3066].
+             *
+             * If an empty string, UserInterface.CurrentLanguage is used.
+             *
+             * @version 1.0
+             */
+            %persistent string Language {
+                on action validate call check_maximum_length 16;
+                /*
+                 * Language format specified by [RFC3066], or the empty string
+                 */
+                on action validate call
+                    matches_regexp "(^$)|(^[[:alpha:]]{1,8}(-[[:alnum:]]{1,8})*$)";
+            }
+
+            /*
+             * The value MUST be the Path Name of a row in the SupportedShell table.
+             * An empty string means Shell access disabled.
+             *
+             * @version 1.0
+             */
+            %persistent string Shell {
+                on action validate call matches_regexp "^Users\.SupportedShell\.[^\.]+\.?$";
+                on action validate call check_is_object_ref;
+                on action write call set_object_ref;
+                on action destroy call destroy_object_ref;
+            }
+
+            on action del-inst call delete_instance_if_false "StaticUser";
+        }
+    }
+}

@@ -1,0 +1,78 @@
+%define {
+    select Users {
+        /*
+         * This object contains parameters relating to the characteristics of a user group.
+         *
+         * At most one enabled entry in this table can exist with a given value for
+         * Groupname, or with a given value for GroupID.
+         *
+         * @version 1.0
+         */
+        %persistent object Group[] {
+
+            /*
+             * A non-volatile handle used to reference this instance.
+             *
+             * This is intended only for use in protocol-independent "common" definitions,
+             * and MUST NOT be used in protocol-specific definitions.
+             *
+             * @version 1.0
+             */
+            %unique %key %persistent string Alias;
+
+            /*
+             * Enables/disables this group object instance.
+             *
+             * If any user which belongs to a Group which becomes disabled is
+             * currently accessing the device the the effect on that User should be
+             * as if the Group were removed from that User's GroupParticipation list.
+             *
+             * @version 1.0
+             */
+            %persistent bool Enable = false;
+
+            /*
+             * Unique identifier of the group. Depending on the implementation
+             * this can be the unique identifier assigned by the underlying system.
+             *
+             * @version 1.0
+             */
+            %unique %key %persistent uint32 GroupID;
+
+            /*
+             * Name of the group. MUST NOT be an empty string for an enabled entry.
+             *
+             * @version 1.0
+             */
+            %unique %key %persistent string Groupname {
+                on action validate call check_maximum_length 64;
+                on action validate call check_minimum_length 1;
+            }
+
+            /*
+             * Comma-separated list (maximum list length 1024) of strings.
+             * Each list item MUST be the Path Name of a row in the Role table.
+             * These Roles are assigned to any User which is member of this Group,
+             * for so long as they remain a member of the Group.
+             *
+             * @version 1.0
+             */
+            %persistent csv_string RoleParticipation {
+                on action validate call check_maximum_length 1024;
+                on action validate call matches_regexp
+                    "(^$)|(^(Users\.Role\.[^,\.]+\.?,)*Users.Role.[^,\.]+\.?$)";
+            }
+
+            /*
+             * A static group is a fixed group that is always available in the system.
+             * When set to true, the group cannot be removed.
+             *
+             * @version 1.0
+             */
+            bool StaticGroup = false;
+
+            on action del-inst call delete_instance_if_false "StaticGroup";
+
+        }
+    }
+}
