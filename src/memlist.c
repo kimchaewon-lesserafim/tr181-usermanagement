@@ -89,7 +89,7 @@ char** memlist_from_amxc_llist(const amxc_llist_t* const list) {
     size_t memlist_len = amxc_llist_size(list);
     size_t index = 0;
 
-    memlist = calloc(memlist_len + 1, sizeof(char*));
+    memlist = (char**) calloc(memlist_len + 1, sizeof(char*));
 
     amxc_llist_for_each(it, list) {
         amxc_var_t* str = amxc_var_from_llist_it(it);

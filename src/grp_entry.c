@@ -77,7 +77,7 @@ static char** strlist_dup(char** orig) {
     for(; orig[list_len] != NULL; list_len++) {
     }
 
-    duplicate = calloc(list_len + 1, sizeof(char*));
+    duplicate = (char**) calloc(list_len + 1, sizeof(char*));
 
     for(size_t i = 0; i < list_len; i++) {
         duplicate[i] = strdup(orig[i]);

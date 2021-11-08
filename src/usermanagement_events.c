@@ -155,7 +155,7 @@ static int32_t fill_userdata(userdata_t* const to_fill,
 
     const char* name = GET_CHAR(data, "name");
     if(strcmp(user_path, USER_PATH_PREFIX) == 0) {
-        buf = calloc(USER_PATH_PREFIX_LEN + strlen(name) + 1, sizeof(char));
+        buf = (char*) calloc(USER_PATH_PREFIX_LEN + strlen(name) + 1, sizeof(char));
         sprintf(buf, "Users.User.%s", name);
         user_path = buf;
     }
