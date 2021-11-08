@@ -1,3 +1,9 @@
+tr181-usermanagement (0.2.0) unstable; urgency=medium
+
+  * map users to linux users
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 08 Nov 2021 09:36:59 +0000
+
 tr181-usermanagement (0.1.0) unstable; urgency=medium
 
   * Initial release of the datamodel
