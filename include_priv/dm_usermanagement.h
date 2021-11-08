@@ -1,6 +1,8 @@
 /****************************************************************************
 **
-** Copyright (c) 2021 SoftAtHome
+** SPDX-License-Identifier: BSD-2-Clause-Patent
+**
+** SPDX-FileCopyrightText: Copyright (c) 2021 SoftAtHome
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -77,6 +79,30 @@ amxd_status_t _delete_instance_if_false(amxd_object_t* object,
                                         const amxc_var_t* const args,
                                         amxc_var_t* const retval,
                                         void* priv);
+
+void _sync_user_to_system(const char* const event_name,
+                          const amxc_var_t* event_data,
+                          UNUSED void* const priv);
+
+void _sync_group_to_system(const char* const event_name,
+                           const amxc_var_t* event_data,
+                           UNUSED void* const priv);
+
+void _edit_user_on_system(const char* const event_name,
+                          const amxc_var_t* event_data,
+                          UNUSED void* const priv);
+
+void _edit_group_on_system(const char* const event_name,
+                           const amxc_var_t* event_data,
+                           UNUSED void* const priv);
+
+void _del_user_from_system(const char* const event_name,
+                           const amxc_var_t* event_data,
+                           UNUSED void* const priv);
+
+void _del_group_from_system(const char* const event_name,
+                            const amxc_var_t* event_data,
+                            UNUSED void* const priv);
 
 
 

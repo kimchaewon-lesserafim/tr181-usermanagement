@@ -55,7 +55,21 @@ changelog:
 
 doc:
 	$(MAKE) -C doc doc
+
 	$(MAKE) -C  doc
+
+	$(eval ODLFILES += odl/tr181-usermanagement_defaults.odl)
+	$(eval ODLFILES += odl/tr181-usermanagement_definition.odl)
+	$(eval ODLFILES += odl/tr181-usermanagement_user.odl)
+	$(eval ODLFILES += odl/tr181-usermanagement_group.odl)
+	$(eval ODLFILES += odl/tr181-usermanagement_role.odl)
+	$(eval ODLFILES += odl/tr181-usermanagement_supportedshell.odl)
+	$(eval ODLFILES += odl/tr181-usermanagement.odl)
+
+	mkdir -p output/xml
+	mkdir -p output/html
+	amxo-cg -Gxml,output/xml/$(COMPONENT).xml $(or $(ODLFILES), "")
+	amxo-xml-to -x html -o output-dir=output/html -o title="$(COMPONENT)" -o version=$(VERSION) -o sub-title="Datamodel reference" output/xml/*.xml
 
 test:
 	$(MAKE) -C test run

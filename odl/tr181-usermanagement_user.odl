@@ -149,3 +149,9 @@
         }
     }
 }
+
+%populate {
+    on event "dm:instance-added" of "Users.User." call sync_user_to_system;
+    on event "dm:object-changed" of "Users.User." call edit_user_on_system;
+    on event "dm:instance-removed" of "Users.User." call del_user_from_system;
+}

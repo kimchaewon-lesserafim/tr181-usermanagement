@@ -5,7 +5,6 @@
 
     // main files
     definition_file = "${name}_definition.odl";
-    save_file = "${rw_data_path}/${name}/${name}.odl";
     defaults_file = "${name}_defaults.odl";
 
     sahtrace = {
@@ -20,7 +19,7 @@ import "${name}.so" as "${name}";
 
 #include "mod_sahtrace.odl";
 include "${definition_file}";
-?include "${save_file}":"${defaults_file}";
+&include "${defaults_file}";
 
 %define {
     entry-point tr181-usermanagement.usermanagement_main;

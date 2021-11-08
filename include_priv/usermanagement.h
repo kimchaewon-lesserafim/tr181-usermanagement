@@ -1,6 +1,8 @@
 /****************************************************************************
 **
-** Copyright (c) 2021 SoftAtHome
+** SPDX-License-Identifier: BSD-2-Clause-Patent
+**
+** SPDX-FileCopyrightText: Copyright (c) 2021 SoftAtHome
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -66,9 +68,16 @@ extern "C" {
 #endif
 
 #include <amxc/amxc.h>
+#include <amxc/amxc_macros.h>
 #include <amxp/amxp.h>
 #include <amxd/amxd_dm.h>
 #include <amxo/amxo.h>
+
+#include <debug/sahtrace.h>
+#include <debug/sahtrace_macros.h>
+#define ME "usermngment"
+#define TRACE_E_OOF(name) \
+    SAH_TRACEZ_ERROR(ME, "Failed to allocate '%s': Out Of Memory", name)
 
 amxd_dm_t* usermanagement_get_dm(void);
 

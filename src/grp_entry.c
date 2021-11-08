@@ -1,0 +1,279 @@
+/****************************************************************************
+**
+** SPDX-License-Identifier: BSD-2-Clause-Patent
+**
+** SPDX-FileCopyrightText: Copyright (c) 2021 SoftAtHome
+**
+** Redistribution and use in source and binary forms, with or
+** without modification, are permitted provided that the following
+** conditions are met:
+**
+** 1. Redistributions of source code must retain the above copyright
+** notice, this list of conditions and the following disclaimer.
+**
+** 2. Redistributions in binary form must reproduce the above
+** copyright notice, this list of conditions and the following
+** disclaimer in the documentation and/or other materials provided
+** with the distribution.
+**
+** Subject to the terms and conditions of this license, each
+** copyright holder and contributor hereby grants to those receiving
+** rights under this license a perpetual, worldwide, non-exclusive,
+** no-charge, royalty-free, irrevocable (except for failure to
+** satisfy the conditions of this license) patent license to make,
+** have made, use, offer to sell, sell, import, and otherwise
+** transfer this software, where such license applies only to those
+** patent claims, already acquired or hereafter acquired, licensable
+** by such copyright holder or contributor that are necessarily
+** infringed by:
+**
+** (a) their Contribution(s) (the licensed copyrights of copyright
+** holders and non-copyrightable additions of contributors, in
+** source or binary form) alone; or
+**
+** (b) combination of their Contribution(s) with the work of
+** authorship to which such Contribution(s) was added by such
+** copyright holder or contributor, if, at the time the Contribution
+** is added, such addition causes such combination to be necessarily
+** infringed. The patent license shall not apply to any other
+** combinations which include the Contribution.
+**
+** Except as expressly stated above, no rights or licenses from any
+** copyright holder or contributor is granted under this license,
+** whether expressly, by implication, estoppel or otherwise.
+**
+** DISCLAIMER
+**
+** THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
+** CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
+** INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+** MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+** DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDERS OR
+** CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+** SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+** LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF
+** USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED
+** AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+** LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN
+** ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+** POSSIBILITY OF SUCH DAMAGE.
+**
+****************************************************************************/
+#ifndef _GNU_SOURCE
+#define _GNU_SOURCE
+#endif
+
+#include "grp_entry.h"
+
+#include <stdlib.h>
+#include <grp.h>
+#include <errno.h>
+#include <string.h>
+
+static char** strlist_dup(char** orig) {
+    size_t list_len = 0;
+    char** duplicate = NULL;
+
+    for(; orig[list_len] != NULL; list_len++) {
+    }
+
+    duplicate = calloc(list_len + 1, sizeof(char*));
+
+    for(size_t i = 0; i < list_len; i++) {
+        duplicate[i] = strdup(orig[i]);
+    }
+
+    return duplicate;
+}
+
+static void strlist_del(char** to_delete) {
+    if(to_delete == NULL) {
+        return;
+    }
+    for(size_t i = 0; to_delete[i] != NULL; i++) {
+        free(to_delete[i]);
+    }
+    free(to_delete);
+}
+
+static void grp_entry_set_grent(grp_entry_t* p_this,
+                                group_sys_t* p_new_entry,
+                                bool should_be_freed) {
+    if(p_this->m_free_grent && (p_this->mp_grent != NULL)) {
+        strlist_del(p_this->mp_grent->gr_mem);
+        free(p_this->mp_grent->gr_name);
+        free(p_this->mp_grent->gr_passwd);
+        free(p_this->mp_grent);
+    }
+    p_this->mp_grent = p_new_entry;
+    p_this->m_free_grent = should_be_freed;
+}
+
+static int32_t grp_entry_entry_get_next(db_entry_t* p_this, bool* p_entry_found) {
+    grp_entry_t* grp_entry = (grp_entry_t*) p_this;
+
+    *p_entry_found = false;
+    errno = 0;
+    grp_entry_set_grent(grp_entry, getgrent(), false);
+    if((grp_entry->mp_grent == NULL) && (errno != 0)) {
+        return -1;
+    }
+    if(grp_entry->mp_grent != NULL) {
+        *p_entry_found = true;
+    }
+    return 0;
+}
+
+static int32_t grp_entry_entry_put(db_entry_t* p_this) {
+    grp_entry_t* grp_entry = (grp_entry_t*) p_this;
+
+    return putgrent(grp_entry->mp_grent, grp_entry->m_db_entry.mp_output_file);
+}
+
+static bool grp_entry_entry_matches(const db_entry_t* p_this, const amxc_var_t* p_data) {
+    grp_entry_t* grp_entry = (grp_entry_t*) p_this;
+    uint32_t gid = GET_UINT32(p_data, GROUPID_NAME);
+    const char* groupname = GET_CHAR(p_data, GROUPNAME_NAME);
+
+    if(grp_entry->mp_grent->gr_gid == gid) {
+        return true;
+    }
+    if((groupname != NULL) && (strcmp(grp_entry->mp_grent->gr_name, groupname) == 0)) {
+        return true;
+    }
+    return false;
+}
+
+static int32_t grp_entry_entry_update(db_entry_t* p_this, const amxc_var_t* p_data) {
+    grp_entry_t* const grp_entry = (grp_entry_t*) p_this;
+    group_sys_t* const new_group = (group_sys_t*) calloc(1, sizeof(group_sys_t));
+    uint32_t new_group_id = GET_UINT32(p_data, GROUPID_NAME);
+    char* const new_group_name = strdup(GET_CHAR(p_data, GROUPNAME_NAME));
+    const amxc_var_t* new_group_memlist_var = amxc_var_get_key(p_data,
+                                                               GROUPMEMLIST_NAME,
+                                                               AMXC_VAR_FLAG_DEFAULT);
+    const amxc_llist_t* const new_group_memlist = amxc_var_constcast(amxc_llist_t,
+                                                                     new_group_memlist_var);
+    const char* const password = GET_CHAR(p_data, GROUPPASSWD_NAME);
+
+    new_group->gr_gid = new_group_id;
+    new_group->gr_name = new_group_name;
+
+    if(new_group_memlist != NULL) {
+        new_group->gr_mem = memlist_from_amxc_llist(new_group_memlist);
+    } else {
+        new_group->gr_mem = strlist_dup(grp_entry->mp_grent->gr_mem);
+    }
+
+    if(password != NULL) {
+        new_group->gr_passwd = strdup(crypt(password, "$6$ab"));
+    } else {
+        new_group->gr_passwd = strdup(grp_entry->mp_grent->gr_passwd);
+    }
+    grp_entry_set_grent(grp_entry, new_group, true);
+    return 0;
+}
+
+static int32_t grp_entry_entry_create_new(db_entry_t* p_this, const amxc_var_t* p_data) {
+    grp_entry_t* const grp_entry = (grp_entry_t*) p_this;
+    group_sys_t* const new_group = (group_sys_t*) calloc(1, sizeof(group_sys_t));
+    uint32_t new_group_id = GET_UINT32(p_data, GROUPID_NAME);
+    char* const new_group_name = strdup(GET_CHAR(p_data, GROUPNAME_NAME));
+    const amxc_var_t* new_group_memlist_var = amxc_var_get_key(p_data,
+                                                               GROUPMEMLIST_NAME,
+                                                               AMXC_VAR_FLAG_DEFAULT);
+    const amxc_llist_t* const new_group_memlist = amxc_var_constcast(amxc_llist_t,
+                                                                     new_group_memlist_var);
+    const char* const password = GET_CHAR(p_data, GROUPPASSWD_NAME);
+
+
+    new_group->gr_gid = new_group_id;
+    new_group->gr_name = new_group_name;
+
+    if(new_group_memlist != NULL) {
+        new_group->gr_mem = memlist_from_amxc_llist(new_group_memlist);
+    } else {
+        new_group->gr_mem = NULL;
+    }
+
+    if(password != NULL) {
+        new_group->gr_passwd = strdup(crypt("$6$ab", password));
+    } else {
+        new_group->gr_passwd = strdup("x");
+    }
+
+    grp_entry_set_grent(grp_entry, new_group, true);
+
+    return 0;
+}
+
+static int32_t grp_entry_stream_open(UNUSED db_entry_t* p_this) {
+    errno = 0;
+    setgrent();
+    if(errno != 0) {
+        return -1;
+    }
+    return 0;
+}
+
+static int32_t grp_entry_stream_close(UNUSED db_entry_t* p_this) {
+    errno = 0;
+    endgrent();
+    if(errno != 0) {
+        return -1;
+    }
+    return 0;
+}
+
+static int32_t grp_entry_stream_reset(UNUSED db_entry_t* p_this) {
+    errno = 0;
+    setgrent();
+    if(errno != 0) {
+        return -1;
+    }
+    return 0;
+}
+
+static void grp_entry_clean(db_entry_t* p_this) {
+    grp_entry_t* grp_entry = (grp_entry_t*) p_this;
+
+    db_entry_clean(p_this);
+
+    grp_entry_set_grent(grp_entry, NULL, false);
+}
+
+static void grp_entry_delete(db_entry_t* p_this) {
+    grp_entry_clean(p_this);
+    free(p_this);
+}
+
+static const vtable_t grp_vtable = {
+    .entry_get_next = &grp_entry_entry_get_next,
+    .entry_put = &grp_entry_entry_put,
+    .entry_matches = &grp_entry_entry_matches,
+    .entry_update = &grp_entry_entry_update,
+    .entry_create = &grp_entry_entry_create_new,
+    .stream_open = &grp_entry_stream_open,
+    .stream_close = &grp_entry_stream_close,
+    .stream_reset = &grp_entry_stream_reset,
+    .del = &grp_entry_delete
+};
+
+static int32_t grp_entry_init(grp_entry_t* p_this, const char* const p_filename) {
+    db_entry_init((db_entry_t*) p_this, p_filename);
+
+    p_this->mp_grent = NULL;
+    p_this->m_free_grent = false;
+
+    p_this->m_db_entry.mp_vtable = &grp_vtable;
+
+    return 0;
+}
+
+grp_entry_t* grp_entry_new(const char* const p_filename) {
+    grp_entry_t* new_entry = (grp_entry_t*) calloc(1, sizeof(grp_entry_t));
+
+    grp_entry_init(new_entry, p_filename);
+
+    return new_entry;
+}

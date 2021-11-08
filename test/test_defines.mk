@@ -3,7 +3,7 @@ MACHINE = $(shell $(CC) -dumpmachine)
 SRCDIR = $(realpath ../../src)
 OBJDIR = $(realpath ../../output/$(MACHINE)/coverage)
 INCDIR = $(realpath ../../include_priv)
-MOCK_SRCDIR = $(realpath ../common/)
+MOCK_SRCDIR = $(realpath ../common-tests/)
 
 HEADERS = $(wildcard $(INCDIR)/*.h)
 SOURCES = $(wildcard $(SRCDIR)/*.c)
@@ -18,5 +18,5 @@ CFLAGS += -Werror -Wall -Wextra -Wno-attributes\
 
 LDFLAGS += -fkeep-inline-functions -fkeep-static-functions \
 		   $(shell pkg-config --libs cmocka) \
-		   -lamxc -lamxp -lamxd -lamxo -lamxb \
-		   -lsahtrace -ldl -lpthread
+		   -lamxc -lamxp -lamxd -lamxo \
+		   -lsahtrace -ldl -lpthread -lcrypt

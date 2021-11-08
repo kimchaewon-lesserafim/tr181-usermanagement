@@ -58,9 +58,48 @@
 **
 ****************************************************************************/
 
+#include "test_main.h"
+#include <stdarg.h>
+#include <setjmp.h>
+#include <stdlib.h>
+#include <cmocka.h>
+
+#include "usermanagement_sysconf.h"
+
+int test_setup(UNUSED void** state) {
+    return 0;
+}
+
+int test_teardown(UNUSED void** state) {
+    return 0;
+}
+
+void test_memleaks(UNUSED void** state) {
+    userdata_t userdata;
+    groupdata_t groupdata;
+    gid_t group_id = 555;
+
+    groupdata.group_id = group_id;
+    groupdata.groupname = "testgroup";
+
+    userdata.user_id = 666;
+    userdata.username = "testuser";
+    userdata.password = "password";
+    userdata.shell_path = "/bin/true";
+    userdata.primary_group_id = group_id;
+    userdata.all_group_ids_list.size = 1;
+    userdata.all_group_ids_list.list = &group_id;
+
+    assert_int_equal(sysconf_add_group(&groupdata), 0);
+    assert_int_equal(sysconf_add_user(&userdata), 0);
+    assert_int_equal(sysconf_del_user(&userdata), 0);
+    assert_int_equal(sysconf_del_group(&groupdata), 0);
+    return;
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
-        cmocka_unit_test(null_test_success),
+        cmocka_unit_test(test_memleaks),
     };
 
     return cmocka_run_group_tests(tests, test_setup, test_teardown);

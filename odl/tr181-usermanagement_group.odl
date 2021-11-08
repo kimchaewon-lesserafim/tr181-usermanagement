@@ -76,3 +76,9 @@
         }
     }
 }
+
+%populate {
+    on event "dm:instance-added" of "Users.Group." call sync_group_to_system;
+    on event "dm:object-changed" of "Users.Group" call edit_group_on_system;
+    on event "dm:instance-removed" of "Users.Group." call del_group_from_system;
+}
