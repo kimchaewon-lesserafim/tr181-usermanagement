@@ -78,6 +78,10 @@ amxo_parser_t* usernamagement_get_parser(void) {
     return app.odlparser;
 }
 
+amxd_object_t* usermanagement_get_root(void) {
+    return amxd_dm_get_root(app.datamodel);
+}
+
 int _usermanagement_main(int reason, amxd_dm_t* dm, amxo_parser_t* parser) {
     switch(reason) {
     case AMXO_START: {

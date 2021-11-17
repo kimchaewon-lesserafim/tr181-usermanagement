@@ -59,9 +59,6 @@
 ** POSSIBILITY OF SUCH DAMAGE.
 **
 ****************************************************************************/
-#ifndef _GNU_SOURCE
-#define _GNU_SOURCE
-#endif
 #include "memlist.h"
 
 #include <stdlib.h>
@@ -86,10 +83,16 @@ amxc_llist_t* memlist_to_amxc_llist(char** list) {
 
 char** memlist_from_amxc_llist(const amxc_llist_t* const list) {
     char** memlist = NULL;
-    size_t memlist_len = amxc_llist_size(list);
+    size_t memlist_len = 0;
     size_t index = 0;
 
+    if(list == NULL) {
+        goto leave;
+    }
+
+    memlist_len = amxc_llist_size(list);
     memlist = (char**) calloc(memlist_len + 1, sizeof(char*));
+    when_null_oom(memlist, leave, "memlist");
 
     amxc_llist_for_each(it, list) {
         amxc_var_t* str = amxc_var_from_llist_it(it);
@@ -98,5 +101,6 @@ char** memlist_from_amxc_llist(const amxc_llist_t* const list) {
         index++;
     }
 
+leave:
     return memlist;
 }

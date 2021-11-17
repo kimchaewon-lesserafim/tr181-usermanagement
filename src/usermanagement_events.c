@@ -66,10 +66,9 @@
 #include "usermanagement_util.h"
 
 #include <amxd/amxd_object.h>
+#include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
-
-#include <stdlib.h>
 
 #define INSTANCE_ADDED_EVENT_NAME "dm:instance-added"
 #define INSTANCE_REMOVED_EVENT_NAME "dm:instance-removed"
@@ -87,35 +86,27 @@
                        got);
 
 
-static int32_t fill_userdata_groups(gid_list_t* const p_to_fill,
-                                    amxd_object_t* p_root_object,
-                                    amxc_llist_t* p_user_groups) {
+static int32_t fill_userdata_groups(userdata_t* const p_to_fill,
+                                    const amxc_var_t* const group_path_csvlist) {
     int32_t retval = -1;
-    p_to_fill->list = (gid_t*) calloc(amxc_llist_size(p_user_groups), sizeof(gid_t));
+    amxd_object_t* p_root_object = usermanagement_get_root();
+
+    amxc_llist_t* p_user_groups = amxc_var_dyncast(amxc_llist_t, group_path_csvlist);
+    p_to_fill->all_group_ids.list = (gid_t*) calloc(amxc_llist_size(p_user_groups), sizeof(gid_t));
     size_t i = 0;
 
     amxc_llist_iterate(it, p_user_groups) {
         amxd_status_t status = amxd_status_ok;
-        bool group_is_system_group = false;
         const amxc_var_t* const group_path_variant = amxc_var_from_llist_it(it);
-        amxc_var_t group_parameters;
         amxd_object_t* const group_object = amxd_object_findf(p_root_object,
                                                               "%s",
                                                               GET_CHAR(group_path_variant,
                                                                        NULL));
 
-        amxc_var_init(&group_parameters);
-        amxd_object_get_params(group_object, &group_parameters, amxd_dm_access_private);
-        group_is_system_group = is_system_group(&group_parameters);
-        amxc_var_clean(&group_parameters);
-        if(!group_is_system_group) {
-            continue;
-        }
-
-        p_to_fill->list[i] = amxd_object_get_value(uint32_t,
-                                                   group_object,
-                                                   "GroupID",
-                                                   &status);
+        p_to_fill->all_group_ids.list[i] = amxd_object_get_value(uint32_t,
+                                                                 group_object,
+                                                                 "GroupID",
+                                                                 &status);
         if(status != amxd_status_ok) {
             SAH_TRACEZ_ERROR(ME, "Failed to fetch ID of Group form datamodel");
             goto leave;
@@ -128,15 +119,31 @@ static int32_t fill_userdata_groups(gid_list_t* const p_to_fill,
         goto leave;
     }
 
-    p_to_fill->size = i;
-
+    p_to_fill->all_group_ids.size = i;
+    p_to_fill->primary_group_id = p_to_fill->all_group_ids.list[0];
     retval = 0;
 
 leave:
+    if(p_user_groups != NULL) {
+        delete_llist_and_contents(&p_user_groups);
+        p_user_groups = NULL;
+    }
     if(retval != 0) {
-        free(p_to_fill->list);
+        free(p_to_fill->all_group_ids.list);
     }
     return retval;
+}
+
+static int32_t fill_userdata_shell(userdata_t* p_to_fill, const amxc_var_t* const p_shell_path) {
+    if((p_to_fill == NULL) || (p_shell_path == NULL)) {
+        return -1;
+    }
+    amxd_object_t* p_shell_object;
+    p_shell_object = amxd_object_findf(usermanagement_get_root(),
+                                       "%s",
+                                       GET_CHAR(p_shell_path, NULL));
+    p_to_fill->shell_path = GET_CHAR(amxd_object_get_param_value(p_shell_object, "Name"), NULL);
+    return 0;
 }
 
 static int32_t fill_userdata(userdata_t* const to_fill,
@@ -146,12 +153,11 @@ static int32_t fill_userdata(userdata_t* const to_fill,
                                                                 "parameters",
                                                                 AMXC_VAR_FLAG_DEFAULT);
     const char* user_path = GET_CHAR(data, "object");
-    const char* user_shell_path = NULL;
     char* buf = NULL;
     amxd_object_t* root_object = NULL;
     amxd_object_t* user_object = NULL;
-    amxd_object_t* shell_object = NULL;
-    amxc_llist_t* user_groups_llist = NULL;
+    const amxc_var_t* p_shell_path = NULL;
+    const amxc_var_t* user_group_csvlist = NULL;
 
     const char* name = GET_CHAR(data, "name");
     if(strcmp(user_path, USER_PATH_PREFIX) == 0) {
@@ -164,33 +170,28 @@ static int32_t fill_userdata(userdata_t* const to_fill,
     user_object = amxd_object_findf(root_object, "%s", user_path);
     to_fill->user_id = GET_UINT32(user_parameters, "UserID");
     to_fill->username = GET_CHAR(user_parameters, "Username");
-    to_fill->password = GET_CHAR(amxd_object_get_param_value(user_object, "Password"), NULL);
+    to_fill->password = GET_CHAR(amxd_object_get_param_value(user_object, "Password"),
+                                 NULL);
 
-    user_shell_path = GET_CHAR(user_parameters, "Shell");
-    shell_object = amxd_object_findf(root_object, "%s", user_shell_path);
-    to_fill->shell_path = GET_CHAR(amxd_object_get_param_value(shell_object, "Name"), NULL);
+    p_shell_path = amxc_var_get_key(user_parameters,
+                                    "Shell",
+                                    AMXC_VAR_FLAG_DEFAULT);
+    when_failed_trace(fill_userdata_shell(to_fill, p_shell_path),
+                      leave,
+                      ERROR,
+                      "Failed to fill Shell of User");
 
-    user_groups_llist = amxc_var_dyncast(amxc_llist_t,
-                                         amxc_var_get_key(user_parameters,
-                                                          "GroupParticipation",
-                                                          AMXC_VAR_FLAG_DEFAULT));
-
-    if(fill_userdata_groups(&to_fill->all_group_ids_list,
-                            root_object,
-                            user_groups_llist) != 0) {
+    user_group_csvlist = amxc_var_get_key(user_parameters,
+                                          "GroupParticipation",
+                                          AMXC_VAR_FLAG_DEFAULT);
+    if(fill_userdata_groups(to_fill, user_group_csvlist) != 0) {
         SAH_TRACEZ_ERROR(ME, "Failed to fill Groups of User");
         goto leave;
     }
 
-    to_fill->primary_group_id = to_fill->all_group_ids_list.list[0];
-
     retval = 0;
 
 leave:
-    if(user_groups_llist != NULL) {
-        delete_llist_and_contents(&user_groups_llist);
-        user_groups_llist = NULL;
-    }
     if(buf != NULL) {
         free(buf);
         buf = NULL;
@@ -198,11 +199,34 @@ leave:
     return retval;
 }
 
+static int32_t fill_userdata_edit(userdata_t* p_to_fill,
+                                  const char* const field_name,
+                                  const amxc_var_t* const p_value) {
+    const amxc_var_t* p_new_value_var;
+
+    if((p_to_fill == NULL) || (field_name == NULL) || (p_value == NULL)) {
+        return -1;
+    }
+
+    p_new_value_var = amxc_var_get_key(p_value, "to", AMXC_VAR_FLAG_DEFAULT);
+
+    if(strcmp(field_name, "Password") == 0) {
+        p_to_fill->password = GET_CHAR(p_new_value_var, NULL);
+    } else if(strcmp(field_name, "GroupParticipation") == 0) {
+        fill_userdata_groups(p_to_fill, p_new_value_var);
+    } else if(strcmp(field_name, "Shell") == 0) {
+        fill_userdata_shell(p_to_fill, p_new_value_var);
+    } else {
+        return -1;
+    }
+    return 0;
+}
+
 static void clean_userdata(userdata_t* const to_clean) {
     if(to_clean == NULL) {
         return;
     }
-    free(to_clean->all_group_ids_list.list);
+    free(to_clean->all_group_ids.list);
 }
 
 static int32_t fill_groupdata(groupdata_t* const to_fill,
@@ -225,10 +249,6 @@ void _sync_user_to_system(const char* const event_name,
     if(strcmp(event_name, INSTANCE_ADDED_EVENT_NAME) != 0) {
         TRACE_W_WKOE(INSTANCE_ADDED_EVENT_NAME, event_name);
         return;
-    }
-
-    if(!is_system_user(GET_ARG(event_data, "parameters"))) {
-        goto leave;
     }
 
     if(fill_userdata(&userdata, event_data) != 0) {
@@ -258,10 +278,6 @@ void _sync_group_to_system(const char* const event_name,
         return;
     }
 
-    if(!is_system_group(GET_ARG(event_data, "parameters"))) {
-        return;
-    }
-
     fill_groupdata(&group_data, event_data);
 
     if(sysconf_add_group(&group_data) != 0) {
@@ -269,14 +285,17 @@ void _sync_group_to_system(const char* const event_name,
     }
 }
 
+static inline bool userdata_is_empty(const userdata_t user_data) {
+    return user_data.password == NULL &&
+           user_data.shell_path == NULL &&
+           user_data.all_group_ids.list == NULL;
+}
+
 void _edit_user_on_system(const char* const event_name,
                           const amxc_var_t* event_data,
                           UNUSED void* const priv) {
     userdata_t userdata;
-    amxc_var_t* object_parameters = NULL;
-    amxc_var_t* event_data_copy = NULL;
-    amxc_var_t* old_event_data_params = NULL;
-    amxd_object_t* user_object = NULL;
+    amxd_object_t* p_user_object = NULL;
 
     TRACE_I_EVENT("edit_user_on_system", event_name);
 
@@ -285,30 +304,29 @@ void _edit_user_on_system(const char* const event_name,
         return;
     }
 
-    user_object = amxd_object_findf(amxd_dm_get_root(usermanagement_get_dm()),
-                                    "%s",
-                                    GET_CHAR(event_data, "path"));
+    p_user_object = amxd_object_findf(amxd_dm_get_root(usermanagement_get_dm()),
+                                      "%s",
+                                      GET_CHAR(event_data, "path"));
 
-    amxc_var_new(&event_data_copy);
-    amxc_var_copy(event_data_copy, event_data);
+    userdata.user_id = GET_UINT32(amxd_object_get_param_value(p_user_object, "UserID"), NULL);
+    userdata.username = GET_CHAR(amxd_object_get_param_value(p_user_object, "Username"), NULL);
+    userdata.password = NULL;
+    userdata.shell_path = NULL;
+    userdata.primary_group_id = 0;
+    userdata.all_group_ids.size = 0;
+    userdata.all_group_ids.list = NULL;
 
-    old_event_data_params = amxc_var_take_key(event_data_copy, "parameters");
-    amxc_var_delete(&old_event_data_params);
+    const amxc_htable_t* p_parameters = amxc_var_constcast(amxc_htable_t, GETP_ARG(event_data, "parameters"));
+    amxc_htable_for_each(hit, p_parameters) {
+        const amxc_var_t* p_parameter_value = amxc_var_from_htable_it(hit);
+        const char* const parameter_name = amxc_htable_it_get_key(hit);
 
-    amxc_var_new(&object_parameters);
-    amxd_object_get_params(user_object, object_parameters, amxd_dm_access_private);
-
-    amxc_var_set_key(event_data_copy,
-                     "parameters",
-                     object_parameters,
-                     AMXC_VAR_FLAG_DEFAULT);
-
-    if(!is_system_user(object_parameters)) {
-        goto leave;
+        if(fill_userdata_edit(&userdata, parameter_name, p_parameter_value) != 0) {
+            return;
+        }
     }
 
-    if(fill_userdata(&userdata, event_data_copy) != 0) {
-        SAH_TRACEZ_ERROR(ME, "Failed to fill user data");
+    if(userdata_is_empty(userdata)) {
         return;
     }
 
@@ -318,32 +336,7 @@ void _edit_user_on_system(const char* const event_name,
 
     clean_userdata(&userdata);
 
-leave:
-    amxc_var_delete(&event_data_copy);
     return;
-}
-
-void _edit_group_on_system(const char* const event_name,
-                           const amxc_var_t* event_data,
-                           UNUSED void* const priv) {
-    groupdata_t groupdata;
-
-    TRACE_I_EVENT("edit_group_on_system", event_name);
-
-    if(strcmp(event_name, OBJECT_CHANGED_EVENT_NAME) != 0) {
-        TRACE_W_WKOE(OBJECT_CHANGED_EVENT_NAME, event_name);
-        return;
-    }
-
-    if(!is_system_group(GET_ARG(event_data, "parameters"))) {
-        return; // nothing to edit
-    }
-
-    fill_groupdata(&groupdata, event_data);
-
-    if(sysconf_edit_group(&groupdata) != 0) {
-        SAH_TRACEZ_ERROR(ME, "Failed to edit Group on system");
-    }
 }
 
 void _del_user_from_system(const char* const event_name,
@@ -356,10 +349,6 @@ void _del_user_from_system(const char* const event_name,
     if(strcmp(event_name, INSTANCE_REMOVED_EVENT_NAME) != 0) {
         TRACE_W_WKOE(INSTANCE_REMOVED_EVENT_NAME, event_name);
         return;
-    }
-
-    if(!is_system_user(GET_ARG(event_data, "parameters"))) {
-        return; // nothing to delete
     }
 
     if(fill_userdata(&userdata, event_data) != 0) {
@@ -383,10 +372,6 @@ void _del_group_from_system(const char* const event_name,
 
     if(strcmp(event_name, INSTANCE_REMOVED_EVENT_NAME) != 0) {
         TRACE_W_WKOE(INSTANCE_REMOVED_EVENT_NAME, event_name);
-        return;
-    }
-
-    if(!is_system_group(GET_ARG(event_data, "parameters"))) {
         return;
     }
 

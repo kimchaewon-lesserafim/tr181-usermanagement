@@ -69,8 +69,7 @@ extern "C" {
 #include <stdint.h>
 #include <stdio.h>
 
-#include <amxc/amxc.h>
-#include <amxc/amxc_macros.h>
+#include "usermanagement.h"
 
 struct _vtable_t;
 
@@ -87,7 +86,7 @@ typedef int32_t (* entry_create_new_fn_t)(db_entry_t*, const amxc_var_t*);
 typedef int32_t (* stream_open_fn_t)(db_entry_t*);
 typedef int32_t (* stream_close_fn_t)(db_entry_t*);
 typedef int32_t (* stream_reset_fn_t)(db_entry_t*);
-typedef void (* delete_fn_t)(db_entry_t*);
+typedef void (* clean_fn_t)(db_entry_t*);
 
 typedef struct _vtable_t {
     entry_get_next_fn_t entry_get_next;
@@ -98,7 +97,7 @@ typedef struct _vtable_t {
     stream_open_fn_t stream_open;
     stream_close_fn_t stream_close;
     stream_reset_fn_t stream_reset;
-    delete_fn_t del;
+    clean_fn_t clean;
 } vtable_t;
 
 db_entry_t* db_entry_new(const char* const p_filename);
@@ -111,6 +110,9 @@ bool db_entry_entry_matches(const db_entry_t* p_this, const amxc_var_t* p_data);
 bool db_entry_entry_matches_any(const db_entry_t* p_this, const amxc_llist_t* p_data_list);
 bool db_entry_entry_matches_all(const db_entry_t* p_this, const amxc_llist_t* p_data_list);
 uint32_t db_entry_entry_matches_count(const db_entry_t* p_this, const amxc_llist_t* p_data_list);
+int32_t db_entry_matches_any_entry(db_entry_t* p_this, const amxc_var_t* p_data, bool* p_result);
+int32_t db_entry_matches_all_entries(db_entry_t* p_this, const amxc_var_t* p_data, bool* p_result);
+int32_t db_entry_matching_entry_count(db_entry_t* p_this, const amxc_var_t* p_data, uint32_t* p_result);
 int32_t db_entry_entry_update(db_entry_t* p_this, const amxc_var_t* p_data);
 int32_t db_entry_entry_create_new(db_entry_t* p_this, const amxc_var_t* p_data);
 int32_t db_entry_stream_open(db_entry_t* p_this);

@@ -66,7 +66,7 @@
 extern "C" {
 #endif
 
-#include <amxc/amxc.h>
+#include "usermanagement.h"
 
 amxc_llist_t* memlist_to_amxc_llist(char** list);
 char** memlist_from_amxc_llist(const amxc_llist_t* const list);

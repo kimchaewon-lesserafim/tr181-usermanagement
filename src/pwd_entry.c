@@ -59,10 +59,6 @@
 ** POSSIBILITY OF SUCH DAMAGE.
 **
 ****************************************************************************/
-#ifndef _GNU_SOURCE
-#define _GNU_SOURCE
-#endif
-
 #include "pwd_entry.h"
 
 #include <stdlib.h>
@@ -91,27 +87,44 @@ static void pwd_entry_set_pwent(pwd_entry_t* p_this,
 }
 
 static int32_t pwd_entry_entry_get_next(db_entry_t* p_this, bool* p_entry_found) {
+    SAH_TRACE_IN();
+    int32_t retval = -1;
     pwd_entry_t* pwd_entry = (pwd_entry_t*) p_this;
 
     *p_entry_found = false;
     errno = 0;
     pwd_entry_set_pwent(pwd_entry, getpwent(), false);
-    if((pwd_entry->mp_pwent == NULL) && (errno != 0)) {
-        return -1;
-    }
+    when_true_trace((pwd_entry->mp_pwent == NULL) && (errno != 0),
+                    leave,
+                    ERROR,
+                    "Failed to open passwd entry: %s",
+                    strerror(errno));
     if(pwd_entry->mp_pwent != NULL) {
         *p_entry_found = true;
     }
-    return 0;
+    retval = 0;
+leave:
+    return retval;
 }
 
 static int32_t pwd_entry_entry_put(db_entry_t* p_this) {
+    SAH_TRACE_IN();
+    int32_t retval = -1;
     pwd_entry_t* pwd_entry = (pwd_entry_t*) p_this;
 
-    return putpwent(pwd_entry->mp_pwent, pwd_entry->m_db_entry.mp_output_file);
+    when_failed_trace(putpwent(pwd_entry->mp_pwent, pwd_entry->m_db_entry.mp_output_file),
+                      leave,
+                      ERROR,
+                      "Failed to store passwd database entry: %s",
+                      strerror(errno));
+
+    retval = 0;
+leave:
+    return retval;
 }
 
 static bool pwd_entry_entry_matches(const db_entry_t* p_this, const amxc_var_t* p_data) {
+    SAH_TRACE_IN();
     pwd_entry_t* pwd_entry = (pwd_entry_t*) p_this;
 
     uint32_t user_id = GET_UINT32(p_data, USERID_NAME);
@@ -127,6 +140,7 @@ static bool pwd_entry_entry_matches(const db_entry_t* p_this, const amxc_var_t* 
 }
 
 static int32_t pwd_entry_entry_update(db_entry_t* p_this, const amxc_var_t* p_data) {
+    SAH_TRACE_IN();
     pwd_entry_t* pwd_entry = (pwd_entry_t*) p_this;
     passwd_sys_t* new_pwent = (passwd_sys_t*) calloc(1, sizeof(passwd_sys_t));
 
@@ -151,7 +165,7 @@ static int32_t pwd_entry_entry_update(db_entry_t* p_this, const amxc_var_t* p_da
     }
 
     if(data_contains_grp) {
-        new_pwent->pw_gid = group_id; // bad
+        new_pwent->pw_gid = group_id;
     } else {
         new_pwent->pw_gid = pwd_entry->mp_pwent->pw_gid;
     }
@@ -168,6 +182,7 @@ static int32_t pwd_entry_entry_update(db_entry_t* p_this, const amxc_var_t* p_da
 }
 
 static int32_t pwd_entry_entry_create_new(db_entry_t* p_this, const amxc_var_t* p_data) {
+    SAH_TRACE_IN();
     pwd_entry_t* pwd_entry = (pwd_entry_t*) p_this;
     passwd_sys_t* new_pwent = (passwd_sys_t*) calloc(1, sizeof(passwd_sys_t));
 
@@ -201,45 +216,39 @@ static int32_t pwd_entry_entry_create_new(db_entry_t* p_this, const amxc_var_t* 
 }
 
 static int32_t pwd_entry_stream_open(UNUSED db_entry_t* p_this) {
-    errno = 0;
+    SAH_TRACE_IN();
+
     setpwent();
-    if(errno != 0) {
-        return -1;
-    }
+
     return 0;
 }
 
 static int32_t pwd_entry_stream_close(UNUSED db_entry_t* p_this) {
-    errno = 0;
+    SAH_TRACE_IN();
+
     endpwent();
-    if(errno != 0) {
-        return -1;
-    }
+
     return 0;
 }
 
 static int32_t pwd_entry_stream_reset(UNUSED db_entry_t* p_this) {
-    errno = 0;
+    SAH_TRACE_IN();
+
     setpwent();
-    if(errno != 0) {
-        return -1;
-    }
+
     return 0;
 }
 
 static void pwd_entry_clean(db_entry_t* p_this) {
+    SAH_TRACE_IN();
     pwd_entry_t* pwd_entry = (pwd_entry_t*) p_this;
 
     db_entry_clean(p_this);
 
+    endpwent();
     pwd_entry_set_pwent(pwd_entry, NULL, false);
 
     ulckpwdf();
-}
-
-static void pwd_entry_delete(db_entry_t* p_this) {
-    pwd_entry_clean(p_this);
-    free(p_this);
 }
 
 static const vtable_t pwd_vtable = {
@@ -251,11 +260,16 @@ static const vtable_t pwd_vtable = {
     .stream_open = &pwd_entry_stream_open,
     .stream_close = &pwd_entry_stream_close,
     .stream_reset = &pwd_entry_stream_reset,
-    .del = &pwd_entry_delete
+    .clean = &pwd_entry_clean
 };
 
 static int32_t pwd_entry_init(pwd_entry_t* p_this, const char* const p_filename) {
-    db_entry_init((db_entry_t*) p_this, p_filename);
+    SAH_TRACE_IN();
+    int32_t retval = -1;
+    when_failed_trace(db_entry_init((db_entry_t*) p_this, p_filename),
+                      leave,
+                      ERROR,
+                      "Failed to initialize database entry");
 
     lckpwdf();
 
@@ -264,13 +278,24 @@ static int32_t pwd_entry_init(pwd_entry_t* p_this, const char* const p_filename)
 
     p_this->m_db_entry.mp_vtable = &pwd_vtable;
 
-    return 0;
+    retval = 0;
+leave:
+    return retval;
 }
 
 pwd_entry_t* pwd_entry_new(const char* const p_filename) {
+    SAH_TRACE_IN();
     pwd_entry_t* new_entry = (pwd_entry_t*) calloc(1, sizeof(pwd_entry_t));
 
-    pwd_entry_init(new_entry, p_filename);
+    when_null_oom(new_entry, leave, "new_entry");
 
+    if(pwd_entry_init(new_entry, p_filename) != 0) {
+        free(new_entry);
+        new_entry = NULL;
+        SAH_TRACEZ_ERROR(ME, "Failed to initialize new password entry");
+        goto leave;
+    }
+
+leave:
     return new_entry;
 }

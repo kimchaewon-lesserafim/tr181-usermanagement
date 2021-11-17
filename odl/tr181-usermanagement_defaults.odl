@@ -12,14 +12,10 @@
             parameter StaticRole = true;
             parameter Enable = true;
         }
-        instance add(4, "linux-role", RoleName="linux-user", RoleID=4) {
-            parameter StaticRole = true;
-            parameter Enable = true;
-        }
     }
 
     object Users.Group {
-        instance add(1, "acl-group", Groupname="acl", GroupID=1) {
+        instance add(1, "acl-group", Groupname="acl", GroupID=300) {
             parameter Enable = true;
             parameter StaticGroup = true;
             parameter RoleParticipation = "Users.Role.acl-role.";

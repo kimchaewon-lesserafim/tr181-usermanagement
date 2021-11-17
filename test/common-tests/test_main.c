@@ -87,8 +87,8 @@ void test_memleaks(UNUSED void** state) {
     userdata.password = "password";
     userdata.shell_path = "/bin/true";
     userdata.primary_group_id = group_id;
-    userdata.all_group_ids_list.size = 1;
-    userdata.all_group_ids_list.list = &group_id;
+    userdata.all_group_ids.size = 1;
+    userdata.all_group_ids.list = &group_id;
 
     assert_int_equal(sysconf_add_group(&groupdata), 0);
     assert_int_equal(sysconf_add_user(&userdata), 0);
