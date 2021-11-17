@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.2.2 - 2021-11-17(10:12:03 +0000)
+
+### Changes
+
+- [TR181-usermanagement] Always map users to Linux
+
 ## Release v0.2.1 - 2021-11-08(12:08:16 +0000)
 
 ### Fixes

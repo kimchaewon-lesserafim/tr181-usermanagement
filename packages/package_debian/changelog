@@ -1,3 +1,9 @@
+tr181-usermanagement (0.2.2) unstable; urgency=medium
+
+  * [TR181-usermanagement] Always map users to Linux
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 17 Nov 2021 10:12:03 +0000
+
 tr181-usermanagement (0.2.1) unstable; urgency=medium
 
   * [TR181 Usermanagement] map users to linux users
