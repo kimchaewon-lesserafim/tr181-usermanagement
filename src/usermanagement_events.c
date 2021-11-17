@@ -102,15 +102,18 @@ static int32_t fill_userdata_groups(userdata_t* const p_to_fill,
                                                               "%s",
                                                               GET_CHAR(group_path_variant,
                                                                        NULL));
+        uint32_t new_gid = amxd_object_get_value(uint32_t,
+                                                 group_object,
+                                                 "GroupID",
+                                                 &status);
 
-        p_to_fill->all_group_ids.list[i] = amxd_object_get_value(uint32_t,
-                                                                 group_object,
-                                                                 "GroupID",
-                                                                 &status);
         if(status != amxd_status_ok) {
-            SAH_TRACEZ_ERROR(ME, "Failed to fetch ID of Group form datamodel");
-            goto leave;
+            SAH_TRACEZ_WARNING(ME, "Failed to fetch ID of Group from datamodel");
+            continue;
         }
+
+        p_to_fill->all_group_ids.list[i] = new_gid;
+
         i++;
     }
 
