@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.2.3 - 2021-11-23(08:17:56 +0000)
+
+### Other
+
+- [ACL] Usermanagement plugin must provide default Role configuration
+
 ## Release v0.2.2 - 2021-11-17(10:12:03 +0000)
 
 ### Changes
