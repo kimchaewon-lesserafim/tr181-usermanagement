@@ -14,6 +14,7 @@ define install_to
 	$(INSTALL) -D -p -m 0644 odl/tr181-usermanagement_role.odl $(1)/etc/amx/tr181-usermanagement/tr181-usermanagement_role.odl
 	$(INSTALL) -D -p -m 0644 odl/tr181-usermanagement_supportedshell.odl $(1)/etc/amx/tr181-usermanagement/tr181-usermanagement_supportedshell.odl
 	$(INSTALL) -D -p -m 0644 odl/tr181-usermanagement.odl $(1)/etc/amx/tr181-usermanagement/tr181-usermanagement.odl
+	$(INSTALL) -D -p -m 0660 acl/admin/$(COMPONENT).json $(1)$(ACLDIR)/admin/$(COMPONENT).json
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/usermanagement.so $(1)/usr/lib/amx/tr181-usermanagement/tr181-usermanagement.so
 	$(INSTALL) -d -m 0755 $(1)$(BINDIR)
 	$(INSTALL) -D -p -m 0755 scripts/tr181-usermanagement.sh $(1)$(INITDIR)/$(COMPONENT)
