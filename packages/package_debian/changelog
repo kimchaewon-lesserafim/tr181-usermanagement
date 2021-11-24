@@ -1,3 +1,10 @@
+tr181-usermanagement (0.2.4) unstable; urgency=medium
+
+  * [TR181 Usermanagement] Don't fail on nonexistent groups
+  * Add first unit tests
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 24 Nov 2021 14:35:23 +0000
+
 tr181-usermanagement (0.2.3) unstable; urgency=medium
 
   * [ACL] Usermanagement plugin must provide default Role configuration

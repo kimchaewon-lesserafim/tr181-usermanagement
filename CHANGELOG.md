@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.2.4 - 2021-11-24(14:35:23 +0000)
+
+### Fixes
+
+- [TR181 Usermanagement] Don't fail on nonexistent groups
+
+### Changes
+
+- Add first unit tests
+
 ## Release v0.2.3 - 2021-11-23(08:17:56 +0000)
 
 ### Other
