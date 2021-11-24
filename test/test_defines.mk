@@ -3,11 +3,14 @@ MACHINE = $(shell $(CC) -dumpmachine)
 SRCDIR = $(realpath ../../src)
 OBJDIR = $(realpath ../../output/$(MACHINE)/coverage)
 INCDIR = $(realpath ../../include_priv)
-MOCK_SRCDIR = $(realpath ../common-tests/)
+MOCK_DIR = $(realpath ../common/)
+MOCK_SRCDIR = $(realpath ../common/)
+# MOCK_INCDIR = $(realpath ../common/)
+INCDIR += $(realpath ../common_includes/)
 
 HEADERS = $(wildcard $(INCDIR)/*.h)
 SOURCES = $(wildcard $(SRCDIR)/*.c)
-SOURCES += $(wildcard $(MOCK_SRCDIR)/*.c)
+SOURCES += $(wildcard $(MOCK_DIR)/*.c)
 
 CFLAGS += -Werror -Wall -Wextra -Wno-attributes\
           --std=gnu99 -g3 -Wmissing-declarations \

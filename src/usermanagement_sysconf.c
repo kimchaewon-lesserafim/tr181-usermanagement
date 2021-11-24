@@ -789,7 +789,7 @@ leave:
 
 static int32_t sysconf_action_group(const groupdata_t* const group, operation_t op) {
     int32_t retval = -1;
-    amxc_var_t* data_variant;
+    amxc_var_t* data_variant = NULL;
     grp_entry_t* group_entry = NULL;
 
     if(!sysconf_check_groupdata(group, op)) {
