@@ -98,7 +98,6 @@ bool sysconf_check_userdata_edit(const userdata_t* const user_to_check);
 bool sysconf_check_userdata_del(const userdata_t* const user_to_check);
 
 bool sysconf_check_groupdata_new(const groupdata_t* const group_to_check);
-bool sysconf_check_groupdata_edit(const groupdata_t* const group_to_check);
 bool sysconf_check_groupdata_del(const groupdata_t* const group_to_check);
 
 int32_t sysconf_add_user(const userdata_t* const user_to_add);
@@ -106,7 +105,6 @@ int32_t sysconf_edit_user(const userdata_t* const user_to_edit);
 int32_t sysconf_del_user(const userdata_t* const user_to_delete);
 
 int32_t sysconf_add_group(const groupdata_t* const group_to_add);
-int32_t sysconf_edit_group(const groupdata_t* const group_to_edit);
 int32_t sysconf_del_group(const groupdata_t* const group_to_delete);
 
 #ifdef __cplusplus

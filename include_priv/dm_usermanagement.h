@@ -92,10 +92,6 @@ void _edit_user_on_system(const char* const event_name,
                           const amxc_var_t* event_data,
                           UNUSED void* const priv);
 
-void _edit_group_on_system(const char* const event_name,
-                           const amxc_var_t* event_data,
-                           UNUSED void* const priv);
-
 void _del_user_from_system(const char* const event_name,
                            const amxc_var_t* event_data,
                            UNUSED void* const priv);

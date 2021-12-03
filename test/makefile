@@ -19,8 +19,9 @@ coverage: $(OBJDIR)/$(COVERREPORT)/
 		gcov -c -b -f --long-file-names --preserve-paths $$i > /dev/null; \
     done
 	@cd $(OBJDIR) && for i in $$(find . -name "*.h.gcov"); do rm $$i > /dev/null; done
-	cd $(OBJDIR) && gcovr -k -p -r ../../.. -s -g --html --html-details -o ./$(COVERREPORT)/index.html
-	cd $(OBJDIR) && gcovr -k -p -r ../../.. -s -g | tee ./$(COVERREPORT)/gcovr_summary.txt
+	@cd $(OBJDIR) && for i in $$(find . -name "*test*.gcov"); do rm $$i > /dev/null; done
+	cd $(OBJDIR) && gcovr -k -p -r ../../.. -e '^.*test.*$$' -s -g --html --html-details -o ./$(COVERREPORT)/index.html
+	cd $(OBJDIR) && gcovr -k -p -r ../../.. -e '^.*test.*$$' -s -g | tee ./$(COVERREPORT)/gcovr_summary.txt
 
 $(OBJDIR)/:
 	mkdir -p $@

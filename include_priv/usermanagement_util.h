@@ -71,11 +71,6 @@ extern "C" {
 void delete_llist_and_contents(amxc_llist_t** const llist_to_delete);
 void delete_htable_and_contents(amxc_htable_t** const htable_to_delete);
 
-amxc_htable_t* get_all_roles_of(const amxc_var_t* const user_variant);
-
-bool is_system_user(const amxc_var_t* const user_parameters);
-bool is_system_group(const amxc_var_t* const group_parameters);
-
 #ifdef __cplusplus
 }
 #endif
