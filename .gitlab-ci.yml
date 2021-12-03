@@ -1,5 +1,5 @@
 variables:
-  BUILD_DEPS: libamxc libamxd libamxo sah-lib-sahtrace-dev
+  BUILD_DEPS: libamxc libamxb libamxd libamxo sah-lib-sahtrace-dev
   BUILD_TARGET: tr181-usermanagement
 
 include:
