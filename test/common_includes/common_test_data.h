@@ -35,16 +35,15 @@ UNUSED static gid_t testuser_two_gid_list[2] = {
     TESTGROUP_TWO_GID
 };
 
-#define USER_HOME_DIR "/var"
-
 #define TESTUSER_ONE_ID 999
 #define TESTUSER_ONE_NAME "testuser_one"
 #define TESTUSER_ONE_PASSWORD "password"
 #define TESTUSER_ONE_PRIM_GID TESTGROUP_ONE_GID
 #define TESTUSER_ONE_GROUPS_SIZE 1
 #define TESTUSER_ONE_GROUPS_PTR (&testuser_one_gid_list[0])
+#define TESTUSER_ONE_HOMEDIR "/"
 #define TESTUSER_ONE_SHELL "/bin/bash"
-#define TESTUSER_ONE_PASSWD_ENTRY "testuser_one:x:999:555:testuser_one:/var:/bin/bash"
+#define TESTUSER_ONE_PASSWD_ENTRY "testuser_one:x:999:555:testuser_one:/:/bin/bash"
 
 #define TESTUSER_TWO_ID 888
 #define TESTUSER_TWO_NAME "testuser_two"
@@ -52,8 +51,9 @@ UNUSED static gid_t testuser_two_gid_list[2] = {
 #define TESTUSER_TWO_PRIM_GID TESTGROUP_TWO_GID
 #define TESTUSER_TWO_GROUPS_SIZE 2
 #define TESTUSER_TWO_GROUPS_PTR (&testuser_two_gid_list[0])
+#define TESTUSER_TWO_HOMEDIR "/"
 #define TESTUSER_TWO_SHELL "/bin/true"
-#define TESTUSER_TWO_PASSWD_ENTRY "testuser_two:x:888:666:testuser_two:/var:/bin/true"
+#define TESTUSER_TWO_PASSWD_ENTRY "testuser_two:x:888:666:testuser_two:/:/bin/true"
 
 groupdata_t* get_testgroup_one();
 groupdata_t* get_testgroup_two();

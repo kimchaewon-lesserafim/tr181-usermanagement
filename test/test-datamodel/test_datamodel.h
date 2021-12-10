@@ -91,7 +91,9 @@ void test_add_user(void** state);
 
 void test_add_group(void** state);
 
-void test_edit_user(void** state);
+void test_edit_user_homedir(void** state);
+
+void test_edit_user_shell(void** state);
 
 void test_check_delete_group(void** state);
 

@@ -145,6 +145,18 @@
                 on action destroy call destroy_object_ref;
             }
 
+            /*
+             * A string representing the home directory of the user.
+             * The value MUST be a valid directory.
+             *
+             * @version 1.0
+             *
+             */
+            %private %persistent string '${prefix_}HomeDirectory' = "/var" {
+                on action validate call check_maximum_length 64;
+                on action validate call matches_regexp "^(\/[[:alnum:]_.\-]*)*$";
+            }
+
             on action del-inst call delete_instance_if_false "StaticUser";
         }
     }

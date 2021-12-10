@@ -20,6 +20,7 @@ void test_change_user_shell(UNUSED void** state) {
     edit_data.primary_group_id = 0;
     edit_data.all_group_ids.size = 0;
     edit_data.all_group_ids.list = NULL;
+    edit_data.home_dir = NULL;
     edit_data.shell_path = "/bin/false";
 
     assert_int_equal(sysconf_edit_user(&edit_data), 0);
@@ -29,7 +30,46 @@ void test_change_user_shell(UNUSED void** state) {
     assert_true(filebuffer_equals(&orig_snapshot.m_shadow_snapshot, &new_snapshot.m_shadow_snapshot));
     assert_true(filebuffer_equals(&orig_snapshot.m_group_snapshot, &new_snapshot.m_group_snapshot));
 
-    const char* expected_last_line = TESTUSER_ONE_NAME ":x:999:555:"TESTUSER_ONE_NAME ":"USER_HOME_DIR ":/bin/false\n";
+    const char* expected_last_line = TESTUSER_ONE_NAME ":x:999:555:"TESTUSER_ONE_NAME ":"TESTUSER_ONE_HOMEDIR ":/bin/false\n";
+    int start_last_line = new_snapshot.m_passwd_snapshot.m_size - strlen(expected_last_line);
+    char* actual_last_line = filebuffer_get_str_copy(&new_snapshot.m_passwd_snapshot, start_last_line, 0);
+
+    assert_string_equal(actual_last_line, expected_last_line);
+    assert_int_equal(memcmp(orig_snapshot.m_passwd_snapshot.mp_buffer,
+                            new_snapshot.m_passwd_snapshot.mp_buffer,
+                            new_snapshot.m_passwd_snapshot.m_size - strlen(expected_last_line)), 0);
+
+    free(actual_last_line);
+    snapshot_clean(&orig_snapshot);
+    snapshot_clean(&new_snapshot);
+}
+
+void test_change_user_homedir(UNUSED void** state) {
+    snapshot_t orig_snapshot;
+    snapshot_t new_snapshot;
+    userdata_t edit_data;
+
+    setup_single_user_test_env();
+
+    snapshot_init(&orig_snapshot);
+
+    edit_data.user_id = TESTUSER_ONE_ID;
+    edit_data.username = TESTUSER_ONE_NAME;
+    edit_data.password = NULL;
+    edit_data.primary_group_id = 0;
+    edit_data.all_group_ids.size = 0;
+    edit_data.all_group_ids.list = NULL;
+    edit_data.home_dir = "/root";
+    edit_data.shell_path = NULL;
+
+    assert_int_equal(sysconf_edit_user(&edit_data), 0);
+
+    snapshot_init(&new_snapshot);
+
+    assert_true(filebuffer_equals(&orig_snapshot.m_shadow_snapshot, &new_snapshot.m_shadow_snapshot));
+    assert_true(filebuffer_equals(&orig_snapshot.m_group_snapshot, &new_snapshot.m_group_snapshot));
+
+    const char* expected_last_line = TESTUSER_ONE_NAME ":x:999:555:"TESTUSER_ONE_NAME ":/root:"TESTUSER_ONE_SHELL "\n";
     int start_last_line = new_snapshot.m_passwd_snapshot.m_size - strlen(expected_last_line);
     char* actual_last_line = filebuffer_get_str_copy(&new_snapshot.m_passwd_snapshot, start_last_line, 0);
 
@@ -60,6 +100,7 @@ void test_change_user_groups(UNUSED void** state) {
     edit_data.primary_group_id = new_group_id;
     edit_data.all_group_ids.size = 1;
     edit_data.all_group_ids.list = &new_group_id;
+    edit_data.home_dir = NULL;
     edit_data.shell_path = NULL;
 
     assert_int_equal(sysconf_edit_user(&edit_data), 0);
@@ -72,7 +113,7 @@ void test_change_user_groups(UNUSED void** state) {
     int start_group_postfix = new_snapshot.m_group_snapshot.m_size - strlen(expected_group_postfix);
     char* actual_group_postfix = filebuffer_get_str_copy(&new_snapshot.m_group_snapshot, start_group_postfix, 0);
 
-    const char* expected_passwd_postfix = TESTUSER_ONE_NAME ":x:999:666:"TESTUSER_ONE_NAME ":"USER_HOME_DIR ":/bin/bash\n";
+    const char* expected_passwd_postfix = TESTUSER_ONE_NAME ":x:999:666:"TESTUSER_ONE_NAME ":"TESTUSER_ONE_HOMEDIR ":/bin/bash\n";
     int start_passwd_postfix = new_snapshot.m_passwd_snapshot.m_size - strlen(expected_passwd_postfix);
     char* actual_passwd_postfix = filebuffer_get_str_copy(&new_snapshot.m_passwd_snapshot, start_passwd_postfix, 0);
 
@@ -106,6 +147,7 @@ void test_change_user_password(UNUSED void** state) {
     edit_data.primary_group_id = 0;
     edit_data.all_group_ids.size = 0;
     edit_data.all_group_ids.list = NULL;
+    edit_data.home_dir = NULL;
     edit_data.shell_path = NULL;
 
     assert_int_equal(sysconf_edit_user(&edit_data), 0);
@@ -146,7 +188,7 @@ void test_change_user_password(UNUSED void** state) {
 
     free(expected_shadow_postfix);
     free(last_line);
-    // free(passwd_hash);
+
     amxc_string_clean(&last_line_str);
     amxc_llist_clean(&last_line_splitted, &amxc_string_list_it_free);
     snapshot_clean(&orig_snapshot);

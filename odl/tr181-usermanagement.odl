@@ -12,6 +12,8 @@
         level = 200
     };
     trace-zones = { usermngment = 200 };
+
+    prefix_ = "X_PRPL-COM_";
 }
 
 import "mod-dmext.so";

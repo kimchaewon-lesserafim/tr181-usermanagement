@@ -10,10 +10,22 @@
 
 static gid_t testuser_gid = TESTUSER_GROUPID;
 
+static const userdata_t empty_user = {
+    .username = NULL,
+    .user_id = 0,
+    .password = NULL,
+    .home_dir = NULL,
+    .shell_path = NULL,
+    .primary_group_id = 0,
+    .all_group_ids.size = 0,
+    .all_group_ids.list = NULL,
+};
+
 static const userdata_t test_user = {
     .username = "test-user",
     .user_id = 666,
     .password = "password",
+    .home_dir = "/",
     .shell_path = "/bin/bash",
     .primary_group_id = TESTUSER_GROUPID,
     .all_group_ids.size = 1,
@@ -29,6 +41,7 @@ static const user_dm_object_t test_user_dm_object = {
     .m_group_participation = DEFAULT_GROUP_PATH,
     .m_role_participation = "",
     .m_shell = DEFAULT_SHELL_PATH,
+    .m_homedir = "/",
     .m_enable = true,
     .m_static_user = false,
     .m_remote_access_capable = true,
@@ -48,10 +61,50 @@ void test_add_user(UNUSED void** state) {
 
     _sync_user_to_system("dm:instance-added", p_event_variant, NULL);
 
-    will_return(__wrap_sysconf_del_user, &test_user);
+    userdata_t expected_del_user = empty_user;
+    expected_del_user.username = test_user.username;
+    expected_del_user.user_id = test_user.user_id;
+
+    will_return(__wrap_sysconf_del_user, &expected_del_user);
     will_return(__wrap_sysconf_del_user, 0);
 
+    amxd_object_delete(&p_user_dm_obj);
+
     _del_user_from_system("dm:instance-removed", p_event_variant, NULL);
+
+    amxc_var_delete(&p_event_variant);
+
+    teardown_default_dm();
+}
+
+void test_edit_user_homedir(UNUSED void** state) {
+    userdata_t edited_user;
+    user_dm_object_t edited_user_dm_object = test_user_dm_object;
+    amxd_object_t* p_user_dm_obj = NULL;
+
+    setup_default_dm(get_test_datamodel());
+
+    edited_user.user_id = test_user.user_id;
+    edited_user.username = test_user.username;
+    edited_user.home_dir = "/root";
+    edited_user.shell_path = NULL;
+    edited_user.password = NULL;
+    edited_user.primary_group_id = 0;
+    edited_user.all_group_ids.size = 0;
+    edited_user.all_group_ids.list = NULL;
+
+    edited_user_dm_object.m_homedir = "/root";
+
+    add_user_to_dm(get_test_datamodel(), &edited_user_dm_object, &p_user_dm_obj);
+    amxc_var_t* p_event_variant = convert_user_to_amxc_var_edit_string(&test_user_dm_object,
+                                                                       "X_PRPL-COM_HomeDirectory",
+                                                                       "/",
+                                                                       "/root");
+
+    will_return(__wrap_sysconf_edit_user, &edited_user);
+    will_return(__wrap_sysconf_edit_user, 0);
+
+    _edit_user_on_system("dm:object-changed", p_event_variant, NULL);
 
     amxc_var_delete(&p_event_variant);
 
@@ -60,7 +113,7 @@ void test_add_user(UNUSED void** state) {
     teardown_default_dm();
 }
 
-void test_edit_user(UNUSED void** state) {
+void test_edit_user_shell(UNUSED void** state) {
     userdata_t edited_user;
     user_dm_object_t edited_user_dm_object = test_user_dm_object;
     shell_dm_object_t new_shell_dm_object = {
@@ -79,6 +132,7 @@ void test_edit_user(UNUSED void** state) {
 
     edited_user.user_id = test_user.user_id;
     edited_user.username = test_user.username;
+    edited_user.home_dir = NULL;
     edited_user.shell_path = NEW_SHELL_NAME;
     edited_user.password = NULL;
     edited_user.primary_group_id = 0;

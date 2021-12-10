@@ -26,6 +26,7 @@ static void assert_userdata_equals(const userdata_t* p_expected, const userdata_
     assert_string_equal_null(p_expected->username, p_actual->username);
     assert_int_equal(p_expected->user_id, p_actual->user_id);
     assert_string_equal_null(p_expected->password, p_actual->password);
+    assert_string_equal_null(p_expected->home_dir, p_actual->home_dir);
     assert_string_equal_null(p_expected->shell_path, p_actual->shell_path);
     assert_int_equal(p_expected->primary_group_id, p_actual->primary_group_id);
     assert_int_equal(p_expected->all_group_ids.size, p_actual->all_group_ids.size);

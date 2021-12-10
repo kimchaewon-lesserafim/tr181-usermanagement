@@ -29,8 +29,9 @@ void test_add_group(UNUSED void** state) {
     will_return(__wrap_sysconf_del_group, &group_data);
     will_return(__wrap_sysconf_del_group, 0);
 
+    amxd_object_delete(&p_group_dm_obj);
+
     _del_group_from_system("dm:instance-removed", p_event_variant, NULL);
 
     amxc_var_delete(&p_event_variant);
-    amxd_object_delete(&p_group_dm_obj);
 }

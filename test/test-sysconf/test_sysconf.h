@@ -29,6 +29,8 @@ void test_add_user_shadow(UNUSED void** state);
 
 void test_add_user_group(UNUSED void** state);
 
+void test_change_user_homedir(UNUSED void** state);
+
 void test_change_user_shell(UNUSED void** state);
 
 void test_change_user_groups(UNUSED void** state);

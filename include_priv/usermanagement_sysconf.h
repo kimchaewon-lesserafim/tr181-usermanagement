@@ -84,6 +84,7 @@ typedef struct _userdata_t {
     uid_t user_id;
     gid_t primary_group_id;
     gid_list_t all_group_ids;
+    const char* home_dir;
     const char* shell_path;
 } userdata_t;
 

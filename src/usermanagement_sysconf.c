@@ -406,6 +406,9 @@ static void sysconf_fill_userdata_variant(const userdata_t* p_user_data,
     if(p_user_data->shell_path != NULL) {
         amxc_var_add_key(cstring_t, p_data, USERSHELL_NAME, p_user_data->shell_path);
     }
+    if(p_user_data->home_dir != NULL) {
+        amxc_var_add_key(cstring_t, p_data, USERHOMEDIR_NAME, p_user_data->home_dir);
+    }
 }
 
 static int32_t sysconf_count_user_matches(const userdata_t* p_user_data,
@@ -445,36 +448,39 @@ static int32_t sysconf_check_user_attributes(const userdata_t* const user_data,
     *attrs_valid = false;
 
     if((user_data->shell_path != NULL) && (access(user_data->shell_path, F_OK) != 0)) {
-        retval = 0;
-        goto leave;
+        goto leave_success;
     }
 
     if(user_data->all_group_ids.list == NULL) {
-        retval = 0;
         *attrs_valid = true;
-        goto leave;
+        goto leave_success;
     }
 
     if(!sysconf_contains_gid(user_data->primary_group_id, user_data->all_group_ids)) {
-        retval = 0;
-        goto leave;
+        goto leave_success;
     }
 
     amxc_var_set_type(&gid_htable, AMXC_VAR_ID_HTABLE);
 
     p_group_entry = grp_entry_new(NULL);
     p_db_entry = (db_entry_t*) p_group_entry;
-    db_entry_stream_open(p_db_entry);
+
+    when_failed_trace(db_entry_stream_open(p_db_entry),
+                      leave,
+                      ERROR,
+                      "Failed to open Group entry stream");
 
     for(size_t i = 0; i < user_data->all_group_ids.size; i++) {
         gid_t current_gid = user_data->all_group_ids.list[i];
         bool group_found;
         amxc_var_add_key(uint32_t, &gid_htable, GROUPID_NAME, current_gid);
 
-        db_entry_matches_any_entry(p_db_entry, &gid_htable, &group_found);
+        when_failed_trace(db_entry_matches_any_entry(p_db_entry, &gid_htable, &group_found),
+                          leave,
+                          ERROR,
+                          "Failed to loop through Group entries");
 
         if(!group_found) {
-            retval = 0;
             goto leave;
         }
 
@@ -483,8 +489,9 @@ static int32_t sysconf_check_user_attributes(const userdata_t* const user_data,
     }
 
     *attrs_valid = true;
-    retval = 0;
 
+leave_success:
+    retval = 0;
 leave:
     db_entry_delete(p_db_entry);
     amxc_var_clean(&gid_htable);

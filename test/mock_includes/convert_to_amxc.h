@@ -90,6 +90,7 @@ typedef struct _user_dm_object_t {
     const char* m_role_participation;
     bool m_static_user;
     const char* m_language;
+    const char* m_homedir;
     const char* m_shell;
 } user_dm_object_t;
 

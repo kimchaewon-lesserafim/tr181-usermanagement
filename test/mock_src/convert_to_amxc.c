@@ -49,6 +49,7 @@ void fill_user_parameters(amxc_var_t* const p_to_fill, const user_dm_object_t* p
     amxc_var_add_key(cstring_t, p_to_fill, "Password", p_user->m_password);
     amxc_var_add_key(bool, p_to_fill, "RemoteAccessCapable", p_user->m_remote_access_capable);
     amxc_var_add_key(bool, p_to_fill, "StaticUser", p_user->m_static_user);
+    amxc_var_add_key(cstring_t, p_to_fill, "X_PRPL-COM_HomeDirectory", p_user->m_homedir);
     amxc_var_add_key(cstring_t, p_to_fill, "Shell", p_user->m_shell);
 }
 

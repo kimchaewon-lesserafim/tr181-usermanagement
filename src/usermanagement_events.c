@@ -70,6 +70,8 @@
 #include <string.h>
 #include <stdio.h>
 
+#define DM_HOMEDIRECTORY_PREFIX "X_PRPL-COM_"
+
 #define INSTANCE_ADDED_EVENT_NAME "dm:instance-added"
 #define INSTANCE_REMOVED_EVENT_NAME "dm:instance-removed"
 #define OBJECT_CHANGED_EVENT_NAME "dm:object-changed"
@@ -92,6 +94,7 @@ static int32_t fill_userdata_groups(userdata_t* const p_to_fill,
     amxd_object_t* p_root_object = usermanagement_get_root();
 
     amxc_llist_t* p_user_groups = amxc_var_dyncast(amxc_llist_t, group_path_csvlist);
+    free(p_to_fill->all_group_ids.list);
     p_to_fill->all_group_ids.list = (gid_t*) calloc(amxc_llist_size(p_user_groups), sizeof(gid_t));
     size_t i = 0;
 
@@ -133,6 +136,7 @@ leave:
     }
     if(retval != 0) {
         free(p_to_fill->all_group_ids.list);
+        p_to_fill->all_group_ids.list = NULL;
     }
     return retval;
 }
@@ -149,6 +153,35 @@ static int32_t fill_userdata_shell(userdata_t* p_to_fill, const amxc_var_t* cons
     return 0;
 }
 
+static int32_t fill_userdata_homedir(userdata_t* p_to_fill, const amxc_var_t* const p_home_dir) {
+    int retval = -1;
+
+    when_null(p_to_fill, leave);
+    when_null(p_home_dir, leave);
+
+    p_to_fill->home_dir = GET_CHAR(p_home_dir, NULL);
+    retval = 0;
+
+leave:
+    return retval;
+}
+
+static int32_t fill_userdata_id(userdata_t* const p_to_fill,
+                                const amxc_var_t* const p_id_params) {
+    int32_t retval = -1;
+
+    when_null(p_to_fill, leave);
+    when_null(p_id_params, leave);
+
+    p_to_fill->user_id = GET_UINT32(p_id_params, "UserID");
+    p_to_fill->username = GET_CHAR(p_id_params, "Username");
+
+    retval = 0;
+
+leave:
+    return retval;
+}
+
 static int32_t fill_userdata(userdata_t* const to_fill,
                              const amxc_var_t* const data) {
     int32_t retval = -1;
@@ -160,6 +193,7 @@ static int32_t fill_userdata(userdata_t* const to_fill,
     amxd_object_t* root_object = NULL;
     amxd_object_t* user_object = NULL;
     const amxc_var_t* p_shell_path = NULL;
+    const amxc_var_t* p_home_dir = NULL;
     const amxc_var_t* user_group_csvlist = NULL;
 
     const char* name = GET_CHAR(data, "name");
@@ -171,8 +205,7 @@ static int32_t fill_userdata(userdata_t* const to_fill,
 
     root_object = amxd_dm_get_root(usermanagement_get_dm());
     user_object = amxd_object_findf(root_object, "%s", user_path);
-    to_fill->user_id = GET_UINT32(user_parameters, "UserID");
-    to_fill->username = GET_CHAR(user_parameters, "Username");
+    fill_userdata_id(to_fill, user_parameters);
     to_fill->password = GET_CHAR(amxd_object_get_param_value(user_object, "Password"),
                                  NULL);
 
@@ -183,6 +216,12 @@ static int32_t fill_userdata(userdata_t* const to_fill,
                       leave,
                       ERROR,
                       "Failed to fill Shell of User");
+
+    p_home_dir = amxd_object_get_param_value(user_object, DM_HOMEDIRECTORY_PREFIX "HomeDirectory");
+    when_failed_trace(fill_userdata_homedir(to_fill, p_home_dir),
+                      leave,
+                      ERROR,
+                      "Failed to fill home directory of user");
 
     user_group_csvlist = amxc_var_get_key(user_parameters,
                                           "GroupParticipation",
@@ -205,31 +244,47 @@ leave:
 static int32_t fill_userdata_edit(userdata_t* p_to_fill,
                                   const char* const field_name,
                                   const amxc_var_t* const p_value) {
+    int32_t retval = -1;
     const amxc_var_t* p_new_value_var;
 
-    if((p_to_fill == NULL) || (field_name == NULL) || (p_value == NULL)) {
-        return -1;
-    }
+    when_null(p_to_fill, leave);
+    when_null(field_name, leave);
+    when_null(p_value, leave);
 
     p_new_value_var = amxc_var_get_key(p_value, "to", AMXC_VAR_FLAG_DEFAULT);
 
     if(strcmp(field_name, "Password") == 0) {
         p_to_fill->password = GET_CHAR(p_new_value_var, NULL);
+        retval = 0;
     } else if(strcmp(field_name, "GroupParticipation") == 0) {
-        fill_userdata_groups(p_to_fill, p_new_value_var);
+        retval = fill_userdata_groups(p_to_fill, p_new_value_var);
     } else if(strcmp(field_name, "Shell") == 0) {
-        fill_userdata_shell(p_to_fill, p_new_value_var);
-    } else {
-        return -1;
+        retval = fill_userdata_shell(p_to_fill, p_new_value_var);
+    } else if(strcmp(field_name, DM_HOMEDIRECTORY_PREFIX "HomeDirectory") == 0) {
+        retval = fill_userdata_homedir(p_to_fill, p_new_value_var);
     }
-    return 0;
+leave:
+    return retval;
 }
 
 static void clean_userdata(userdata_t* const to_clean) {
-    if(to_clean == NULL) {
-        return;
-    }
+    when_null(to_clean, leave);
+
     free(to_clean->all_group_ids.list);
+
+leave:
+    return;
+}
+
+static void init_userdata(userdata_t* const to_init) {
+    to_init->user_id = 0;
+    to_init->username = NULL;
+    to_init->password = NULL;
+    to_init->home_dir = NULL;
+    to_init->shell_path = NULL;
+    to_init->primary_group_id = 0;
+    to_init->all_group_ids.size = 0;
+    to_init->all_group_ids.list = NULL;
 }
 
 static int32_t fill_groupdata(groupdata_t* const to_fill,
@@ -253,6 +308,8 @@ void _sync_user_to_system(const char* const event_name,
         TRACE_W_WKOE(INSTANCE_ADDED_EVENT_NAME, event_name);
         return;
     }
+
+    init_userdata(&userdata);
 
     if(fill_userdata(&userdata, event_data) != 0) {
         SAH_TRACEZ_ERROR(ME, "Failed to fill User data. User will not be synced.");
@@ -290,6 +347,7 @@ void _sync_group_to_system(const char* const event_name,
 
 static inline bool userdata_is_empty(const userdata_t user_data) {
     return user_data.password == NULL &&
+           user_data.home_dir == NULL &&
            user_data.shell_path == NULL &&
            user_data.all_group_ids.list == NULL;
 }
@@ -311,13 +369,9 @@ void _edit_user_on_system(const char* const event_name,
                                       "%s",
                                       GET_CHAR(event_data, "path"));
 
+    init_userdata(&userdata);
     userdata.user_id = GET_UINT32(amxd_object_get_param_value(p_user_object, "UserID"), NULL);
     userdata.username = GET_CHAR(amxd_object_get_param_value(p_user_object, "Username"), NULL);
-    userdata.password = NULL;
-    userdata.shell_path = NULL;
-    userdata.primary_group_id = 0;
-    userdata.all_group_ids.size = 0;
-    userdata.all_group_ids.list = NULL;
 
     const amxc_htable_t* p_parameters = amxc_var_constcast(amxc_htable_t, GETP_ARG(event_data, "parameters"));
     amxc_htable_for_each(hit, p_parameters) {
@@ -325,20 +379,20 @@ void _edit_user_on_system(const char* const event_name,
         const char* const parameter_name = amxc_htable_it_get_key(hit);
 
         if(fill_userdata_edit(&userdata, parameter_name, p_parameter_value) != 0) {
-            return;
+            goto leave;
         }
     }
 
     if(userdata_is_empty(userdata)) {
-        return;
+        goto leave;
     }
 
     if(sysconf_edit_user(&userdata) != 0) {
         SAH_TRACEZ_ERROR(ME, "Failed to edit User on system");
     }
 
+leave:
     clean_userdata(&userdata);
-
     return;
 }
 
@@ -354,7 +408,8 @@ void _del_user_from_system(const char* const event_name,
         return;
     }
 
-    if(fill_userdata(&userdata, event_data) != 0) {
+    init_userdata(&userdata);
+    if(fill_userdata_id(&userdata, GET_ARG(event_data, "parameters")) != 0) {
         SAH_TRACEZ_ERROR(ME, "Failed to fill user data");
         return;
     }

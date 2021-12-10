@@ -18,7 +18,8 @@ int main(void) {
         cmocka_unit_test(test_entrypoint_unhandled_reason),
         cmocka_unit_test(test_add_group),
         cmocka_unit_test_setup_teardown(test_add_user, test_setup_plugin, test_teardown_plugin),
-        cmocka_unit_test_setup_teardown(test_edit_user, test_setup_plugin, test_teardown_plugin),
+        cmocka_unit_test_setup_teardown(test_edit_user_homedir, test_setup_plugin, test_teardown_plugin),
+        cmocka_unit_test_setup_teardown(test_edit_user_shell, test_setup_plugin, test_teardown_plugin),
         cmocka_unit_test(test_check_delete_group)
     };
 
