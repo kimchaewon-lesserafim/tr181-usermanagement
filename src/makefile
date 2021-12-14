@@ -24,7 +24,7 @@ CFLAGS += -Werror -Wall -Wextra \
 		  -Wno-format-nonliteral \
 		  -fPIC -g3 $(addprefix -I ,$(INCDIRS)) \
 		  -DSAHTRACES_ENABLED -DSAHTRACES_LEVEL=500 \
-		  -D_GNU_SOURCE
+		  -D_GNU_SOURCE $(if $(CONFIG_SAH_AMX_USERMANAGEMENT_DISABLE_SHA512), -DDISABLE_SHA512)
 
 ifeq ($(CC_NAME),g++)
     CFLAGS += -std=c++2a

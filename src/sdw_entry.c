@@ -65,6 +65,8 @@
 #include <errno.h>
 #include <string.h>
 
+#include "passwd_hash_algo_prefix.h"
+
 #define SECONDS_PER_DAY (60L * 60L * 24L);
 #define MIN_DAYS_BEFORE_CHANGE 0
 #define MAX_DAYS_BEFORE_CHANGE 99999
@@ -157,7 +159,7 @@ static int32_t sdw_entry_entry_update(db_entry_t* p_this,
     new_entry->sp_namp = strdup(username);
 
     if(password != NULL) {
-        new_entry->sp_pwdp = strdup(crypt(password, "$6$ab"));
+        new_entry->sp_pwdp = strdup(crypt(password, "$" PASSWORD_HASH_ALGO_STR "$ab"));
     } else {
         new_entry->sp_pwdp = strdup(sdw_entry->mp_spent->sp_pwdp);
     }
@@ -178,7 +180,7 @@ static int32_t sdw_entry_entry_create_new(db_entry_t* p_this,
 
     sdw_entry_set_default_shadow_values(new_entry);
     new_entry->sp_namp = strdup(username);
-    new_entry->sp_pwdp = strdup(crypt(password, "$6$ab"));
+    new_entry->sp_pwdp = strdup(crypt(password, "$" PASSWORD_HASH_ALGO_STR "$ab"));
 
     sdw_entry_set_spent(sdw_entry, new_entry, true);
 

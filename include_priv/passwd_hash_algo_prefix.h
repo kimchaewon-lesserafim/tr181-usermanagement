@@ -1,0 +1,10 @@
+#ifndef __PASSWD_HASH_ALGO_PREFIX_H__
+#define __PASSWD_HASH_ALGO_PREFIX_H__
+
+#ifdef DISABLE_SHA512
+#define PASSWORD_HASH_ALGO_STR "1"
+#else
+#define PASSWORD_HASH_ALGO_STR "6"
+#endif
+
+#endif // __PASSWD_HASH_ALGO_PREFIX_H__
