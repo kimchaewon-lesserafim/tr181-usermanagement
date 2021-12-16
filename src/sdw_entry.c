@@ -89,23 +89,17 @@ static void sdw_entry_set_spent(sdw_entry_t* p_this,
 
 static int32_t sdw_entry_entry_get_next(db_entry_t* p_this, bool* p_entry_found) {
     SAH_TRACE_IN();
-    int32_t retval = -1;
     sdw_entry_t* sdw_entry = (sdw_entry_t*) p_this;
 
     *p_entry_found = false;
-    errno = 0;
-    sdw_entry_set_spent(sdw_entry, getspent(), false);
-    when_true_trace((sdw_entry->mp_spent == NULL) && (errno != 0),
-                    leave,
-                    ERROR,
-                    "Failed to open shadow entry: %s",
-                    strerror(errno));
+
+    sdw_entry_set_spent(sdw_entry, fgetspent(sdw_entry->mp_shadow_file), false);
+
     if(sdw_entry->mp_spent != NULL) {
         *p_entry_found = true;
     }
-    retval = 0;
-leave:
-    return retval;
+
+    return 0;
 }
 
 static int32_t sdw_entry_entry_put(db_entry_t* p_this) {
@@ -187,26 +181,50 @@ static int32_t sdw_entry_entry_create_new(db_entry_t* p_this,
     return 0;
 }
 
-static int32_t sdw_entry_stream_open(UNUSED db_entry_t* p_this) {
+static int32_t sdw_entry_stream_open(db_entry_t* p_this) {
     SAH_TRACE_IN();
+    sdw_entry_t* p_sdw_entry = (sdw_entry_t*) p_this;
 
-    setspent();
+
+    if(p_sdw_entry->mp_shadow_file != NULL) {
+        return 0;
+    }
+
+    p_sdw_entry->mp_shadow_file = fopen(SHADOW_FILENAME, "r");
+    fseek(p_sdw_entry->mp_shadow_file, 0, SEEK_SET);
+
+    if(p_sdw_entry->mp_shadow_file == NULL) {
+        SAH_TRACEZ_ERROR(ME, "Failed to open shadow file stream: %s", strerror(errno));
+        return -1;
+    }
 
     return 0;
 }
 
 static int32_t sdw_entry_stream_close(UNUSED db_entry_t* p_this) {
     SAH_TRACE_IN();
+    sdw_entry_t* p_sdw_entry = (sdw_entry_t*) p_this;
 
-    endspent();
+    if(p_sdw_entry->mp_shadow_file == NULL) {
+        return 0;
+    }
+
+    fflush(p_sdw_entry->mp_shadow_file);
+    fclose(p_sdw_entry->mp_shadow_file);
+    p_sdw_entry->mp_shadow_file = NULL;
 
     return 0;
 }
 
 static int32_t sdw_entry_stream_reset(UNUSED db_entry_t* p_this) {
     SAH_TRACE_IN();
+    sdw_entry_t* p_sdw_entry = (sdw_entry_t*) p_this;
 
-    setspent();
+    if(p_sdw_entry->mp_shadow_file == NULL) {
+        return 0;
+    }
+
+    fseek(p_sdw_entry->mp_shadow_file, 0, SEEK_SET);
 
     return 0;
 }
@@ -217,7 +235,7 @@ static void sdw_entry_clean(db_entry_t* p_this) {
 
     db_entry_clean(p_this);
 
-    endspent();
+    sdw_entry_stream_close(p_this);
     sdw_entry_set_spent(sdw_entry, NULL, false);
 
     ulckpwdf();
@@ -247,6 +265,7 @@ static int32_t sdw_entry_init(sdw_entry_t* p_this, const char* const p_filename)
     lckpwdf();
 
     p_this->mp_spent = NULL;
+    p_this->mp_shadow_file = NULL;
     p_this->m_db_entry.mp_vtable = &sdw_vtable;
 
     retval = 0;

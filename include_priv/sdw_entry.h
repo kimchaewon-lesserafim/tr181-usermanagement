@@ -73,10 +73,13 @@ extern "C" {
 #define SHADOWNAME_NAME "Username"
 #define SHADOWPASSWD_NAME "Password"
 
+#define SHADOW_FILENAME "/etc/shadow"
+
 typedef struct spwd shadow_sys_t;
 
 typedef struct _sdw_entry_t {
     db_entry_t m_db_entry;
+    FILE* mp_shadow_file;
     shadow_sys_t* mp_spent;
     bool m_free_spent;
 } sdw_entry_t;
