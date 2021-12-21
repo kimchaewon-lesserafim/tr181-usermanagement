@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.3.0 - 2021-12-21(21:39:03 +0000)
+
+### New
+
+- [TR181 Usermanagement] Add build option for SHA512
+
+### Changes
+
+- Add event and action handler unit tests
+
 ## Release v0.2.4 - 2021-11-24(14:35:23 +0000)
 
 ### Fixes
