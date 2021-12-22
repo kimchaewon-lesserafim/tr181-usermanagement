@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.3.1 - 2021-12-22(20:58:13 +0000)
+
+### Fixes
+
+- [TR181 Usermanagement] Creating user on GL-B1300 wipes /etc/shadow
+
 ## Release v0.3.0 - 2021-12-21(21:39:03 +0000)
 
 ### New
