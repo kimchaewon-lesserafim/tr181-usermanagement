@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.4.0 - 2021-12-27(08:58:43 +0000)
+
+### New
+
+- [TR181 Usermanagement] Add private home directory parameter to Users.User
+
 ## Release v0.3.1 - 2021-12-22(20:58:13 +0000)
 
 ### Fixes

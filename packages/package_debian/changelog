@@ -1,3 +1,9 @@
+tr181-usermanagement (0.4.0) unstable; urgency=medium
+
+  * [TR181 Usermanagement] Add private home directory parameter to Users.User
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 27 Dec 2021 08:58:43 +0000
+
 tr181-usermanagement (0.3.1) unstable; urgency=medium
 
   * [TR181 Usermanagement] Creating user on GL-B1300 wipes /etc/shadow
