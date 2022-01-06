@@ -1,3 +1,9 @@
+tr181-usermanagement (0.5.0) unstable; urgency=medium
+
+  * Add invalid passwords
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 06 Jan 2022 22:00:10 +0000
+
 tr181-usermanagement (0.4.0) unstable; urgency=medium
 
   * [TR181 Usermanagement] Add private home directory parameter to Users.User

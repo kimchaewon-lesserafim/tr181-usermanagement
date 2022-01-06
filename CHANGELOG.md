@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.5.0 - 2022-01-06(22:00:10 +0000)
+
+### New
+
+- Add invalid passwords
+
 ## Release v0.4.0 - 2021-12-27(08:58:43 +0000)
 
 ### New
