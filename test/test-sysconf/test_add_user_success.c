@@ -86,3 +86,32 @@ void test_add_user_group(UNUSED void** state) {
     filebuffer_clean(&orig_group_file);
     filebuffer_clean(&new_group_file);
 }
+
+void test_add_user_invalid_passwd_shadow(UNUSED void** state) {
+    filebuffer_t orig_shadow_file;
+    filebuffer_t new_shadow_file;
+
+    filebuffer_init_filename(&orig_shadow_file, SHADOW_FILENAME);
+
+    userdata_t testuser = *get_testuser_one();
+    testuser.password = "\x7f";
+
+    assert_int_equal(sysconf_add_group(get_testgroup_one()), 0);
+    assert_int_equal(sysconf_add_user(&testuser), 0);
+
+    filebuffer_init_filename(&new_shadow_file, SHADOW_FILENAME);
+
+    char* new_data = filebuffer_get_str_copy(&new_shadow_file, orig_shadow_file.m_size, 0);
+
+    char* expected_postfix = calloc(BUFFER_SIZE, sizeof(char));
+    sprintf(expected_postfix, TESTUSER_ONE_NAME ":*:%ld:0:99999:7:::\n", time(NULL) / SECONDS_PER_DAY);
+
+    assert_int_equal(strncmp(new_data, expected_postfix, strlen(expected_postfix)), 0);
+
+    assert_int_equal(memcmp(orig_shadow_file.mp_buffer, new_shadow_file.mp_buffer, orig_shadow_file.m_size), 0);
+
+    free(new_data);
+    free(expected_postfix);
+    filebuffer_clean(&orig_shadow_file);
+    filebuffer_clean(&new_shadow_file);
+}

@@ -75,6 +75,8 @@
 #define DAYS_BEFORE_DISABLE -1
 #define RESERVED -1
 
+#define PASSWD_INVALID_STR "\x7f"
+
 static void sdw_entry_set_spent(sdw_entry_t* p_this,
                                 shadow_sys_t* new_spent,
                                 bool should_be_freed) {
@@ -152,12 +154,13 @@ static int32_t sdw_entry_entry_update(db_entry_t* p_this,
     sdw_entry_set_default_shadow_values(new_entry);
     new_entry->sp_namp = strdup(username);
 
-    if(password != NULL) {
-        new_entry->sp_pwdp = strdup(crypt(password, "$" PASSWORD_HASH_ALGO_STR "$ab"));
-    } else {
+    if(password == NULL) {
         new_entry->sp_pwdp = strdup(sdw_entry->mp_spent->sp_pwdp);
+    } else if(strcmp(password, PASSWD_INVALID_STR) == 0) {
+        new_entry->sp_pwdp = strdup("*");
+    } else {
+        new_entry->sp_pwdp = strdup(crypt(password, "$" PASSWORD_HASH_ALGO_STR "$ab"));
     }
-
     sdw_entry_set_spent(sdw_entry, new_entry, true);
 
     return 0;
@@ -174,7 +177,11 @@ static int32_t sdw_entry_entry_create_new(db_entry_t* p_this,
 
     sdw_entry_set_default_shadow_values(new_entry);
     new_entry->sp_namp = strdup(username);
-    new_entry->sp_pwdp = strdup(crypt(password, "$" PASSWORD_HASH_ALGO_STR "$ab"));
+    if(strcmp(password, PASSWD_INVALID_STR) == 0) {
+        new_entry->sp_pwdp = strdup("*");
+    } else {
+        new_entry->sp_pwdp = strdup(crypt(password, "$" PASSWORD_HASH_ALGO_STR "$ab"));
+    }
 
     sdw_entry_set_spent(sdw_entry, new_entry, true);
 

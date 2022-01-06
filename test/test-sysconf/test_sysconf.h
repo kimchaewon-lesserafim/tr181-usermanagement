@@ -27,6 +27,8 @@ void test_add_user_passwd(UNUSED void** state);
 
 void test_add_user_shadow(UNUSED void** state);
 
+void test_add_user_invalid_passwd_shadow(UNUSED void** state);
+
 void test_add_user_group(UNUSED void** state);
 
 void test_change_user_homedir(UNUSED void** state);
