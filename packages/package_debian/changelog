@@ -1,3 +1,9 @@
+tr181-usermanagement (0.6.0) unstable; urgency=medium
+
+  * Add default file matching hwg config
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 10 Jan 2022 15:17:16 +0000
+
 tr181-usermanagement (0.5.0) unstable; urgency=medium
 
   * Add invalid passwords

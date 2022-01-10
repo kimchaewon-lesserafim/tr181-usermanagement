@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.6.0 - 2022-01-10(15:17:16 +0000)
+
+### New
+
+- Add default file matching hwg config
+
 ## Release v0.5.0 - 2022-01-06(22:00:10 +0000)
 
 ### New
