@@ -481,7 +481,7 @@ static int32_t sysconf_check_user_attributes(const userdata_t* const user_data,
                           "Failed to loop through Group entries");
 
         if(!group_found) {
-            goto leave;
+            goto leave_success;
         }
 
         amxc_var_t* to_del = amxc_var_take_key(&gid_htable, GROUPID_NAME);

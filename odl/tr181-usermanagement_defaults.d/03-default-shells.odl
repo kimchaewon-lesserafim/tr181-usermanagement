@@ -1,0 +1,10 @@
+%populate {
+    object Users.SupportedShell {
+        instance add(0, "ash-shell", Name="/bin/ash") {
+            parameter Enable = true;
+        }
+        instance add(0, "false-shell", Name="/bin/false") {
+            parameter Enable = true;
+        }
+    }
+}

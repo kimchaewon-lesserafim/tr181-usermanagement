@@ -1,0 +1,16 @@
+%populate {
+    object Users.Role {
+        instance add(0, "admin-role", RoleName="admin", RoleID=1) {
+            parameter StaticRole = true;
+            parameter Enable = true;
+        }
+        instance add(0, "acl-role", RoleName="acl", RoleID=2) {
+            parameter StaticRole = true;
+            parameter Enable = true;
+        }
+        instance add(0, "guest-role", RoleName="guest", RoleID=3) {
+            parameter StaticRole = true;
+            parameter Enable = true;
+        }
+    }
+}

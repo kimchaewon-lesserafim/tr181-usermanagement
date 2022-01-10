@@ -7,13 +7,14 @@ PKGDIR = ./output/$(MACHINE)/pkg/
 
 # helper functions - used in multiple targets
 define install_to
-	$(INSTALL) -D -p -m 0644 odl/tr181-usermanagement_defaults.odl $(1)/etc/amx/tr181-usermanagement/tr181-usermanagement_defaults.odl
 	$(INSTALL) -D -p -m 0644 odl/tr181-usermanagement_definition.odl $(1)/etc/amx/tr181-usermanagement/tr181-usermanagement_definition.odl
 	$(INSTALL) -D -p -m 0644 odl/tr181-usermanagement_user.odl $(1)/etc/amx/tr181-usermanagement/tr181-usermanagement_user.odl
 	$(INSTALL) -D -p -m 0644 odl/tr181-usermanagement_group.odl $(1)/etc/amx/tr181-usermanagement/tr181-usermanagement_group.odl
 	$(INSTALL) -D -p -m 0644 odl/tr181-usermanagement_role.odl $(1)/etc/amx/tr181-usermanagement/tr181-usermanagement_role.odl
 	$(INSTALL) -D -p -m 0644 odl/tr181-usermanagement_supportedshell.odl $(1)/etc/amx/tr181-usermanagement/tr181-usermanagement_supportedshell.odl
 	$(INSTALL) -D -p -m 0644 odl/tr181-usermanagement.odl $(1)/etc/amx/tr181-usermanagement/tr181-usermanagement.odl
+	$(INSTALL) -d -m 0755 $(1)//etc/amx/tr181-usermanagement/tr181-usermanagement_defaults.d
+	$(INSTALL) -D -p -m 0644 odl/tr181-usermanagement_defaults.d/* $(1)/etc/amx/tr181-usermanagement/tr181-usermanagement_defaults.d/
 	$(INSTALL) -D -p -m 0660 acl/admin/$(COMPONENT).json $(1)$(ACLDIR)/admin/$(COMPONENT).json
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/usermanagement.so $(1)/usr/lib/amx/tr181-usermanagement/tr181-usermanagement.so
 	$(INSTALL) -d -m 0755 $(1)$(BINDIR)
@@ -59,7 +60,6 @@ doc:
 
 	$(MAKE) -C  doc
 
-	$(eval ODLFILES += odl/tr181-usermanagement_defaults.odl)
 	$(eval ODLFILES += odl/tr181-usermanagement_definition.odl)
 	$(eval ODLFILES += odl/tr181-usermanagement_user.odl)
 	$(eval ODLFILES += odl/tr181-usermanagement_group.odl)

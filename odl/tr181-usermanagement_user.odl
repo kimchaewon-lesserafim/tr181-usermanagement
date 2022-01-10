@@ -113,7 +113,7 @@
              *
              * @version 1.0
              */
-            bool StaticUser = false;
+            %persistent bool StaticUser = false;
 
             /**
              * String describing the default language for the local configuration

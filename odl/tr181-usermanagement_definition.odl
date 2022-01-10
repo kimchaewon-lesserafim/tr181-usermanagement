@@ -5,11 +5,11 @@
      *
      * @version 1.0
      */
-    object Users {
+    %persistent object Users {
     }
 }
 
-include "tr181-usermanagement_user.odl";
-include "tr181-usermanagement_group.odl";
-include "tr181-usermanagement_role.odl";
 include "tr181-usermanagement_supportedshell.odl";
+include "tr181-usermanagement_role.odl";
+include "tr181-usermanagement_group.odl";
+include "tr181-usermanagement_user.odl";

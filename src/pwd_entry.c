@@ -68,7 +68,7 @@
 #include <shadow.h>
 
 #define DEFAULT_HOMEDIR "/var"
-#define DEFAULT_SHELL "/bin/false"
+#define DEFAULT_SHELL ""
 
 
 static void pwd_entry_set_pwent(pwd_entry_t* p_this,

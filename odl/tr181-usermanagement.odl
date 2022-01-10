@@ -2,10 +2,26 @@
     // Application specific settings
     // persistent storage location
     rw_data_path = "${prefix}/etc/config";
+    storage-path = "${rw_data_path}/${name}";
+
+    %global prefix_ = "X_PRPL-COM_";
+
+    import-dbg = true;
+
+    storage-type="odl";
+
+    odl = {
+        dm-save = false,
+        dm-save-on-changed = false,
+        dm-save-delay = 1000,
+        dm-load = true,
+        dm-defaults = "${name}_defaults.d/",
+        load-dm-events = true,
+        directory = "${storage-path}/odl"
+    };
 
     // main files
     definition_file = "${name}_definition.odl";
-    defaults_file = "${name}_defaults.odl";
 
     sahtrace = {
         type = "syslog",
@@ -13,7 +29,6 @@
     };
     trace-zones = { usermngment = 200 };
 
-    prefix_ = "X_PRPL-COM_";
 }
 
 import "mod-dmext.so";
@@ -21,7 +36,6 @@ import "${name}.so" as "${name}";
 
 #include "mod_sahtrace.odl";
 include "${definition_file}";
-&include "${defaults_file}";
 
 %define {
     entry-point tr181-usermanagement.usermanagement_main;

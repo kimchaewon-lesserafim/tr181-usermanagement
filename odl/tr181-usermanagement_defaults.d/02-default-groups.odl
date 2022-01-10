@@ -1,0 +1,69 @@
+%populate {
+    object Users.Group {
+        instance add(0, "root-group", Groupname="root", GroupID=0) {
+            parameter Enable = true;
+            parameter StaticGroup = true;
+        }
+        instance add(0, "daemon-group", Groupname="daemon", GroupID=1) {
+            parameter Enable = true;
+            parameter StaticGroup=true;
+        }
+        instance add(0, "adm-group", Groupname="adm", GroupID=4) {
+            parameter Enable = true;
+            parameter StaticGroup=true;
+        }
+        instance add(0, "mail-group", Groupname="mail", GroupID=8) {
+            parameter Enable = true;
+            parameter StaticGroup=true;
+        }
+        instance add(0, "dialout-group", Groupname="dialout", GroupID=20) {
+            parameter Enable = true;
+            parameter StaticGroup=true;
+        }
+        instance add(0, "audio-group", Groupname="audio", GroupID=29) {
+            parameter Enable = true;
+            parameter StaticGroup=true;
+        }
+        instance add(0, "www-data-group", Groupname="www-data", GroupID=33) {
+            parameter Enable = true;
+            parameter StaticGroup=true;
+        }
+        instance add(0, "ftp-group", Groupname="ftp", GroupID=55) {
+            parameter Enable = true;
+            parameter StaticGroup=true;
+        }
+        instance add(0, "users-group", Groupname="users", GroupID=100) {
+            parameter Enable = true;
+            parameter StaticGroup=true;
+        }
+        instance add(0, "network-group", Groupname="network", GroupID=101) {
+            parameter Enable = true;
+            parameter StaticGroup=true;
+        }
+        instance add(0, "nogroup-group", Groupname="nogroup", GroupID=65534) {
+            parameter Enable = true;
+            parameter StaticGroup=true;
+        }
+        instance add(0, "chrony-group", Groupname="chrony", GroupID=323) {
+            parameter Enable = true;
+            parameter StaticGroup=true;
+        }
+        instance add(0, "dnsmasq-group", Groupname="dnsmasq", GroupID=453) {
+            parameter Enable = true;
+            parameter StaticGroup=true;
+        }
+        instance add(0, "mosquitto-group", Groupname="mosquitto", GroupID=200) {
+            parameter Enable = true;
+            parameter StaticGroup=true;
+        }
+        instance add(0, "lighttpd-group", Groupname="lighttpd", GroupID=1000) {
+            parameter Enable = true;
+            parameter StaticGroup=true;
+        }
+        instance add(0, "acl-group", Groupname="acl", GroupID=300) {
+            parameter Enable = true;
+            parameter StaticGroup = true;
+            parameter RoleParticipation = "Users.Role.acl-role.";
+        }
+    }
+}

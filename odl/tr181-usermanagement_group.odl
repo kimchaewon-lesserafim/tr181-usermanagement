@@ -69,7 +69,7 @@
              *
              * @version 1.0
              */
-            bool StaticGroup = false;
+            %persistent bool StaticGroup = false;
 
             on action del-inst call delete_instance_if_false "StaticGroup";
 
