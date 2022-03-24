@@ -11,6 +11,7 @@ case $1 in
 		fi
 		;;
 	debuginfo)
+		ubus-cli "Users.?"
 		;;
 	restart)
 		$0 stop
