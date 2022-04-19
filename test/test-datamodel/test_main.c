@@ -20,7 +20,8 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_add_user, test_setup_plugin, test_teardown_plugin),
         cmocka_unit_test_setup_teardown(test_edit_user_homedir, test_setup_plugin, test_teardown_plugin),
         cmocka_unit_test_setup_teardown(test_edit_user_shell, test_setup_plugin, test_teardown_plugin),
-        cmocka_unit_test(test_check_delete_group)
+        cmocka_unit_test(test_check_delete_group),
+        cmocka_unit_test(test_check_update_id)
     };
 
     return cmocka_run_group_tests(tests, test_setup_dummy_backend, test_teardown_dummy_backend);

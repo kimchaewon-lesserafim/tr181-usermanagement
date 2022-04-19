@@ -63,6 +63,117 @@
 #include "dm_usermanagement.h"
 
 #include <amxd/amxd_object.h>
+#include <amxd/amxd_action.h>
+
+static amxd_object_t* amxd_action_add_inst_is_created(amxd_object_t* const object,
+                                                      amxc_var_t* data) {
+    amxd_object_t* instance = NULL;
+
+    when_false(amxc_var_type_of(data) == AMXC_VAR_ID_HTABLE, exit);
+    when_null(GET_ARG(data, "index"), exit);
+    instance = amxd_object_get_instance(object, NULL, GET_UINT32(data, "index"));
+
+exit:
+    return instance;
+}
+
+static uint32_t find_avalaible_id_if_in_object(amxd_object_t* object,
+                                               amxc_var_t* params,
+                                               const char* parameter_name,
+                                               amxd_status_t* status) {
+
+    uint32_t id = 0;
+    const char* alias = GET_CHAR(params, "Alias");
+
+    do {
+
+        if(id == UINT32_MAX) {
+            *status = amxd_status_invalid_value;
+            goto exit;
+        }
+
+        id++;
+
+    } while(amxd_object_findf(object, "[%s==%d && Alias!=%s]", parameter_name, id, alias) != NULL);
+
+    *status = amxd_status_ok;
+
+exit:
+    return id;
+}
+
+static uint32_t find_avalaible_id(amxd_object_t* object,
+                                  const char* parameter_name,
+                                  amxd_status_t* status) {
+
+    uint32_t id = 0;
+
+    do {
+
+        if(id == UINT32_MAX) {
+            *status = amxd_status_invalid_value;
+            goto exit;
+        }
+
+        id++;
+
+    } while(amxd_object_findf(object, "[%s==%d]", parameter_name, id) != NULL);
+
+    *status = amxd_status_ok;
+
+exit:
+    return id;
+}
+
+amxd_status_t _add_instance(amxd_object_t* object,
+                            amxd_param_t* param,
+                            amxd_action_t reason,
+                            const amxc_var_t* const args,
+                            amxc_var_t* const retval,
+                            void* priv) {
+
+    amxd_status_t status = amxd_status_unknown_error;
+    amxc_var_t* params = NULL;
+    amxd_object_t* instance = NULL;
+    uint32_t user_id = 0;
+    const char* parameter_name = NULL;
+
+    when_null(object, exit);
+    when_null(retval, exit);
+    when_null(args, exit);
+    when_null(priv, exit);
+    when_false(reason == action_object_add_inst, exit);
+
+    parameter_name = amxc_var_constcast(cstring_t, (amxc_var_t*) priv);
+
+    instance = amxd_action_add_inst_is_created(object, retval);
+
+    params = GET_ARG(args, "parameters");
+
+    if(instance != NULL) {
+        user_id = find_avalaible_id_if_in_object(object, params, parameter_name, &status);
+        when_failed(status, exit);
+        amxd_param_t* puser_id = amxd_object_get_param_def(instance, parameter_name);
+        amxc_var_set(uint32_t, &puser_id->value, user_id);
+        status = amxd_status_ok;
+    } else {
+        if(GET_ARG(params, parameter_name) == NULL) {
+            user_id = find_avalaible_id(object, parameter_name, &status);
+            when_failed(status, exit);
+            amxc_var_add_key(uint32_t, params, parameter_name, user_id);
+        } else {
+            if(amxd_object_findf(object, "[%s==%d]", parameter_name, GET_UINT32(params, parameter_name)) != NULL) {
+                status = amxd_status_duplicate;
+                goto exit;
+            }
+        }
+
+        status = amxd_action_object_add_inst(object, param, reason, args, retval, priv);
+    }
+
+exit:
+    return status;
+}
 
 amxd_status_t _delete_instance_if_false(amxd_object_t* object,
                                         UNUSED amxd_param_t* param,

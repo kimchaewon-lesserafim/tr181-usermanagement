@@ -10,6 +10,8 @@
          */
         %persistent object User[] {
             counted with UserNumberOfEntries;
+            on action add-inst call add_instance "UserID";
+            on action del-inst call delete_instance_if_false "StaticUser";
 
             /**
              * A non-volatile unique key used to reference this instance.
@@ -48,7 +50,7 @@
              *
              * @version 1.0
              */
-            %unique %key %persistent uint32 UserID;
+            %persistent uint32 UserID;
 
             /**
              * Allows this user to remotely access the UserInterface via the
@@ -88,7 +90,7 @@
              *
              * @version 1.0
              */
-            %persistent csv_string GroupParticipation {
+            %persistent csv_string GroupParticipation = "Users.Group.nogroup-group."{
                 on action validate call check_maximum_length 1024;
                 on action validate call matches_regexp
                     "(^$)|(^(Users\.Group\.[^,\.]+\.?,)*Users.Group.[^,\.]+\.?$)";
@@ -156,8 +158,6 @@
                 on action validate call check_maximum_length 64;
                 on action validate call matches_regexp "^(\/[[:alnum:]_.\-]*)*$";
             }
-
-            on action del-inst call delete_instance_if_false "StaticUser";
         }
     }
 }

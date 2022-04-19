@@ -9,6 +9,8 @@
          * @version 1.0
          */
         %persistent object Role[] {
+            on action add-inst call add_instance "RoleID";
+            on action del-inst call delete_instance_if_false "StaticRole";
 
             /*
              * A non-volatile handle used to reference this instance.
@@ -32,7 +34,7 @@
              *
              * @version 1.0
              */
-            %unique %key %persistent uint32 RoleID;
+            %persistent uint32 RoleID;
 
             /*
              * Name of the current Role. MUST NOT be an empty string for an enabled entry.
@@ -51,8 +53,6 @@
              * @version 1.0
              */
             %persistent bool StaticRole = false;
-
-            on action del-inst call delete_instance_if_false "StaticRole";
         }
     }
 

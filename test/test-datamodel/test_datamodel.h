@@ -97,6 +97,8 @@ void test_edit_user_shell(void** state);
 
 void test_check_delete_group(void** state);
 
+void test_check_update_id(void** state);
+
 int test_setup_dummy_backend(void** state);
 
 int test_teardown_dummy_backend(void** state);

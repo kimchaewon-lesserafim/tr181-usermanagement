@@ -1,9 +1,9 @@
 Source: tr181-usermanagement
 Section: devel
 Priority: optional
-Maintainer: Seppe Plomteux <seppe.plomteux_ext@softathome.com>
+Maintainer: Softathome <support.opensource@softathome.com>
 
 Package: tr181-usermanagement
 Architecture: amd64
-Depends: libamxc, libamxd, libamxo, mod-dmext, amxrt
+Depends: ${shlibs:Depends}
 Description: TR-181 compatible user management plugin

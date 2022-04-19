@@ -101,8 +101,8 @@ typedef struct _shell_dm_object_t {
     bool m_enable;
 } shell_dm_object_t;
 
-void fill_group_parameters(amxc_var_t* const p_to_fill, const group_dm_object_t* p_group);
-amxc_var_t* convert_group_to_amxc_var(const group_dm_object_t*);
+void fill_group_parameters(amxc_var_t* const p_to_fill, const group_dm_object_t* p_group, bool enable_id);
+amxc_var_t* convert_group_to_amxc_var(const group_dm_object_t*, bool enable_id);
 
 void fill_user_parameters(amxc_var_t* const p_to_fill, const user_dm_object_t* p_user);
 amxc_var_t* convert_user_to_amxc_var(const user_dm_object_t*);

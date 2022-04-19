@@ -3,16 +3,20 @@
 #include <stdlib.h>
 #include <stdio.h>
 
-void fill_group_parameters(amxc_var_t* const p_to_fill, const group_dm_object_t* p_group) {
+void fill_group_parameters(amxc_var_t* const p_to_fill, const group_dm_object_t* p_group, bool enable_id) {
     amxc_var_add_key(cstring_t, p_to_fill, "Alias", p_group->m_alias);
     amxc_var_add_key(bool, p_to_fill, "Enable", p_group->m_enable);
-    amxc_var_add_key(uint32_t, p_to_fill, "GroupID", p_group->m_group_id);
+
+    if(enable_id) {
+        amxc_var_add_key(uint32_t, p_to_fill, "GroupID", p_group->m_group_id);
+    }
+
     amxc_var_add_key(cstring_t, p_to_fill, "Groupname", p_group->m_group_name);
     amxc_var_add_key(csv_string_t, p_to_fill, "RoleParticipation", p_group->m_role_participation);
     amxc_var_add_key(bool, p_to_fill, "StaticGroup", p_group->m_static_group);
 }
 
-amxc_var_t* convert_group_to_amxc_var(const group_dm_object_t* p_group) {
+amxc_var_t* convert_group_to_amxc_var(const group_dm_object_t* p_group, bool enable_id) {
     amxc_var_t* p_variant;
     amxc_var_t* p_keys_variant;
     amxc_var_t* p_param_variant;
@@ -24,14 +28,18 @@ amxc_var_t* convert_group_to_amxc_var(const group_dm_object_t* p_group) {
     p_keys_variant = amxc_var_add_key(amxc_htable_t, p_variant, "keys", NULL);
 
     amxc_var_add_key(cstring_t, p_keys_variant, "Alias", p_group->m_alias);
-    amxc_var_add_key(uint32_t, p_keys_variant, "GroupID", p_group->m_group_id);
+
+    if(enable_id) {
+        amxc_var_add_key(uint32_t, p_keys_variant, "GroupID", p_group->m_group_id);
+    }
+
     amxc_var_add_key(cstring_t, p_keys_variant, "Groupname", p_group->m_group_name);
 
     amxc_var_add_key(cstring_t, p_variant, "name", p_group->m_alias);
     amxc_var_add_key(cstring_t, p_variant, "object", "Users.Group.");
     p_param_variant = amxc_var_add_key(amxc_htable_t, p_variant, "parameters", NULL);
 
-    fill_group_parameters(p_param_variant, p_group);
+    fill_group_parameters(p_param_variant, p_group, enable_id);
 
     amxc_var_add_key(cstring_t, p_variant, "path", "Users.Group.");
 

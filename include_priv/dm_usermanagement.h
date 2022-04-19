@@ -72,6 +72,12 @@ extern "C" {
 #include <amxp/amxp.h>
 #include <amxd/amxd_dm.h>
 
+amxd_status_t _add_instance(amxd_object_t* object,
+                            amxd_param_t* param,
+                            amxd_action_t reason,
+                            const amxc_var_t* const args,
+                            amxc_var_t* const retval,
+                            void* priv);
 
 amxd_status_t _delete_instance_if_false(amxd_object_t* object,
                                         amxd_param_t* param,

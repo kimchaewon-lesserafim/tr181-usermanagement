@@ -19,7 +19,7 @@ void test_add_group(UNUSED void** state) {
     group_dm_object.m_role_participation = "";
 
     add_group_to_dm(get_test_datamodel(), &group_dm_object, &p_group_dm_obj);
-    amxc_var_t* p_event_variant = convert_group_to_amxc_var(&group_dm_object);
+    amxc_var_t* p_event_variant = convert_group_to_amxc_var(&group_dm_object, true);
 
     will_return(__wrap_sysconf_add_group, &group_data);
     will_return(__wrap_sysconf_add_group, 0);

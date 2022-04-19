@@ -31,7 +31,7 @@ void add_group_to_dm(amxd_dm_t* p_dm, const group_dm_object_t* p_group, amxd_obj
 
     amxc_var_new(&p_param_variant);
     amxc_var_set_type(p_param_variant, AMXC_VAR_ID_HTABLE);
-    fill_group_parameters(p_param_variant, p_group);
+    fill_group_parameters(p_param_variant, p_group, true);
 
     amxd_status_t status = amxd_object_add_instance(pp_new_group, p_grp_template_obj, p_group->m_alias, p_group->m_index, p_param_variant);
     assert_int_equal(status, amxd_status_ok);

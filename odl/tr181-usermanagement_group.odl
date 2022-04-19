@@ -9,6 +9,8 @@
          * @version 1.0
          */
         %persistent object Group[] {
+            on action add-inst call add_instance "GroupID";
+            on action del-inst call delete_instance_if_false "StaticGroup";
 
             /*
              * A non-volatile handle used to reference this instance.
@@ -37,7 +39,7 @@
              *
              * @version 1.0
              */
-            %unique %key %persistent uint32 GroupID;
+            %persistent uint32 GroupID;
 
             /*
              * Name of the group. MUST NOT be an empty string for an enabled entry.
@@ -70,9 +72,6 @@
              * @version 1.0
              */
             %persistent bool StaticGroup = false;
-
-            on action del-inst call delete_instance_if_false "StaticGroup";
-
         }
     }
 }
