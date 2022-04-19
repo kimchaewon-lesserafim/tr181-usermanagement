@@ -1,3 +1,9 @@
+tr181-usermanagement (0.6.3) unstable; urgency=medium
+
+  * Design add/delete handlers
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 19 Apr 2022 07:50:10 +0000
+
 tr181-usermanagement (0.6.2) unstable; urgency=medium
 
   * [GetDebugInformation] Add data model debuginfo in component services
