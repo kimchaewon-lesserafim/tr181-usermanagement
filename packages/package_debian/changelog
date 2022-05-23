@@ -1,3 +1,9 @@
+tr181-usermanagement (0.6.4) unstable; urgency=medium
+
+  * [prpl][TR181-Usermanagement] Add extra function to check Username/Password.
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 23 May 2022 19:46:13 +0000
+
 tr181-usermanagement (0.6.3) unstable; urgency=medium
 
   * Design add/delete handlers

@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.6.4 - 2022-05-23(19:46:12 +0000)
+
+### Other
+
+- [prpl][TR181-Usermanagement] Add extra function to check Username/Password.
+
 ## Release v0.6.3 - 2022-04-19(07:50:10 +0000)
 
 ### Fixes
