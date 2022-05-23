@@ -6,6 +6,15 @@
      * @version 1.0
      */
     %persistent object Users {
+        /**
+        * [ASYNC] Checks whether the input Username and Password are valid for allowing access to the user interface on the device. If not valid, then an indication of why they are not valid is output.
+        * @param Username The user name for logging in to the user interface on the device.
+        * @param Password The password for logging in to the user interface on the device.
+        * @version V1.0
+        */
+        htable CheckCredentialsDiagnostics(%in string Username, %in string Password) {
+            userflags %async;
+        }
     }
 }
 

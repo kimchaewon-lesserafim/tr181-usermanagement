@@ -162,7 +162,10 @@ void test_change_user_password(UNUSED void** state) {
     sprintf(expected_shadow_postfix, ":%ld:0:99999:7:::\n", time(NULL) / SECONDS_PER_DAY);
 
     int last_shadow_line_start = new_snapshot.m_shadow_snapshot.m_size - 2; // skip the final endline
-    for(; new_snapshot.m_shadow_snapshot.mp_buffer[last_shadow_line_start] != '\n'; last_shadow_line_start--) {
+    for(; last_shadow_line_start >= 0; last_shadow_line_start--) {
+        if(new_snapshot.m_shadow_snapshot.mp_buffer[last_shadow_line_start] == '\n') {
+            break;
+        }
     }
     last_shadow_line_start++;
     char* last_line = filebuffer_get_str_copy(&new_snapshot.m_shadow_snapshot, last_shadow_line_start, 0);

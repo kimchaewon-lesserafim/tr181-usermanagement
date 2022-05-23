@@ -1,7 +1,7 @@
 #include "test_datamodel.h"
 #include "dummy_backend.h"
 
-#define ODL_MOCK_FILEPATH "mock.odl"
+#define ODL_MOCK_FILEPATH "../mock_odl/mock.odl"
 #define ODL_DEFINITION_FILEPATH "../../odl/tr181-usermanagement_definition.odl"
 
 #include "stdlib.h"

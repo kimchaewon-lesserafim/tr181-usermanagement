@@ -5,5 +5,9 @@
         "Obj": "----",
         "InstantiatedObj": "----",
         "CommandEvent": "----"
+    },
+    "Device.Users.CheckCredentialsDiagnostics": {
+        "Order": 1,
+        "CommandEvent": "rwxn"
     }
 }

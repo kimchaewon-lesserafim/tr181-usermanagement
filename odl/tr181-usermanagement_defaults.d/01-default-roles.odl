@@ -12,5 +12,9 @@
             parameter StaticRole = true;
             parameter Enable = true;
         }
+        instance add(0, "webui-role", RoleName="webui", RoleID=4) {
+            parameter StaticRole = true;
+            parameter Enable = true;
+        }
     }
 }
