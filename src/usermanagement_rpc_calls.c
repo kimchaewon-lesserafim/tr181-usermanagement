@@ -108,41 +108,6 @@ const char* string_check_credentials_status[check_credentials_num_of_status] = {
 
 /**
    @brief
-   Find user with an username.
-
-   @param[in] users pointer to a object containing all the users.
-   @param[in] username Username in string format.
-   @param[out] ret_status amxd_status_ok when the there is no error in the function.
-
-   @return
-   Pointer to a object containing the found user. NULL if the user is not found.
- */
-static amxd_object_t* find_user_with_username(const amxd_object_t* const users, const cstring_t username, amxd_status_t* ret_status) {
-    *ret_status = amxd_status_ok;
-
-    amxd_object_for_each(instance, it, users) {
-        amxd_object_t* p_user_object = amxc_container_of(it, amxd_object_t, it);
-        cstring_t user_username = amxd_object_get_value(cstring_t, p_user_object, SHADOWNAME_NAME, ret_status);
-        if(*ret_status != amxd_status_ok) {
-            SAH_TRACEZ_ERROR(ME, "Failed to get the Username parameter from the User object.");
-            free(user_username);
-            goto exit;
-        }
-        if(username != NULL) {
-            if(strcmp(user_username, username) == 0) {
-                free(user_username);
-                return p_user_object;
-            }
-        }
-        free(user_username);
-    }
-
-exit:
-    return NULL;
-}
-
-/**
-   @brief
    Get the roles from the user object.
 
    @param[in] p_user_object pointer to a object containing the user parameters.
@@ -274,7 +239,6 @@ amxd_status_t _CheckCredentialsDiagnostics(UNUSED amxd_object_t* object, UNUSED 
     const cstring_t input_username = GET_CHAR(args, CHECK_CREDENTIALS_USERNAME);
     const cstring_t input_password = GET_CHAR(args, CHECK_CREDENTIALS_PASSWORD);
 
-
     amxc_var_set_type(ret, AMXC_VAR_ID_HTABLE);
 
     //Validate input arguments
@@ -301,13 +265,7 @@ amxd_status_t _CheckCredentialsDiagnostics(UNUSED amxd_object_t* object, UNUSED 
     }
 
     //Find user with the username
-    p_user_object = find_user_with_username(users, input_username, &ret_status);
-    if(ret_status != amxd_status_ok) {
-        amxc_var_add_key(cstring_t, ret, STATUS_KEY, CREDENTIAL_STATUS(error_other));
-        ret_status = amxd_status_ok;
-        goto exit;
-    }
-
+    p_user_object = amxd_object_findf(users, "[" SHADOWNAME_NAME " == '%s']", input_username);
     if(p_user_object == NULL) {
         SAH_TRACEZ_ERROR(ME, "Failed to find user with Username = %s.", input_username);
         amxc_var_add_key(cstring_t, ret, STATUS_KEY, CREDENTIAL_STATUS(credentials_missing));
