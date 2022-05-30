@@ -1,3 +1,9 @@
+tr181-usermanagement (0.6.6) unstable; urgency=medium
+
+  * [Gitlab CI][Unit tests][valgrind] Pipeline doesn't stop when memory leaks are detected
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 30 May 2022 08:52:58 +0000
+
 tr181-usermanagement (0.6.5) unstable; urgency=medium
 
   * [prpl][TR181-Usermanagement] Add extra function to check Username/Password
