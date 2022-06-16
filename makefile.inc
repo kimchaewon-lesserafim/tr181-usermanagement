@@ -39,3 +39,7 @@ INITDIR ?= /etc/init.d
 ACLDIR ?= /etc/acl
 DOCDIR ?= $(PREFIX)share/doc/tr181-usermanagement
 PROCMONDIR ?= $(PREFIX)lib/processmonitor/scripts
+
+# default config options
+CONFIG_SAH_AMX_USERMANAGEMENT_ORDER ?= 16
+CONFIG_SAH_AMX_USERMANAGEMENT_DISABLE_SHA512 ?= n

@@ -10,6 +10,9 @@
 
     storage-type="odl";
 
+    // Handle startup events before daemonizing
+    dm-events-before-start = true;
+
     odl = {
         dm-save = false,
         dm-save-on-changed = false,
