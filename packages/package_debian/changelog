@@ -1,3 +1,9 @@
+tr181-usermanagement (0.6.7) unstable; urgency=medium
+
+  * Plugins not starting at boot
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 16 Jun 2022 06:49:35 +0000
+
 tr181-usermanagement (0.6.6) unstable; urgency=medium
 
   * [Gitlab CI][Unit tests][valgrind] Pipeline doesn't stop when memory leaks are detected

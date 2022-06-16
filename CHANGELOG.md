@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.6.7 - 2022-06-16(06:49:35 +0000)
+
+### Fixes
+
+- Plugins not starting at boot
+
 ## Release v0.6.6 - 2022-05-30(08:52:58 +0000)
 
 ### Other
