@@ -10,8 +10,13 @@
 
     storage-type="odl";
 
-    // Handle startup events before daemonizing
+    // Handle data model startup events before start event
     dm-events-before-start = true;
+
+    ubus = {
+        // register data model to ubus on start event 
+        register-on-start-event = true
+    };
 
     odl = {
         dm-save = false,
