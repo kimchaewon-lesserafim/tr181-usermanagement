@@ -4,6 +4,7 @@ ulimit -c unlimited
 case $1 in
 	start|boot)
 		tr181-usermanagement -D
+		wait_for Users.
 		;;
 	stop)
 		if [ -f /var/run/tr181-usermanagement.pid ]; then
