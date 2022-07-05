@@ -1,3 +1,8 @@
+tr181-usermanagement (0.6.8) unstable; urgency=medium
+
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 05 Jul 2022 07:48:47 +0000
+
 tr181-usermanagement (0.6.7) unstable; urgency=medium
 
   * Plugins not starting at boot
