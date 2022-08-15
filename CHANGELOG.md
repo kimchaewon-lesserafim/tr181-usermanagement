@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.6.9 - 2022-08-15(06:56:03 +0000)
+
+### Other
+
+- [tr181-usermanagement] Fix behavior for empty passwords
+
 ## Release v0.6.8 - 2022-07-05(07:48:46 +0000)
 
 ## Release v0.6.7 - 2022-06-16(06:49:35 +0000)

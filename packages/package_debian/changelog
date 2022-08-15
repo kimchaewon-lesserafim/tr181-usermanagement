@@ -1,3 +1,9 @@
+tr181-usermanagement (0.6.9) unstable; urgency=medium
+
+  * [tr181-usermanagement] Fix behavior for empty passwords
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 15 Aug 2022 06:56:03 +0000
+
 tr181-usermanagement (0.6.8) unstable; urgency=medium
 
 
