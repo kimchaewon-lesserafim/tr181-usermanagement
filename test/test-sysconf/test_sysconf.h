@@ -39,6 +39,8 @@ void test_change_user_groups(UNUSED void** state);
 
 void test_change_user_password(UNUSED void** state);
 
+void test_change_user_empty_password(UNUSED void** state);
+
 void test_add_user_nonexistent_shell(UNUSED void** state);
 
 void test_add_user_nonexistent_group(UNUSED void** state);

@@ -63,6 +63,8 @@ int test_setup_dummy_backend(UNUSED void** state) {
 }
 
 int test_teardown_dummy_backend(UNUSED void** state) {
+    amxb_free(&test_state.mp_bus_ctx);
+    test_unregister_dummy_be();
     amxo_parser_clean(&test_state.m_parser);
     amxd_dm_clean(&test_state.m_datamodel);
 
