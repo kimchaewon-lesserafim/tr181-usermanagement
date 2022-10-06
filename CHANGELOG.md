@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.6.10 - 2022-10-06(08:04:57 +0000)
+
+### Other
+
+- set import-dbg to false
+
 ## Release v0.6.9 - 2022-08-15(06:56:03 +0000)
 
 ### Other

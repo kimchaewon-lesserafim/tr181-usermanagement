@@ -1,3 +1,9 @@
+tr181-usermanagement (0.6.10) unstable; urgency=medium
+
+  * set import-dbg to false
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 06 Oct 2022 08:04:57 +0000
+
 tr181-usermanagement (0.6.9) unstable; urgency=medium
 
   * [tr181-usermanagement] Fix behavior for empty passwords
