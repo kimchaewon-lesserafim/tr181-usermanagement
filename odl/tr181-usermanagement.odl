@@ -6,7 +6,7 @@
 
     %global prefix_ = "X_PRPL-COM_";
 
-    import-dbg = true;
+    import-dbg = false;
 
     storage-type="odl";
 
