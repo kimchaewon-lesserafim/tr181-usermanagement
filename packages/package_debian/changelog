@@ -1,3 +1,9 @@
+tr181-usermanagement (0.6.11) unstable; urgency=medium
+
+  * [TR181 Usermanagement] Add dependency on lua-amx
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 11 Nov 2022 10:16:35 +0000
+
 tr181-usermanagement (0.6.10) unstable; urgency=medium
 
   * set import-dbg to false

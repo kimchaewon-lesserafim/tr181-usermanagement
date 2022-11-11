@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.6.11 - 2022-11-11(10:16:35 +0000)
+
+### Fixes
+
+- [TR181 Usermanagement] Add dependency on lua-amx
+
 ## Release v0.6.10 - 2022-10-06(08:04:57 +0000)
 
 ### Other
