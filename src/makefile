@@ -32,7 +32,7 @@ else
 	CFLAGS += -Wstrict-prototypes -Wold-style-definition -Wnested-externs -std=c11
 endif
 
-LDFLAGS += -shared -fPIC \
+LDFLAGS += $(STAGING_LIBDIR) -shared -fPIC \
            -lamxc -lamxp -lamxd -lamxo -lsahtrace -lcrypt
 
 # targets
