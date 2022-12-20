@@ -631,11 +631,8 @@ static int32_t sysconf_user_file_transaction(void) {
                     strerror(errno));
 
     dirty = true;
-    success |= remove(PASSWD_FILENAME);
     success |= rename(TEMP_PASSWD_FILENAME, PASSWD_FILENAME);
-    success |= remove(SHADOW_FILENAME);
     success |= rename(TEMP_SHADOW_FILENAME, SHADOW_FILENAME);
-    success |= remove(GROUP_FILENAME);
     success |= rename(TEMP_GROUP_FILENAME, GROUP_FILENAME);
     when_true_trace(success != 0,
                     leave,
@@ -644,25 +641,19 @@ static int32_t sysconf_user_file_transaction(void) {
                     strerror(errno));
     dirty = false;
 
-    remove(BACKUP_PASSWD_FILENAME);
-    remove(BACKUP_SHADOW_FILENAME);
-    remove(BACKUP_GROUP_FILENAME);
-
     retval = 0;
 
 leave:
     if(dirty) {
-        remove(PASSWD_FILENAME);
         rename(BACKUP_PASSWD_FILENAME, PASSWD_FILENAME);
-        remove(SHADOW_FILENAME);
         rename(BACKUP_SHADOW_FILENAME, SHADOW_FILENAME);
-        remove(GROUP_FILENAME);
         rename(BACKUP_GROUP_FILENAME, GROUP_FILENAME);
-
-        remove(BACKUP_PASSWD_FILENAME);
-        remove(BACKUP_SHADOW_FILENAME);
-        remove(BACKUP_GROUP_FILENAME);
     }
+
+    remove(BACKUP_PASSWD_FILENAME);
+    remove(BACKUP_SHADOW_FILENAME);
+    remove(BACKUP_GROUP_FILENAME);
+
     return retval;
 }
 
@@ -775,8 +766,7 @@ static int32_t sysconf_group_file_transaction(void) {
     }
 
     dirty = true;
-    success |= remove(GROUP_FILENAME);
-    success |= rename(TEMP_GROUP_FILENAME, GROUP_FILENAME);
+    success = rename(TEMP_GROUP_FILENAME, GROUP_FILENAME);
     if(success != 0) {
         goto leave;
     }
@@ -788,7 +778,6 @@ static int32_t sysconf_group_file_transaction(void) {
 
 leave:
     if(dirty) {
-        remove(GROUP_FILENAME);
         rename(BACKUP_GROUP_FILENAME, GROUP_FILENAME);
     }
     return retval;
