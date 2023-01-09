@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.7.0 - 2023-01-09(13:49:58 +0000)
+
+### New
+
+- [tr181 Usermanagement] Add %out parameter to the CheckCredentialsDiagnostics function
+
 ## Release v0.6.14 - 2022-12-20(18:44:56 +0000)
 
 ### Fixes
