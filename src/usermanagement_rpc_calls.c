@@ -229,7 +229,7 @@ exit:
     return valid_str;
 }
 
-amxd_status_t _CheckCredentialsDiagnostics(UNUSED amxd_object_t* object, UNUSED amxd_function_t* func, amxc_var_t* args, amxc_var_t* ret) {
+amxd_status_t _CheckCredentialsDiagnostics(UNUSED amxd_object_t* object, UNUSED amxd_function_t* func, amxc_var_t* args, UNUSED amxc_var_t* ret) {
     amxd_status_t ret_status = amxd_status_ok;
     amxd_object_t* p_user_object = NULL;
     amxd_object_t* users = NULL;
@@ -239,20 +239,19 @@ amxd_status_t _CheckCredentialsDiagnostics(UNUSED amxd_object_t* object, UNUSED 
     const cstring_t input_username = GET_CHAR(args, CHECK_CREDENTIALS_USERNAME);
     const cstring_t input_password = GET_CHAR(args, CHECK_CREDENTIALS_PASSWORD);
 
-    amxc_var_set_type(ret, AMXC_VAR_ID_HTABLE);
 
     //Validate input arguments
     valid_str = validate_str_username(input_username);
     if(valid_str == false) {
         SAH_TRACEZ_ERROR(ME, "Failed to read the username input.");
-        amxc_var_add_key(cstring_t, ret, STATUS_KEY, CREDENTIAL_STATUS(error_invalid_input));
+        amxc_var_add_key(cstring_t, args, STATUS_KEY, CREDENTIAL_STATUS(error_invalid_input));
         goto exit;
     }
 
     valid_str = validate_str_password(input_password);
     if(valid_str == false) {
         SAH_TRACEZ_ERROR(ME, "Failed to read the password input.");
-        amxc_var_add_key(cstring_t, ret, STATUS_KEY, CREDENTIAL_STATUS(error_invalid_input));
+        amxc_var_add_key(cstring_t, args, STATUS_KEY, CREDENTIAL_STATUS(error_invalid_input));
         goto exit;
     }
 
@@ -260,7 +259,7 @@ amxd_status_t _CheckCredentialsDiagnostics(UNUSED amxd_object_t* object, UNUSED 
     users = amxd_dm_findf(usermanagement_get_dm(), "Users.User.");
     if(users == NULL) {
         SAH_TRACEZ_ERROR(ME, "Users object is NULL.");
-        amxc_var_add_key(cstring_t, ret, STATUS_KEY, CREDENTIAL_STATUS(error_other));
+        amxc_var_add_key(cstring_t, args, STATUS_KEY, CREDENTIAL_STATUS(error_other));
         goto exit;
     }
 
@@ -268,7 +267,7 @@ amxd_status_t _CheckCredentialsDiagnostics(UNUSED amxd_object_t* object, UNUSED 
     p_user_object = amxd_object_findf(users, "[" SHADOWNAME_NAME " == '%s']", input_username);
     if(p_user_object == NULL) {
         SAH_TRACEZ_ERROR(ME, "Failed to find user with Username = %s.", input_username);
-        amxc_var_add_key(cstring_t, ret, STATUS_KEY, CREDENTIAL_STATUS(credentials_missing));
+        amxc_var_add_key(cstring_t, args, STATUS_KEY, CREDENTIAL_STATUS(credentials_missing));
         goto exit;
     }
 
@@ -276,31 +275,31 @@ amxd_status_t _CheckCredentialsDiagnostics(UNUSED amxd_object_t* object, UNUSED 
     user_password = get_password_from_user(p_user_object, &ret_status);
     if(ret_status != amxd_status_ok) {
         SAH_TRACEZ_ERROR(ME, "Failed to get the Password parameter from the User object.");
-        amxc_var_add_key(cstring_t, ret, STATUS_KEY, CREDENTIAL_STATUS(error_other));
+        amxc_var_add_key(cstring_t, args, STATUS_KEY, CREDENTIAL_STATUS(error_other));
         ret_status = amxd_status_ok;
         goto exit;
     }
 
     if(strcmp(input_password, user_password) != 0) {
         SAH_TRACEZ_ERROR(ME, "Password incorrect.");
-        amxc_var_add_key(cstring_t, ret, STATUS_KEY, CREDENTIAL_STATUS(password_incorrect));
+        amxc_var_add_key(cstring_t, args, STATUS_KEY, CREDENTIAL_STATUS(password_incorrect));
         goto exit;
     }
 
     //Check user permission to access the user interface
     ret_status = check_user_access_to_ui(p_user_object, &user_has_role);
     if(ret_status != amxd_status_ok) {
-        amxc_var_add_key(cstring_t, ret, STATUS_KEY, CREDENTIAL_STATUS(error_other));
+        amxc_var_add_key(cstring_t, args, STATUS_KEY, CREDENTIAL_STATUS(error_other));
         ret_status = amxd_status_ok;
         goto exit;
     }
     if(user_has_role == false) {
         SAH_TRACEZ_ERROR(ME, "Invalid access to the UI.");
-        amxc_var_add_key(cstring_t, ret, STATUS_KEY, CREDENTIAL_STATUS(username_not_supported));
+        amxc_var_add_key(cstring_t, args, STATUS_KEY, CREDENTIAL_STATUS(username_not_supported));
         goto exit;
     }
 
-    amxc_var_add_key(cstring_t, ret, STATUS_KEY, CREDENTIAL_STATUS(credentials_good));
+    amxc_var_add_key(cstring_t, args, STATUS_KEY, CREDENTIAL_STATUS(credentials_good));
 exit:
     return ret_status;
 }

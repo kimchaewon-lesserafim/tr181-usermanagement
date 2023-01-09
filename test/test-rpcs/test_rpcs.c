@@ -281,7 +281,7 @@ int test_teardown(UNUSED void** state) {
 void test_check_credential_null_username(UNUSED void** state) {
     //Test when username is NULL
     assert_int_equal(users_check_credentials(NULL, TESTUSER_ONE_PASSWORD), amxd_status_ok);
-    assert_string_equal(CHAR(GET_KEY(&ret, STATUS_KEY)), CREDENTIAL_STATUS(error_invalid_input));
+    assert_string_equal(CHAR(GET_KEY(&args, STATUS_KEY)), CREDENTIAL_STATUS(error_invalid_input));
 
     common_end_test();
 }
@@ -289,7 +289,7 @@ void test_check_credential_null_username(UNUSED void** state) {
 void test_check_credential_empty_username(UNUSED void** state) {
     //Test when username is empty
     assert_int_equal(users_check_credentials("", TESTUSER_ONE_PASSWORD), amxd_status_ok);
-    assert_string_equal(CHAR(GET_KEY(&ret, STATUS_KEY)), CREDENTIAL_STATUS(error_invalid_input));
+    assert_string_equal(CHAR(GET_KEY(&args, STATUS_KEY)), CREDENTIAL_STATUS(error_invalid_input));
 
     common_end_test();
 }
@@ -297,7 +297,7 @@ void test_check_credential_empty_username(UNUSED void** state) {
 void test_check_credential_long_username(UNUSED void** state) {
     //Test when username is long
     assert_int_equal(users_check_credentials(LONG_WORD, TESTUSER_ONE_PASSWORD), amxd_status_ok);
-    assert_string_equal(CHAR(GET_KEY(&ret, STATUS_KEY)), CREDENTIAL_STATUS(error_invalid_input));
+    assert_string_equal(CHAR(GET_KEY(&args, STATUS_KEY)), CREDENTIAL_STATUS(error_invalid_input));
 
     common_end_test();
 }
@@ -305,7 +305,7 @@ void test_check_credential_long_username(UNUSED void** state) {
 void test_check_credential_null_password(UNUSED void** state) {
     //Test when password is NULL
     assert_int_equal(users_check_credentials(TESTUSER_ONE_NAME, NULL), amxd_status_ok);
-    assert_string_equal(CHAR(GET_KEY(&ret, STATUS_KEY)), CREDENTIAL_STATUS(error_invalid_input));
+    assert_string_equal(CHAR(GET_KEY(&args, STATUS_KEY)), CREDENTIAL_STATUS(error_invalid_input));
 
     common_end_test();
 }
@@ -313,7 +313,7 @@ void test_check_credential_null_password(UNUSED void** state) {
 void test_check_credential_long_password(UNUSED void** state) {
     //Test when password is long
     assert_int_equal(users_check_credentials(TESTUSER_ONE_NAME, LONG_WORD), amxd_status_ok);
-    assert_string_equal(CHAR(GET_KEY(&ret, STATUS_KEY)), CREDENTIAL_STATUS(error_invalid_input));
+    assert_string_equal(CHAR(GET_KEY(&args, STATUS_KEY)), CREDENTIAL_STATUS(error_invalid_input));
 
     common_end_test();
 }
@@ -321,7 +321,7 @@ void test_check_credential_long_password(UNUSED void** state) {
 void test_check_credential_nonexisting_user(UNUSED void** state) {
     //Test when username doesn't exist
     assert_int_equal(users_check_credentials("dont_exist", TESTUSER_ONE_PASSWORD), amxd_status_ok);
-    assert_string_equal(CHAR(GET_KEY(&ret, STATUS_KEY)), CREDENTIAL_STATUS(credentials_missing));
+    assert_string_equal(CHAR(GET_KEY(&args, STATUS_KEY)), CREDENTIAL_STATUS(credentials_missing));
 
     common_end_test();
 }
@@ -329,7 +329,7 @@ void test_check_credential_nonexisting_user(UNUSED void** state) {
 void test_check_credential_wrong_password(UNUSED void** state) {
     //Test when password is wrong
     assert_int_equal(users_check_credentials(TESTUSER_ONE_NAME, "wrong_password"), amxd_status_ok);
-    assert_string_equal(CHAR(GET_KEY(&ret, STATUS_KEY)), CREDENTIAL_STATUS(password_incorrect));
+    assert_string_equal(CHAR(GET_KEY(&args, STATUS_KEY)), CREDENTIAL_STATUS(password_incorrect));
 
     common_end_test();
 }
@@ -337,7 +337,7 @@ void test_check_credential_wrong_password(UNUSED void** state) {
 void test_check_credential_not_allowed_user(UNUSED void** state) {
     //Test when username doesn't have access to the UI
     assert_int_equal(users_check_credentials(TESTUSER_TWO_NAME, TESTUSER_TWO_PASSWORD), amxd_status_ok);
-    assert_string_equal(CHAR(GET_KEY(&ret, STATUS_KEY)), CREDENTIAL_STATUS(username_not_supported));
+    assert_string_equal(CHAR(GET_KEY(&args, STATUS_KEY)), CREDENTIAL_STATUS(username_not_supported));
 
     common_end_test();
 }
@@ -345,7 +345,7 @@ void test_check_credential_not_allowed_user(UNUSED void** state) {
 void test_check_credential_allowed_user(UNUSED void** state) {
     //Test when user is allowed to access the UI
     assert_int_equal(users_check_credentials(TESTUSER_ONE_NAME, TESTUSER_ONE_PASSWORD), amxd_status_ok);
-    assert_string_equal(CHAR(GET_KEY(&ret, STATUS_KEY)), CREDENTIAL_STATUS(credentials_good));
+    assert_string_equal(CHAR(GET_KEY(&args, STATUS_KEY)), CREDENTIAL_STATUS(credentials_good));
 
     common_end_test();
 }
