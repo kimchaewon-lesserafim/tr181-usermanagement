@@ -301,7 +301,7 @@ void _sync_user_to_system(const char* const event_name,
                           const amxc_var_t* event_data,
                           UNUSED void* const priv) {
     userdata_t userdata;
-
+    int rv = 0;
     TRACE_I_EVENT("sync_user_to_system", event_name);
 
     if(strcmp(event_name, INSTANCE_ADDED_EVENT_NAME) != 0) {
@@ -316,7 +316,10 @@ void _sync_user_to_system(const char* const event_name,
         goto leave;
     }
 
-    if(sysconf_add_user(&userdata) != 0) {
+    rv = sysconf_add_user(&userdata);
+    if(rv == ENTRY_EXISTS) {
+        SAH_TRACEZ_INFO(ME, "User already exists in the system.");
+    } else if(rv != 0) {
         SAH_TRACEZ_ERROR(ME, "Failed to add User to system.");
     }
 
@@ -330,6 +333,7 @@ void _sync_group_to_system(const char* const event_name,
                            const amxc_var_t* event_data,
                            UNUSED void* const priv) {
     groupdata_t group_data;
+    int rv = 0;
 
     TRACE_I_EVENT("sync_group_to_system", event_name);
 
@@ -340,7 +344,10 @@ void _sync_group_to_system(const char* const event_name,
 
     fill_groupdata(&group_data, event_data);
 
-    if(sysconf_add_group(&group_data) != 0) {
+    rv = sysconf_add_group(&group_data);
+    if(rv == ENTRY_EXISTS) {
+        SAH_TRACEZ_INFO(ME, "Group already existed in the system");
+    } else if(rv != 0) {
         SAH_TRACEZ_ERROR(ME, "Failed to add Group to system");
     }
 }

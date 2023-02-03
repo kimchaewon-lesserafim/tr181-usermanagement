@@ -73,6 +73,8 @@ extern "C" {
 #include <pwd.h>
 #include <grp.h>
 
+#define ENTRY_EXISTS -7
+
 typedef struct _gid_list_t {
     gid_t* list;
     size_t size;

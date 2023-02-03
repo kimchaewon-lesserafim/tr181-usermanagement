@@ -724,7 +724,6 @@ static int32_t sysconf_action_user(const userdata_t* const user, operation_t op)
                       leave,
                       ERROR,
                       "Failed to update Groups of User");
-
     when_failed_trace(sysconf_user_file_transaction(),
                       leave,
                       ERROR,
@@ -741,6 +740,16 @@ leave:
 }
 
 int32_t sysconf_add_user(const userdata_t* const user) {
+    errno = 0;
+    if((getpwnam(user->username) != NULL) || (getpwuid(user->user_id) != NULL)) {
+        if(errno == 0) {
+            SAH_TRACEZ_INFO(ME, "There already exists a user with name %s and/or uid %u", user->username, user->user_id);
+            return ENTRY_EXISTS;
+        } else {
+            SAH_TRACEZ_ERROR(ME, "Error while checking if user %s already exists: %s", user->username, strerror(errno));
+            return errno;
+        }
+    }
     return sysconf_action_user(user, CREATE);
 }
 
@@ -821,6 +830,16 @@ leave:
 }
 
 int32_t sysconf_add_group(const groupdata_t* const group) {
+    errno = 0;
+    if((getgrnam(group->groupname) != NULL) || (getgrgid(group->group_id) != NULL)) {
+        if(errno == 0) {
+            SAH_TRACEZ_INFO(ME, "There already exists a group with name %s and/or id %u", group->groupname, group->group_id);
+            return ENTRY_EXISTS;
+        } else {
+            SAH_TRACEZ_ERROR(ME, "Error while checking if group %s already exists: %s", group->groupname, strerror(errno));
+            return errno;
+        }
+    }
     return sysconf_action_group(group, CREATE);
 }
 
