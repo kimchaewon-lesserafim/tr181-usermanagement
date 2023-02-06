@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.7.2 - 2023-02-06(19:43:50 +0000)
+
+### Fixes
+
+- [UserManagement] Excessive writes to passwd,group,shadow on start
+
 ## Release v0.7.1 - 2023-02-03(13:46:26 +0000)
 
 ### Fixes
