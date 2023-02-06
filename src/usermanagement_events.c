@@ -346,7 +346,7 @@ void _sync_group_to_system(const char* const event_name,
 
     rv = sysconf_add_group(&group_data);
     if(rv == ENTRY_EXISTS) {
-        SAH_TRACEZ_INFO(ME, "Group already existed in the system");
+        SAH_TRACEZ_INFO(ME, "Group already exists in the system");
     } else if(rv != 0) {
         SAH_TRACEZ_ERROR(ME, "Failed to add Group to system");
     }

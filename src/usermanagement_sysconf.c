@@ -86,6 +86,8 @@
 #define BACKUP_SHADOW_FILENAME "/etc/shadow.backup"
 #define BACKUP_GROUP_FILENAME "/etc/group.backup"
 
+#define STRING_EMPTY(TEXT) ((TEXT == NULL) || (*TEXT == 0))
+
 typedef enum _operation_t {
     EDIT,
     DELETE,
@@ -741,16 +743,44 @@ leave:
 
 int32_t sysconf_add_user(const userdata_t* const user) {
     errno = 0;
-    if((getpwnam(user->username) != NULL) || (getpwuid(user->user_id) != NULL)) {
-        if(errno == 0) {
-            SAH_TRACEZ_INFO(ME, "There already exists a user with name %s and/or uid %u", user->username, user->user_id);
-            return ENTRY_EXISTS;
+    struct passwd* pw = getpwnam(user->username);
+    struct spwd* s_pw = NULL;
+
+    if(errno != 0) {
+        SAH_TRACEZ_ERROR(ME, "Error while checking if user %s already exists: %s", user->username, strerror(errno));
+        return errno;
+    }
+
+    if(pw != NULL) {
+        if(pw->pw_uid == user->user_id) {
+            s_pw = getspnam(user->username);
+            when_null_trace(s_pw, entry_exists, ERROR, "User %s exists but it has no entry in %s", user->username, SHADOW_FILENAME);
+
+            if(STRING_EMPTY(s_pw->sp_pwdp) && !STRING_EMPTY(user->password)) {
+                SAH_TRACEZ_INFO(ME, "User %s exists without a password, updating entry", user->username);
+                return sysconf_action_user(user, EDIT);
+            } else {
+                SAH_TRACEZ_INFO(ME, "User %s exists but doesn't require an edit", user->username);
+                goto entry_exists;
+            }
         } else {
-            SAH_TRACEZ_ERROR(ME, "Error while checking if user %s already exists: %s", user->username, strerror(errno));
-            return errno;
+            SAH_TRACEZ_ERROR(ME, "User %s exists but has a different uid (%u/%u)", user->username, pw->pw_uid, user->user_id);
+            goto entry_exists;
+        }
+    } else {
+        pw = getpwuid(user->user_id);
+
+        if(pw != NULL) {
+            SAH_TRACEZ_ERROR(ME, "Existing user %s exists with the same uid %u as user %s", pw->pw_name, pw->pw_uid, user->username);
+            goto entry_exists;
+        } else {
+            SAH_TRACEZ_ERROR(ME, "User %s doesn't exist yet, creating entry", user->username);
+            return sysconf_action_user(user, CREATE);
         }
     }
-    return sysconf_action_user(user, CREATE);
+
+entry_exists:
+    return ENTRY_EXISTS;
 }
 
 int32_t sysconf_edit_user(const userdata_t* const user) {
