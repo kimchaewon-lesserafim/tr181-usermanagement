@@ -63,10 +63,6 @@ changelog:
 	$(call create_changelog)
 
 doc:
-	$(MAKE) -C doc doc
-
-	$(MAKE) -C  doc
-
 	$(eval ODLFILES += odl/tr181-usermanagement_definition.odl)
 	$(eval ODLFILES += odl/tr181-usermanagement_user.odl)
 	$(eval ODLFILES += odl/tr181-usermanagement_group.odl)
