@@ -1,3 +1,9 @@
+tr181-usermanagement (0.7.4) unstable; urgency=medium
+
+  * [Config] enable configurable coredump generation
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 09 Mar 2023 09:19:33 +0000
+
 tr181-usermanagement (0.7.3) unstable; urgency=medium
 
 
