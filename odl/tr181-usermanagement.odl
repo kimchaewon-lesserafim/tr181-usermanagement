@@ -19,8 +19,8 @@
     };
 
     odl = {
-        dm-save = false,
-        dm-save-on-changed = false,
+        dm-save = true,
+        dm-save-on-changed = true,
         dm-save-delay = 1000,
         dm-load = true,
         dm-defaults = "${name}_defaults.d/",
