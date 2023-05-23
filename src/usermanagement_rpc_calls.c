@@ -108,68 +108,6 @@ const char* string_check_credentials_status[check_credentials_num_of_status] = {
 
 /**
    @brief
-   Get the roles from the user object.
-
-   @param[in] p_user_object pointer to a object containing the user parameters.
-   @param[out] lroles Roles in list format to be iterated.
-
-   @return
-   ret_status amxd_status_ok when the there is no error in the function.
- */
-static amxd_status_t get_roles_from_user(amxd_object_t* p_user_object, amxc_var_t* lroles) {
-    amxd_status_t ret_status = amxd_status_ok;
-    const amxc_var_t* const roles = amxd_object_get_param_value(p_user_object, "RoleParticipation");
-    const cstring_t role_string = GET_CHAR(roles, NULL);
-    if(roles == NULL) {
-        SAH_TRACEZ_ERROR(ME, "Failed to get the RoleParticipation parameter from the User object.");
-        ret_status = amxd_status_parameter_not_found;
-        goto exit;
-    }
-    when_str_empty(role_string, exit);
-    if(amxc_var_convert(lroles, roles, AMXC_VAR_ID_LIST) != 0) {
-        SAH_TRACEZ_ERROR(ME, "Failed to convert the role variable into list.");
-        ret_status = amxd_status_unknown_error;
-        goto exit;
-    }
-exit:
-    return ret_status;
-}
-
-/**
-   @brief
-   Check if the p_user_object has access to the UI.
-
-   @param[in] p_user_object pointer to a object containing the user parameters.
-   @param[out] user_has_role true if the user has the role that allows the access to UI.
-
-   @return
-   ret_status amxd_status_ok when the there is no error in the function.
- */
-static amxd_status_t check_user_access_to_ui(amxd_object_t* p_user_object, bool* user_has_role) {
-    amxd_status_t ret_status = amxd_status_ok;
-    amxc_var_t lroles;
-    amxc_var_init(&lroles);
-    *user_has_role = false;
-
-    ret_status = get_roles_from_user(p_user_object, &lroles);
-    when_true(ret_status != amxd_status_ok, exit);
-
-    amxc_var_for_each(role, &lroles) {
-        const cstring_t role_string = GET_CHAR(role, NULL);
-        when_null(role_string, exit);
-
-        if(strcmp(role_string, "Users.Role.webui-role.") == 0) {
-            *user_has_role = true;
-            break;
-        }
-    }
-exit:
-    amxc_var_clean(&lroles);
-    return ret_status;
-}
-
-/**
-   @brief
    Get password from User object.
 
    @param[in] p_user_object pointer to a object containing the user parameters.
@@ -233,7 +171,6 @@ amxd_status_t _CheckCredentialsDiagnostics(UNUSED amxd_object_t* object, UNUSED 
     amxd_status_t ret_status = amxd_status_ok;
     amxd_object_t* p_user_object = NULL;
     amxd_object_t* users = NULL;
-    bool user_has_role = false;
     bool valid_str = false;
     cstring_t user_password;
     const cstring_t input_username = GET_CHAR(args, CHECK_CREDENTIALS_USERNAME);
@@ -283,19 +220,6 @@ amxd_status_t _CheckCredentialsDiagnostics(UNUSED amxd_object_t* object, UNUSED 
     if(strcmp(input_password, user_password) != 0) {
         SAH_TRACEZ_ERROR(ME, "Password incorrect.");
         amxc_var_add_key(cstring_t, args, STATUS_KEY, CREDENTIAL_STATUS(password_incorrect));
-        goto exit;
-    }
-
-    //Check user permission to access the user interface
-    ret_status = check_user_access_to_ui(p_user_object, &user_has_role);
-    if(ret_status != amxd_status_ok) {
-        amxc_var_add_key(cstring_t, args, STATUS_KEY, CREDENTIAL_STATUS(error_other));
-        ret_status = amxd_status_ok;
-        goto exit;
-    }
-    if(user_has_role == false) {
-        SAH_TRACEZ_ERROR(ME, "Invalid access to the UI.");
-        amxc_var_add_key(cstring_t, args, STATUS_KEY, CREDENTIAL_STATUS(username_not_supported));
         goto exit;
     }
 

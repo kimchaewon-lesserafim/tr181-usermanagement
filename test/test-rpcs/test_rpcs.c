@@ -334,14 +334,6 @@ void test_check_credential_wrong_password(UNUSED void** state) {
     common_end_test();
 }
 
-void test_check_credential_not_allowed_user(UNUSED void** state) {
-    //Test when username doesn't have access to the UI
-    assert_int_equal(users_check_credentials(TESTUSER_TWO_NAME, TESTUSER_TWO_PASSWORD), amxd_status_ok);
-    assert_string_equal(CHAR(GET_KEY(&args, STATUS_KEY)), CREDENTIAL_STATUS(username_not_supported));
-
-    common_end_test();
-}
-
 void test_check_credential_allowed_user(UNUSED void** state) {
     //Test when user is allowed to access the UI
     assert_int_equal(users_check_credentials(TESTUSER_ONE_NAME, TESTUSER_ONE_PASSWORD), amxd_status_ok);

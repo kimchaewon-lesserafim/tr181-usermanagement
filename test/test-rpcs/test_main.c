@@ -76,7 +76,6 @@ int main(void) {
         cmocka_unit_test(test_check_credential_long_password),
         cmocka_unit_test(test_check_credential_nonexisting_user),
         cmocka_unit_test(test_check_credential_wrong_password),
-        cmocka_unit_test(test_check_credential_not_allowed_user),
         cmocka_unit_test(test_check_credential_allowed_user),
     };
     return cmocka_run_group_tests(tests, test_setup, test_teardown);

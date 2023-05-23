@@ -5,7 +5,7 @@
             parameter RemoteAccessCapable=true;
             parameter Password="sah";
             parameter GroupParticipation="Users.Group.root-group.";
-            parameter RoleParticipation="Users.Role.webui-role.";
+            parameter RoleParticipation="Users.Role.admin-role.";
             parameter StaticUser=true;
             parameter Shell="Users.SupportedShell.ash-shell.";
             parameter '${prefix_}HomeDirectory'="/root";

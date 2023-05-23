@@ -29,7 +29,7 @@ CC_NAME = $(word $(words $(CC_PARTS)),$(CC_PARTS))
 
 # Target
 COMPONENT = tr181-usermanagement
-ifeq ($(CONFIG_GATEWAY)$(CONFIG_ACCESPOINT),)
+ifeq ($(CONFIG_GATEWAY)$(CONFIG_ACCESSPOINT),)
 CONFIG_GATEWAY=y
 endif
 
@@ -44,5 +44,4 @@ DOCDIR ?= $(PREFIX)share/doc/tr181-usermanagement
 PROCMONDIR ?= $(PREFIX)lib/processmonitor/scripts
 
 # default config options
-CONFIG_SAH_AMX_USERMANAGEMENT_ORDER ?= 16
-CONFIG_SAH_AMX_USERMANAGEMENT_DISABLE_SHA512 ?= n
+CONFIG_SAH_AMX_USERMANAGEMENT_ORDER ?= 15
