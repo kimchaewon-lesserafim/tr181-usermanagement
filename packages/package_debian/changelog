@@ -1,3 +1,9 @@
+tr181-usermanagement (0.7.6) unstable; urgency=medium
+
+  * - [HTTPManager][Login][amx-fcgi] Create a session
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 23 May 2023 09:06:09 +0000
+
 tr181-usermanagement (0.7.5) unstable; urgency=medium
 
   * [tr181-usermanagement] Datamodel changes are not reboot persistent

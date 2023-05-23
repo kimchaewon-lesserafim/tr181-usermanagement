@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.7.6 - 2023-05-23(09:06:09 +0000)
+
+### Changes
+
+- - [HTTPManager][Login][amx-fcgi] Create a session
+
 ## Release v0.7.5 - 2023-03-23(09:29:22 +0000)
 
 ### Fixes
