@@ -2,7 +2,7 @@
 **
 ** SPDX-License-Identifier: BSD-2-Clause-Patent
 **
-** SPDX-FileCopyrightText: Copyright (c) 2021 SoftAtHome
+** SPDX-FileCopyrightText: Copyright (c) 2023 SoftAtHome
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -74,6 +74,8 @@
 static void pwd_entry_set_pwent(pwd_entry_t* p_this,
                                 passwd_sys_t* newpwent,
                                 bool should_be_freed) {
+    SAH_TRACE_IN();
+    when_null_trace(p_this, exit, ERROR, "No password entry found");
     if(p_this->m_free_pwent && (p_this->mp_pwent != NULL)) {
         free(p_this->mp_pwent->pw_name);
         free(p_this->mp_pwent->pw_gecos);
@@ -84,6 +86,9 @@ static void pwd_entry_set_pwent(pwd_entry_t* p_this,
     }
     p_this->mp_pwent = newpwent;
     p_this->m_free_pwent = should_be_freed;
+
+exit:
+    SAH_TRACE_OUT();
 }
 
 static int32_t pwd_entry_entry_get_next(db_entry_t* p_this, bool* p_entry_found) {
@@ -91,11 +96,13 @@ static int32_t pwd_entry_entry_get_next(db_entry_t* p_this, bool* p_entry_found)
     int32_t retval = -1;
     pwd_entry_t* pwd_entry = (pwd_entry_t*) p_this;
 
+    when_null_trace(p_entry_found, exit, ERROR, "No boolean variable provided");
     *p_entry_found = false;
     errno = 0;
+    when_null_trace(pwd_entry, exit, ERROR, "No password entry found");
     pwd_entry_set_pwent(pwd_entry, getpwent(), false);
     when_true_trace((pwd_entry->mp_pwent == NULL) && (errno != 0),
-                    leave,
+                    exit,
                     ERROR,
                     "Failed to open passwd entry: %s",
                     strerror(errno));
@@ -103,7 +110,8 @@ static int32_t pwd_entry_entry_get_next(db_entry_t* p_this, bool* p_entry_found)
         *p_entry_found = true;
     }
     retval = 0;
-leave:
+exit:
+    SAH_TRACE_OUT();
     return retval;
 }
 
@@ -112,38 +120,47 @@ static int32_t pwd_entry_entry_put(db_entry_t* p_this) {
     int32_t retval = -1;
     pwd_entry_t* pwd_entry = (pwd_entry_t*) p_this;
 
+    when_null_trace(pwd_entry, exit, ERROR, "No password entry found");
     when_failed_trace(putpwent(pwd_entry->mp_pwent, pwd_entry->m_db_entry.mp_output_file),
-                      leave,
+                      exit,
                       ERROR,
                       "Failed to store passwd database entry: %s",
                       strerror(errno));
 
     retval = 0;
-leave:
+exit:
+    SAH_TRACE_OUT();
     return retval;
 }
 
 static bool pwd_entry_entry_matches(const db_entry_t* p_this, const amxc_var_t* p_data) {
     SAH_TRACE_IN();
+    bool rv = false;
     pwd_entry_t* pwd_entry = (pwd_entry_t*) p_this;
-
     uint32_t user_id = GET_UINT32(p_data, USERID_NAME);
     const char* const user_name = GET_CHAR(p_data, USERNAME_NAME);
 
+    when_null_trace(pwd_entry, exit, ERROR, "No password entry found");
+    when_null_trace(pwd_entry->mp_pwent, exit, ERROR, "No password structure found");
     if(pwd_entry->mp_pwent->pw_uid == user_id) {
-        return true;
+        rv = true;
+        goto exit;
     }
+    when_null_trace(pwd_entry->mp_pwent->pw_name, exit, ERROR, "No password name found");
     if((user_name != NULL) && (strcmp(pwd_entry->mp_pwent->pw_name, user_name) == 0)) {
-        return true;
+        rv = true;
+        goto exit;
     }
-    return false;
+
+exit:
+    SAH_TRACE_OUT();
+    return rv;
 }
 
 static int32_t pwd_entry_entry_update(db_entry_t* p_this, const amxc_var_t* p_data) {
     SAH_TRACE_IN();
     pwd_entry_t* pwd_entry = (pwd_entry_t*) p_this;
-    passwd_sys_t* new_pwent = (passwd_sys_t*) calloc(1, sizeof(passwd_sys_t));
-
+    passwd_sys_t* new_pwent = NULL;
     uint32_t user_id = GET_UINT32(p_data, USERID_NAME);
     bool data_contains_grp = amxc_var_get_key(p_data,
                                               USERGROUPID_NAME,
@@ -152,6 +169,10 @@ static int32_t pwd_entry_entry_update(db_entry_t* p_this, const amxc_var_t* p_da
     const char* const user_name = GET_CHAR(p_data, USERNAME_NAME);
     const char* const home_dir = GET_CHAR(p_data, USERHOMEDIR_NAME);
     const char* const shell = GET_CHAR(p_data, USERSHELL_NAME);
+
+    when_null_trace(pwd_entry, exit, ERROR, "No password entry found");
+    new_pwent = (passwd_sys_t*) calloc(1, sizeof(passwd_sys_t));
+    when_null_trace(new_pwent, exit, ERROR, "Failed to allocate password structure");
 
     new_pwent->pw_uid = user_id;
     new_pwent->pw_name = strdup(user_name);
@@ -178,19 +199,24 @@ static int32_t pwd_entry_entry_update(db_entry_t* p_this, const amxc_var_t* p_da
 
     pwd_entry_set_pwent(pwd_entry, new_pwent, true);
 
+exit:
+    SAH_TRACE_OUT();
     return 0;
 }
 
 static int32_t pwd_entry_entry_create_new(db_entry_t* p_this, const amxc_var_t* p_data) {
     SAH_TRACE_IN();
     pwd_entry_t* pwd_entry = (pwd_entry_t*) p_this;
-    passwd_sys_t* new_pwent = (passwd_sys_t*) calloc(1, sizeof(passwd_sys_t));
-
+    passwd_sys_t* new_pwent = NULL;
     uint32_t user_id = GET_UINT32(p_data, USERID_NAME);
     uint32_t group_id = GET_UINT32(p_data, USERGROUPID_NAME);
     const char* const user_name = GET_CHAR(p_data, USERNAME_NAME);
     const char* const home_dir = GET_CHAR(p_data, USERHOMEDIR_NAME);
     const char* const shell = GET_CHAR(p_data, USERSHELL_NAME);
+
+    when_null_trace(pwd_entry, exit, ERROR, "No password entry found");
+    new_pwent = (passwd_sys_t*) calloc(1, sizeof(passwd_sys_t));
+    when_null_trace(new_pwent, exit, ERROR, "Failed to allocate password structure");
 
     new_pwent->pw_uid = user_id;
     new_pwent->pw_name = strdup(user_name);
@@ -212,6 +238,8 @@ static int32_t pwd_entry_entry_create_new(db_entry_t* p_this, const amxc_var_t* 
 
     pwd_entry_set_pwent(pwd_entry, new_pwent, true);
 
+exit:
+    SAH_TRACE_OUT();
     return 0;
 }
 
@@ -220,6 +248,7 @@ static int32_t pwd_entry_stream_open(UNUSED db_entry_t* p_this) {
 
     setpwent();
 
+    SAH_TRACE_OUT();
     return 0;
 }
 
@@ -228,6 +257,7 @@ static int32_t pwd_entry_stream_close(UNUSED db_entry_t* p_this) {
 
     endpwent();
 
+    SAH_TRACE_OUT();
     return 0;
 }
 
@@ -236,6 +266,7 @@ static int32_t pwd_entry_stream_reset(UNUSED db_entry_t* p_this) {
 
     setpwent();
 
+    SAH_TRACE_OUT();
     return 0;
 }
 
@@ -243,12 +274,16 @@ static void pwd_entry_clean(db_entry_t* p_this) {
     SAH_TRACE_IN();
     pwd_entry_t* pwd_entry = (pwd_entry_t*) p_this;
 
+    when_null_trace(pwd_entry, exit, ERROR, "No password entry found");
     db_entry_clean(p_this);
 
     endpwent();
     pwd_entry_set_pwent(pwd_entry, NULL, false);
 
     ulckpwdf();
+
+exit:
+    SAH_TRACE_OUT();
 }
 
 static const vtable_t pwd_vtable = {
@@ -266,8 +301,9 @@ static const vtable_t pwd_vtable = {
 static int32_t pwd_entry_init(pwd_entry_t* p_this, const char* const p_filename) {
     SAH_TRACE_IN();
     int32_t retval = -1;
+    when_null_trace(p_this, exit, ERROR, "No password entry found");
     when_failed_trace(db_entry_init((db_entry_t*) p_this, p_filename),
-                      leave,
+                      exit,
                       ERROR,
                       "Failed to initialize database entry");
 
@@ -279,7 +315,8 @@ static int32_t pwd_entry_init(pwd_entry_t* p_this, const char* const p_filename)
     p_this->m_db_entry.mp_vtable = &pwd_vtable;
 
     retval = 0;
-leave:
+exit:
+    SAH_TRACE_OUT();
     return retval;
 }
 
@@ -287,15 +324,16 @@ pwd_entry_t* pwd_entry_new(const char* const p_filename) {
     SAH_TRACE_IN();
     pwd_entry_t* new_entry = (pwd_entry_t*) calloc(1, sizeof(pwd_entry_t));
 
-    when_null_oom(new_entry, leave, "new_entry");
+    when_null_oom(new_entry, exit, "new_entry");
 
     if(pwd_entry_init(new_entry, p_filename) != 0) {
         free(new_entry);
         new_entry = NULL;
         SAH_TRACEZ_ERROR(ME, "Failed to initialize new password entry");
-        goto leave;
+        goto exit;
     }
 
-leave:
+exit:
+    SAH_TRACE_OUT();
     return new_entry;
 }

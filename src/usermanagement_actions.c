@@ -2,7 +2,7 @@
 **
 ** SPDX-License-Identifier: BSD-2-Clause-Patent
 **
-** SPDX-FileCopyrightText: Copyright (c) 2021 SoftAtHome
+** SPDX-FileCopyrightText: Copyright (c) 2023 SoftAtHome
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -67,6 +67,7 @@
 
 static amxd_object_t* amxd_action_add_inst_is_created(amxd_object_t* const object,
                                                       amxc_var_t* data) {
+    SAH_TRACE_IN();
     amxd_object_t* instance = NULL;
 
     when_false(amxc_var_type_of(data) == AMXC_VAR_ID_HTABLE, exit);
@@ -74,14 +75,15 @@ static amxd_object_t* amxd_action_add_inst_is_created(amxd_object_t* const objec
     instance = amxd_object_get_instance(object, NULL, GET_UINT32(data, "index"));
 
 exit:
+    SAH_TRACE_OUT();
     return instance;
 }
 
-static uint32_t find_avalaible_id_if_in_object(amxd_object_t* object,
+static uint32_t find_available_id_if_in_object(amxd_object_t* object,
                                                amxc_var_t* params,
                                                const char* parameter_name,
                                                amxd_status_t* status) {
-
+    SAH_TRACE_IN();
     uint32_t id = 0;
     const char* alias = GET_CHAR(params, "Alias");
 
@@ -99,13 +101,14 @@ static uint32_t find_avalaible_id_if_in_object(amxd_object_t* object,
     *status = amxd_status_ok;
 
 exit:
+    SAH_TRACE_OUT();
     return id;
 }
 
-static uint32_t find_avalaible_id(amxd_object_t* object,
+static uint32_t find_available_id(amxd_object_t* object,
                                   const char* parameter_name,
                                   amxd_status_t* status) {
-
+    SAH_TRACE_IN();
     uint32_t id = 0;
 
     do {
@@ -122,6 +125,7 @@ static uint32_t find_avalaible_id(amxd_object_t* object,
     *status = amxd_status_ok;
 
 exit:
+    SAH_TRACE_OUT();
     return id;
 }
 
@@ -131,6 +135,7 @@ amxd_status_t _add_instance(amxd_object_t* object,
                             const amxc_var_t* const args,
                             amxc_var_t* const retval,
                             void* priv) {
+    SAH_TRACE_IN();
 
     amxd_status_t status = amxd_status_unknown_error;
     amxc_var_t* params = NULL;
@@ -151,14 +156,14 @@ amxd_status_t _add_instance(amxd_object_t* object,
     params = GET_ARG(args, "parameters");
 
     if(instance != NULL) {
-        user_id = find_avalaible_id_if_in_object(object, params, parameter_name, &status);
+        user_id = find_available_id_if_in_object(object, params, parameter_name, &status);
         when_failed(status, exit);
         amxd_param_t* puser_id = amxd_object_get_param_def(instance, parameter_name);
         amxc_var_set(uint32_t, &puser_id->value, user_id);
         status = amxd_status_ok;
     } else {
         if(GET_ARG(params, parameter_name) == NULL) {
-            user_id = find_avalaible_id(object, parameter_name, &status);
+            user_id = find_available_id(object, parameter_name, &status);
             when_failed(status, exit);
             amxc_var_add_key(uint32_t, params, parameter_name, user_id);
         } else {
@@ -172,6 +177,7 @@ amxd_status_t _add_instance(amxd_object_t* object,
     }
 
 exit:
+    SAH_TRACE_OUT();
     return status;
 }
 
@@ -181,6 +187,7 @@ amxd_status_t _delete_instance_if_false(amxd_object_t* object,
                                         const amxc_var_t* const args,
                                         UNUSED amxc_var_t* const retval,
                                         void* priv) {
+    SAH_TRACE_IN();
 
     amxd_status_t status = amxd_status_unknown_error;
     const char* parameter_name = NULL;
@@ -188,36 +195,22 @@ amxd_status_t _delete_instance_if_false(amxd_object_t* object,
     amxd_object_t* instance_to_delete = NULL;
     bool delete_not_allowed = true;
 
-    if(reason != action_object_del_inst) {
-        status = amxd_status_function_not_implemented;
-        goto leave;
-    }
-
-    if(priv == NULL) {
-        status = amxd_status_invalid_function_argument;
-        goto leave;
-    }
+    when_false_status(reason == action_object_del_inst, exit,
+                      status = amxd_status_function_not_implemented);
+    when_null_status(priv, exit, status = amxd_status_invalid_function_argument);
 
     parameter_name = amxc_var_constcast(cstring_t, (amxc_var_t*) priv);
     instance_index = GET_UINT32(args, "index");
 
     instance_to_delete = amxd_object_get_instance(object, NULL, instance_index);
-    if(instance_to_delete == NULL) {
-        status = amxd_status_object_not_found;
-        goto leave;
-    }
+    when_null_status(instance_to_delete, exit, status = amxd_status_object_not_found);
     delete_not_allowed = amxd_object_get_bool(instance_to_delete, parameter_name, &status);
+    when_failed(status, exit);
 
-    if(status != amxd_status_ok) {
-        goto leave;
-    }
+    when_true_status(delete_not_allowed, exit, status = amxd_status_invalid_action);
+    status = amxd_status_ok;
 
-    if(delete_not_allowed) {
-        status = amxd_status_invalid_action;
-    } else {
-        status = amxd_status_ok;
-    }
-
-leave:
+exit:
+    SAH_TRACE_OUT();
     return status;
 }

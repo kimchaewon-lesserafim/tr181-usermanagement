@@ -20,10 +20,10 @@ OBJECTS = $(addprefix $(OBJDIR)/,$(notdir $(SOURCES:.c=.o)))
 CFLAGS += -Werror -Wall -Wextra \
           -Wformat=2 -Wshadow \
           -Wwrite-strings -Wredundant-decls \
-		  -Wmissing-declarations -Wno-attributes \
-		  -Wno-format-nonliteral \
-		  -fPIC -g3 $(addprefix -I ,$(INCDIRS)) \
-		  -DSAHTRACES_ENABLED -DSAHTRACES_LEVEL=500 \
+          -Wmissing-declarations -Wno-attributes \
+          -Wno-format-nonliteral \
+          -fPIC -g3 $(addprefix -I ,$(INCDIRS)) \
+          -DSAHTRACES_ENABLED -DSAHTRACES_LEVEL_DEFAULT=500 \
 		  -D_GNU_SOURCE $(if $(CONFIG_SAH_AMX_USERMANAGEMENT_DISABLE_SHA512), -DDISABLE_SHA512)
 
 ifeq ($(CC_NAME),g++)

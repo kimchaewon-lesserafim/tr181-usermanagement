@@ -2,7 +2,7 @@
 **
 ** SPDX-License-Identifier: BSD-2-Clause-Patent
 **
-** SPDX-FileCopyrightText: Copyright (c) 2022 SoftAtHome
+** SPDX-FileCopyrightText: Copyright (c) 2023 SoftAtHome
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -117,6 +117,7 @@ const char* string_check_credentials_status[check_credentials_num_of_status] = {
    Password in string format.
  */
 static cstring_t get_password_from_user(amxd_object_t* p_user_object, amxd_status_t* ret_status) {
+    SAH_TRACE_IN();
     const cstring_t user_password = GET_CHAR(amxd_object_get_param_value(p_user_object, SHADOWPASSWD_NAME), NULL);
     if(user_password == NULL) {
         SAH_TRACEZ_ERROR(ME, "User's password is NULL.");
@@ -125,6 +126,7 @@ static cstring_t get_password_from_user(amxd_object_t* p_user_object, amxd_statu
     }
 
 exit:
+    SAH_TRACE_OUT();
     return (cstring_t) user_password;
 }
 
@@ -138,6 +140,7 @@ exit:
    true if it's a valid username input.
  */
 static bool validate_str_username(const cstring_t username) {
+    SAH_TRACE_IN();
     bool valid_str = false;
 
     when_null_trace(username, exit, ERROR, "Username argument is NULL.");
@@ -145,6 +148,7 @@ static bool validate_str_username(const cstring_t username) {
     when_true(strlen(username) > 64, exit);
     valid_str = true;
 exit:
+    SAH_TRACE_OUT();
     return valid_str;
 }
 
@@ -158,16 +162,19 @@ exit:
    true if it's a valid password input.
  */
 static bool validate_str_password(const cstring_t password) {
+    SAH_TRACE_IN();
     bool valid_str = false;
 
     when_null_trace(password, exit, ERROR, "Password argument is NULL.");
     when_true(strlen(password) > 64, exit);
     valid_str = true;
 exit:
+    SAH_TRACE_OUT();
     return valid_str;
 }
 
 amxd_status_t _CheckCredentialsDiagnostics(UNUSED amxd_object_t* object, UNUSED amxd_function_t* func, amxc_var_t* args, UNUSED amxc_var_t* ret) {
+    SAH_TRACE_IN();
     amxd_status_t ret_status = amxd_status_ok;
     amxd_object_t* p_user_object = NULL;
     amxd_object_t* users = NULL;
@@ -225,6 +232,7 @@ amxd_status_t _CheckCredentialsDiagnostics(UNUSED amxd_object_t* object, UNUSED 
 
     amxc_var_add_key(cstring_t, args, STATUS_KEY, CREDENTIAL_STATUS(credentials_good));
 exit:
+    SAH_TRACE_OUT();
     return ret_status;
 }
 

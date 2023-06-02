@@ -2,7 +2,7 @@
 **
 ** SPDX-License-Identifier: BSD-2-Clause-Patent
 **
-** SPDX-FileCopyrightText: Copyright (c) 2021 SoftAtHome
+** SPDX-FileCopyrightText: Copyright (c) 2023 SoftAtHome
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -68,8 +68,7 @@ extern "C" {
 
 #include <amxc/amxc.h>
 
-void delete_llist_and_contents(amxc_llist_t** const llist_to_delete);
-void delete_htable_and_contents(amxc_htable_t** const htable_to_delete);
+void delete_variant_from_llist_it(amxc_llist_it_t* it);
 
 #ifdef __cplusplus
 }

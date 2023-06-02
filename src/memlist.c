@@ -2,7 +2,7 @@
 **
 ** SPDX-License-Identifier: BSD-2-Clause-Patent
 **
-** SPDX-FileCopyrightText: Copyright (c) 2021 SoftAtHome
+** SPDX-FileCopyrightText: Copyright (c) 2023 SoftAtHome
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -65,6 +65,7 @@
 #include <string.h>
 
 amxc_llist_t* memlist_to_amxc_llist(char** list) {
+    SAH_TRACE_IN();
     amxc_llist_t* memlist = NULL;
 
     amxc_llist_new(&memlist);
@@ -78,21 +79,23 @@ amxc_llist_t* memlist_to_amxc_llist(char** list) {
         amxc_llist_append(memlist, &str_variant->lit);
     }
 
+    SAH_TRACE_OUT();
     return memlist;
 }
 
 char** memlist_from_amxc_llist(const amxc_llist_t* const list) {
+    SAH_TRACE_IN();
     char** memlist = NULL;
     size_t memlist_len = 0;
     size_t index = 0;
 
     if(list == NULL) {
-        goto leave;
+        goto exit;
     }
 
     memlist_len = amxc_llist_size(list);
     memlist = (char**) calloc(memlist_len + 1, sizeof(char*));
-    when_null_oom(memlist, leave, "memlist");
+    when_null_oom(memlist, exit, "memlist");
 
     amxc_llist_for_each(it, list) {
         amxc_var_t* str = amxc_var_from_llist_it(it);
@@ -101,6 +104,7 @@ char** memlist_from_amxc_llist(const amxc_llist_t* const list) {
         index++;
     }
 
-leave:
+exit:
+    SAH_TRACE_OUT();
     return memlist;
 }

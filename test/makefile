@@ -8,7 +8,7 @@ run: $(OBJDIR)/
 	@for dir in $(SUBDIRS); do make -C $$dir $@  || exit -1; done
 	@rm -rf $(OBJDIR)/test_*
 
-clean: 
+clean:
 	rm -rf $(OBJDIR)
 	rm -rf $(OBJDIR)/$(COVERREPORT)
 	find .. -name "run_test" -delete
@@ -17,7 +17,7 @@ coverage: $(OBJDIR)/$(COVERREPORT)/
 	@cd $(OBJDIR) && \
 	for i in $$(find . -type f -iname "*.o"); do \
 		gcov -c -b -f --long-file-names --preserve-paths $$i > /dev/null; \
-    done
+	done
 	@cd $(OBJDIR) && for i in $$(find . -name "*.h.gcov"); do rm $$i > /dev/null; done
 	@cd $(OBJDIR) && for i in $$(find . -name "*test*.gcov"); do rm $$i > /dev/null; done
 	cd $(OBJDIR) && gcovr -k -p -r ../../.. -e '^.*test.*$$' -s -g --html --html-details -o ./$(COVERREPORT)/index.html

@@ -2,7 +2,7 @@
 **
 ** SPDX-License-Identifier: BSD-2-Clause-Patent
 **
-** SPDX-FileCopyrightText: Copyright (c) 2021 SoftAtHome
+** SPDX-FileCopyrightText: Copyright (c) 2023 SoftAtHome
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -80,6 +80,8 @@
 static void sdw_entry_set_spent(sdw_entry_t* p_this,
                                 shadow_sys_t* new_spent,
                                 bool should_be_freed) {
+    SAH_TRACE_IN();
+    when_null_trace(p_this, exit, ERROR, "No shadow database entry found");
     if(p_this->m_free_spent && (p_this->mp_spent != NULL)) {
         free(p_this->mp_spent->sp_namp);
         free(p_this->mp_spent->sp_pwdp);
@@ -87,13 +89,17 @@ static void sdw_entry_set_spent(sdw_entry_t* p_this,
     }
     p_this->mp_spent = new_spent;
     p_this->m_free_spent = should_be_freed;
+exit:
+    SAH_TRACE_OUT();
 }
 
 static int32_t sdw_entry_entry_get_next(db_entry_t* p_this, bool* p_entry_found) {
     SAH_TRACE_IN();
     sdw_entry_t* sdw_entry = (sdw_entry_t*) p_this;
 
+    when_null_trace(p_entry_found, exit, ERROR, "No boolean variable provided");
     *p_entry_found = false;
+    when_null_trace(sdw_entry, exit, ERROR, "No shadow database entry found");
 
     sdw_entry_set_spent(sdw_entry, fgetspent(sdw_entry->mp_shadow_file), false);
 
@@ -101,6 +107,8 @@ static int32_t sdw_entry_entry_get_next(db_entry_t* p_this, bool* p_entry_found)
         *p_entry_found = true;
     }
 
+exit:
+    SAH_TRACE_OUT();
     return 0;
 }
 
@@ -109,30 +117,39 @@ static int32_t sdw_entry_entry_put(db_entry_t* p_this) {
     int32_t retval = -1;
     sdw_entry_t* sdw_entry = (sdw_entry_t*) p_this;
 
+    when_null_trace(sdw_entry, exit, ERROR, "No shadow database entry found");
     when_failed_trace(putspent(sdw_entry->mp_spent, sdw_entry->m_db_entry.mp_output_file),
-                      leave,
+                      exit,
                       ERROR,
                       "Failed to store shadow database entry: %s",
                       strerror(errno));
     retval = 0;
-leave:
+exit:
+    SAH_TRACE_OUT();
     return retval;
 }
 
 static bool sdw_entry_entry_matches(const db_entry_t* p_this,
                                     const amxc_var_t* p_data) {
     SAH_TRACE_IN();
+    bool rv = false;
     sdw_entry_t* sdw_entry = (sdw_entry_t*) p_this;
     const char* const username = GET_CHAR(p_data, SHADOWNAME_NAME);
 
+    when_null_trace(sdw_entry, exit, ERROR, "No shadow database entry found");
+    when_null_trace(sdw_entry->mp_spent, exit, ERROR, "No shadow structure found");
+    when_null_trace(sdw_entry->mp_spent->sp_namp, exit, ERROR, "No login name found");
     if((username != NULL) && (strcmp(sdw_entry->mp_spent->sp_namp, username) == 0)) {
-        return true;
+        rv = true;
     }
 
-    return false;
+exit:
+    SAH_TRACE_OUT();
+    return rv;
 }
 
 static void sdw_entry_set_default_shadow_values(shadow_sys_t* to_fill) {
+    when_null_trace(to_fill, exit, ERROR, "No shadow structure found");
     to_fill->sp_lstchg = time(NULL) / SECONDS_PER_DAY;
     to_fill->sp_min = MIN_DAYS_BEFORE_CHANGE;
     to_fill->sp_max = MAX_DAYS_BEFORE_CHANGE;
@@ -140,22 +157,26 @@ static void sdw_entry_set_default_shadow_values(shadow_sys_t* to_fill) {
     to_fill->sp_inact = DAYS_BEFORE_INACTIVE;
     to_fill->sp_expire = DAYS_BEFORE_DISABLE;
     to_fill->sp_flag = RESERVED;
+exit:
+    return;
 }
 
 static int32_t sdw_entry_entry_update(db_entry_t* p_this,
                                       const amxc_var_t* p_data) {
     SAH_TRACE_IN();
     sdw_entry_t* sdw_entry = (sdw_entry_t*) p_this;
-    shadow_sys_t* new_entry = (shadow_sys_t*) calloc(1, sizeof(shadow_sys_t));
-
+    shadow_sys_t* new_entry = NULL;
     const char* const username = GET_CHAR(p_data, SHADOWNAME_NAME);
     const char* const password = GET_CHAR(p_data, SHADOWPASSWD_NAME);
+
+    when_null_trace(sdw_entry, exit, ERROR, "No shadow database entry found");
+    new_entry = (shadow_sys_t*) calloc(1, sizeof(shadow_sys_t));
+    when_null_trace(new_entry, exit, ERROR, "Failed to allocate new shadow entry");
 
     sdw_entry_set_default_shadow_values(new_entry);
     new_entry->sp_namp = strdup(username);
 
-    if((password == NULL) ||
-       (*password == 0)) {
+    if((password == NULL) || (*password == 0)) {
         new_entry->sp_pwdp = strdup("");
     } else if(strcmp(password, PASSWD_INVALID_STR) == 0) {
         new_entry->sp_pwdp = strdup("*");
@@ -164,6 +185,8 @@ static int32_t sdw_entry_entry_update(db_entry_t* p_this,
     }
     sdw_entry_set_spent(sdw_entry, new_entry, true);
 
+exit:
+    SAH_TRACE_OUT();
     return 0;
 }
 
@@ -171,10 +194,13 @@ static int32_t sdw_entry_entry_create_new(db_entry_t* p_this,
                                           const amxc_var_t* p_data) {
     SAH_TRACE_IN();
     sdw_entry_t* sdw_entry = (sdw_entry_t*) p_this;
-    shadow_sys_t* new_entry = (shadow_sys_t*) calloc(1, sizeof(shadow_sys_t));
-
+    shadow_sys_t* new_entry = NULL;
     const char* const username = GET_CHAR(p_data, SHADOWNAME_NAME);
     const char* const password = GET_CHAR(p_data, SHADOWPASSWD_NAME);
+
+    when_null_trace(sdw_entry, exit, ERROR, "No shadow database entry found");
+    new_entry = (shadow_sys_t*) calloc(1, sizeof(shadow_sys_t));
+    when_null_trace(new_entry, exit, ERROR, "Failed to allocate new shadow entry");
 
     sdw_entry_set_default_shadow_values(new_entry);
     new_entry->sp_namp = strdup(username);
@@ -189,60 +215,71 @@ static int32_t sdw_entry_entry_create_new(db_entry_t* p_this,
 
     sdw_entry_set_spent(sdw_entry, new_entry, true);
 
+exit:
+    SAH_TRACE_OUT();
     return 0;
 }
 
 static int32_t sdw_entry_stream_open(db_entry_t* p_this) {
     SAH_TRACE_IN();
+    int rv = -1;
     sdw_entry_t* p_sdw_entry = (sdw_entry_t*) p_this;
 
+    when_null_trace(p_sdw_entry, exit, ERROR, "No shadow database entry found");
 
-    if(p_sdw_entry->mp_shadow_file != NULL) {
-        return 0;
-    }
+    when_not_null_status(p_sdw_entry->mp_shadow_file, exit, rv = 0);
 
     p_sdw_entry->mp_shadow_file = fopen(SHADOW_FILENAME, "r");
     fseek(p_sdw_entry->mp_shadow_file, 0, SEEK_SET);
 
-    if(p_sdw_entry->mp_shadow_file == NULL) {
-        SAH_TRACEZ_ERROR(ME, "Failed to open shadow file stream: %s", strerror(errno));
-        return -1;
-    }
+    when_null_trace(p_sdw_entry->mp_shadow_file, exit, ERROR, "Failed to open shadow file stream: %s", strerror(errno));
+    rv = 0;
 
-    return 0;
+exit:
+    SAH_TRACE_OUT();
+    return rv;
 }
 
-static int32_t sdw_entry_stream_close(UNUSED db_entry_t* p_this) {
+static int32_t sdw_entry_stream_close(db_entry_t* p_this) {
     SAH_TRACE_IN();
+    int rv = -1;
     sdw_entry_t* p_sdw_entry = (sdw_entry_t*) p_this;
 
-    if(p_sdw_entry->mp_shadow_file == NULL) {
-        return 0;
-    }
+    when_null_trace(p_sdw_entry, exit, ERROR, "No shadow database entry found");
+    when_null_status(p_sdw_entry->mp_shadow_file, exit, rv = 0);
 
     fflush(p_sdw_entry->mp_shadow_file);
     fclose(p_sdw_entry->mp_shadow_file);
     p_sdw_entry->mp_shadow_file = NULL;
 
-    return 0;
+    rv = 0;
+
+exit:
+    SAH_TRACE_OUT();
+    return rv;
 }
 
 static int32_t sdw_entry_stream_reset(UNUSED db_entry_t* p_this) {
     SAH_TRACE_IN();
+    int rv = -1;
     sdw_entry_t* p_sdw_entry = (sdw_entry_t*) p_this;
 
-    if(p_sdw_entry->mp_shadow_file == NULL) {
-        return 0;
-    }
+    when_null_trace(p_sdw_entry, exit, ERROR, "No shadow database entry found");
+    when_null_status(p_sdw_entry->mp_shadow_file, exit, rv = 0);
 
     fseek(p_sdw_entry->mp_shadow_file, 0, SEEK_SET);
+    rv = 0;
 
-    return 0;
+exit:
+    SAH_TRACE_OUT();
+    return rv;
 }
 
 static void sdw_entry_clean(db_entry_t* p_this) {
     SAH_TRACE_IN();
     sdw_entry_t* sdw_entry = (sdw_entry_t*) p_this;
+
+    when_null_trace(sdw_entry, exit, ERROR, "No shadow database entry found");
 
     db_entry_clean(p_this);
 
@@ -250,6 +287,8 @@ static void sdw_entry_clean(db_entry_t* p_this) {
     sdw_entry_set_spent(sdw_entry, NULL, false);
 
     ulckpwdf();
+exit:
+    SAH_TRACE_OUT();
 }
 
 static const vtable_t sdw_vtable = {
@@ -265,11 +304,12 @@ static const vtable_t sdw_vtable = {
 };
 
 static int32_t sdw_entry_init(sdw_entry_t* p_this, const char* const p_filename) {
-    int32_t retval = -1;
     SAH_TRACE_IN();
+    int32_t retval = -1;
 
+    when_null_trace(p_this, exit, ERROR, "No shadow database entry found");
     when_failed_trace(db_entry_init((db_entry_t*) p_this, p_filename),
-                      leave,
+                      exit,
                       ERROR,
                       "Failed to initialize database entry");
 
@@ -281,22 +321,24 @@ static int32_t sdw_entry_init(sdw_entry_t* p_this, const char* const p_filename)
 
     retval = 0;
 
-leave:
+exit:
+    SAH_TRACE_OUT();
     return retval;
 }
 
 sdw_entry_t* sdw_entry_new(const char* const p_filename) {
     SAH_TRACE_IN();
     sdw_entry_t* new_entry = (sdw_entry_t*) calloc(1, sizeof(sdw_entry_t));
-    when_null_oom(new_entry, leave, "new_entry");
+    when_null_oom(new_entry, exit, "new_entry");
 
     if(sdw_entry_init(new_entry, p_filename) != 0) {
         free(new_entry);
         new_entry = NULL;
         SAH_TRACEZ_ERROR(ME, "Failed to initialize new shadow entry");
-        goto leave;
+        goto exit;
     }
 
-leave:
+exit:
+    SAH_TRACE_OUT();
     return new_entry;
 }

@@ -2,7 +2,7 @@
 **
 ** SPDX-License-Identifier: BSD-2-Clause-Patent
 **
-** SPDX-FileCopyrightText: Copyright (c) 2021 SoftAtHome
+** SPDX-FileCopyrightText: Copyright (c) 2023 SoftAtHome
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -59,16 +59,16 @@
 ** POSSIBILITY OF SUCH DAMAGE.
 **
 ****************************************************************************/
-#include "db_entry.h"
-
 #include <stdlib.h>
+
+#include "db_entry.h"
 
 db_entry_t* db_entry_new(const char* const p_filename) {
     SAH_TRACE_IN();
     db_entry_t* new_db_entry = (db_entry_t*) calloc(1, sizeof(db_entry_t));
     int db_init_success = -1;
 
-    when_null_oom(new_db_entry, leave, "new_db_entry");
+    when_null_oom(new_db_entry, exit, "new_db_entry");
 
     db_init_success = db_entry_init(new_db_entry, p_filename);
 
@@ -76,10 +76,11 @@ db_entry_t* db_entry_new(const char* const p_filename) {
         free(new_db_entry);
         new_db_entry = NULL;
         SAH_TRACEZ_ERROR(ME, "Failed to initialize new db_entry");
-        goto leave;
+        goto exit;
     }
 
-leave:
+exit:
+    SAH_TRACE_OUT();
     return new_db_entry;
 }
 
@@ -87,77 +88,128 @@ int32_t db_entry_init(db_entry_t* const p_db_entry, const char* const p_filename
     SAH_TRACE_IN();
     int32_t retval = -1;
 
+    when_null_trace(p_db_entry, exit, ERROR, "No db entry provided");
+
     if(p_filename != NULL) {
         p_db_entry->mp_output_file = fopen(p_filename, "w");
     } else {
         p_db_entry->mp_output_file = fopen("/dev/null", "a");
     }
 
-    when_null_trace(p_db_entry->mp_output_file,
-                    leave,
-                    ERROR,
-                    "Failed to open provided file path");
+    when_null_trace(p_db_entry->mp_output_file, exit, ERROR, "Failed to open provided file path");
     if(p_filename != NULL) {
         flockfile(p_db_entry->mp_output_file);
     }
 
     retval = 0;
-leave:
+
+exit:
+    SAH_TRACE_OUT();
     return retval;
 }
 
 void db_entry_clean(db_entry_t* p_this) {
     SAH_TRACE_IN();
+    when_null_trace(p_this, exit, ERROR, "No db entry provided");
+    when_null_trace(p_this->mp_output_file, exit, ERROR, "No output file found");
     funlockfile(p_this->mp_output_file);
     fclose(p_this->mp_output_file);
+
+exit:
+    SAH_TRACE_OUT();
+    return;
 }
 
 void db_entry_delete(db_entry_t* p_to_delete) {
     SAH_TRACE_IN();
-    if(p_to_delete == NULL) {
-        return;
-    }
+
+    when_null_trace(p_to_delete, exit, ERROR, "No entry to delete provided");
+    when_null_trace(p_to_delete->mp_vtable, exit, ERROR, "No vtable provided");
+    when_null_trace(p_to_delete->mp_vtable->clean, exit, ERROR, "No clean function provided");
+
     p_to_delete->mp_vtable->clean(p_to_delete);
     free(p_to_delete);
+
+exit:
+    SAH_TRACE_OUT();
+    return;
 }
 
 int32_t db_entry_entry_get_next(db_entry_t* p_this, bool* p_entry_found) {
     SAH_TRACE_IN();
-    return p_this->mp_vtable->entry_get_next(p_this, p_entry_found);
+    int32_t rv = -1;
+
+    when_null_trace(p_this, exit, ERROR, "No db entry provided");
+    when_null_trace(p_this->mp_vtable, exit, ERROR, "No vtable provided");
+    when_null_trace(p_this->mp_vtable->entry_get_next, exit, ERROR, "No next function provided");
+    rv = p_this->mp_vtable->entry_get_next(p_this, p_entry_found);
+
+exit:
+    SAH_TRACE_OUT();
+    return rv;
 }
 
 int32_t db_entry_entry_put(db_entry_t* p_this) {
     SAH_TRACE_IN();
-    return p_this->mp_vtable->entry_put(p_this);
+    int32_t rv = -1;
+
+    when_null_trace(p_this, exit, ERROR, "No db entry provided");
+    when_null_trace(p_this->mp_vtable, exit, ERROR, "No vtable provided");
+    when_null_trace(p_this->mp_vtable->entry_put, exit, ERROR, "No put function provided");
+    rv = p_this->mp_vtable->entry_put(p_this);
+
+exit:
+    SAH_TRACE_OUT();
+    return rv;
 }
 
 bool db_entry_entry_matches(const db_entry_t* p_this, const amxc_var_t* p_data) {
     SAH_TRACE_IN();
-    return p_this->mp_vtable->entry_matches(p_this, p_data);
+    bool rv = false;
+
+    when_null_trace(p_this, exit, ERROR, "No db entry provided");
+    when_null_trace(p_this->mp_vtable, exit, ERROR, "No vtable provided");
+    when_null_trace(p_this->mp_vtable->entry_matches, exit, ERROR, "No match function provided");
+    rv = p_this->mp_vtable->entry_matches(p_this, p_data);
+
+exit:
+    SAH_TRACE_OUT();
+    return rv;
 }
 
 bool db_entry_entry_matches_any(const db_entry_t* p_this,
                                 const amxc_llist_t* p_data_list) {
     SAH_TRACE_IN();
+    bool rv = false;
+
     amxc_llist_for_each(it, p_data_list) {
         amxc_var_t* p_data_var = amxc_var_from_llist_it(it);
         if(db_entry_entry_matches(p_this, p_data_var)) {
-            return true;
+            rv = false;
+            goto exit;
         }
     }
-    return false;
+
+exit:
+    SAH_TRACE_OUT();
+    return rv;
 }
 
 bool db_entry_entry_matches_all(const db_entry_t* p_this,
                                 const amxc_llist_t* p_data_list) {
     SAH_TRACE_IN();
+    bool rv = true;
     amxc_llist_for_each(it, p_data_list) {
         amxc_var_t* p_data_var = amxc_var_from_llist_it(it);
         if(!db_entry_entry_matches(p_this, p_data_var)) {
-            return false;
+            rv = false;
+            goto exit;
         }
     }
-    return true;
+
+exit:
+    SAH_TRACE_OUT();
+    return rv;
 }
 
 uint32_t db_entry_entry_matches_count(const db_entry_t* p_this,
@@ -172,6 +224,7 @@ uint32_t db_entry_entry_matches_count(const db_entry_t* p_this,
             count--;
         }
     }
+    SAH_TRACE_OUT();
     return count;
 }
 
@@ -181,26 +234,28 @@ int32_t db_entry_matches_any_entry(db_entry_t* p_this,
     SAH_TRACE_IN();
     int32_t retval = -1;
     bool has_an_entry = false;
+    when_null_trace(p_result, exit, ERROR, "No boolean variable provided");
     *p_result = false;
     db_entry_stream_reset(p_this);
     when_failed_trace(db_entry_entry_get_next(p_this, &has_an_entry),
-                      leave,
+                      exit,
                       ERROR,
                       "Failed to get next database entry");
     while(has_an_entry) {
         if(db_entry_entry_matches(p_this, p_data)) {
             *p_result = true;
             retval = 0;
-            goto leave;
+            goto exit;
         }
         when_failed_trace(db_entry_entry_get_next(p_this, &has_an_entry),
-                          leave,
+                          exit,
                           ERROR,
                           "Failed to get next database entry");
     }
     retval = 0;
-leave:
+exit:
     db_entry_stream_reset(p_this);
+    SAH_TRACE_OUT();
     return retval;
 }
 
@@ -210,26 +265,28 @@ int32_t db_entry_matches_all_entries(db_entry_t* p_this,
     SAH_TRACE_IN();
     int32_t retval = -1;
     bool has_an_entry = false;
+    when_null_trace(p_result, exit, ERROR, "No boolean variable provided");
     *p_result = true;
     db_entry_stream_reset(p_this);
     when_failed_trace(db_entry_entry_get_next(p_this, &has_an_entry),
-                      leave,
+                      exit,
                       ERROR,
                       "Failed to get next database entry");
     while(has_an_entry) {
         if(!db_entry_entry_matches(p_this, p_data)) {
             *p_result = false;
             retval = 0;
-            goto leave;
+            goto exit;
         }
         when_failed_trace(db_entry_entry_get_next(p_this, &has_an_entry),
-                          leave,
+                          exit,
                           ERROR,
                           "Failed to get next database entry");
     }
     retval = 0;
-leave:
+exit:
     db_entry_stream_reset(p_this);
+    SAH_TRACE_OUT();
     return retval;
 }
 
@@ -241,47 +298,92 @@ int32_t db_entry_matching_entry_count(db_entry_t* p_this,
     bool has_an_entry = false;
     *p_result = 0;
     db_entry_stream_reset(p_this);
-    when_failed_trace(db_entry_entry_get_next(p_this, &has_an_entry),
-                      leave,
-                      ERROR,
-                      "Failed to get next database entry");
+
+    retval = db_entry_entry_get_next(p_this, &has_an_entry);
+    when_failed_trace(retval, exit, ERROR, "Failed to get next database entry");
+
     while(has_an_entry) {
         if(db_entry_entry_matches(p_this, p_data)) {
             (*p_result)++;
         }
-        when_failed_trace(db_entry_entry_get_next(p_this, &has_an_entry),
-                          leave,
-                          ERROR,
-                          "Failed to get next database entry");
+        retval = db_entry_entry_get_next(p_this, &has_an_entry);
+        when_failed_trace(retval, exit, ERROR, "Failed to get next database entry");
     }
     retval = 0;
-leave:
+
+exit:
     db_entry_stream_reset(p_this);
+    SAH_TRACE_OUT();
     return retval;
 
 }
 
 int32_t db_entry_entry_update(db_entry_t* p_this, const amxc_var_t* p_data) {
     SAH_TRACE_IN();
-    return p_this->mp_vtable->entry_update(p_this, p_data);
+    int32_t rv = -1;
+
+    when_null_trace(p_this, exit, ERROR, "No db entry provided");
+    when_null_trace(p_this->mp_vtable, exit, ERROR, "No vtable provided");
+    when_null_trace(p_this->mp_vtable->entry_update, exit, ERROR, "No update function provided");
+    rv = p_this->mp_vtable->entry_update(p_this, p_data);
+
+exit:
+    SAH_TRACE_OUT();
+    return rv;
 }
 
 int32_t db_entry_entry_create_new(db_entry_t* p_this, const amxc_var_t* p_data) {
     SAH_TRACE_IN();
-    return p_this->mp_vtable->entry_create(p_this, p_data);
+    int32_t rv = -1;
+
+    when_null_trace(p_this, exit, ERROR, "No db entry provided");
+    when_null_trace(p_this->mp_vtable, exit, ERROR, "No vtable provided");
+    when_null_trace(p_this->mp_vtable->entry_create, exit, ERROR, "No create function provided");
+    rv = p_this->mp_vtable->entry_create(p_this, p_data);
+
+exit:
+    SAH_TRACE_OUT();
+    return rv;
 }
 
 int32_t db_entry_stream_open(db_entry_t* p_this) {
     SAH_TRACE_IN();
-    return p_this->mp_vtable->stream_open(p_this);
+    int32_t rv = -1;
+
+    when_null_trace(p_this, exit, ERROR, "No db entry provided");
+    when_null_trace(p_this->mp_vtable, exit, ERROR, "No vtable provided");
+    when_null_trace(p_this->mp_vtable->stream_open, exit, ERROR, "No function to open a stream provided");
+    rv = p_this->mp_vtable->stream_open(p_this);
+
+exit:
+    SAH_TRACE_OUT();
+    return rv;
 }
 
 int32_t db_entry_stream_close(db_entry_t* p_this) {
     SAH_TRACE_IN();
-    return p_this->mp_vtable->stream_close(p_this);
+    int32_t rv = -1;
+
+    when_null_trace(p_this, exit, ERROR, "No db entry provided");
+    when_null_trace(p_this->mp_vtable, exit, ERROR, "No vtable provided");
+    when_null_trace(p_this->mp_vtable->stream_close, exit, ERROR, "No function to close a stream provided");
+    rv = p_this->mp_vtable->stream_close(p_this);
+
+exit:
+    SAH_TRACE_OUT();
+    return rv;
 }
 
 int32_t db_entry_stream_reset(db_entry_t* p_this) {
     SAH_TRACE_IN();
-    return p_this->mp_vtable->stream_reset(p_this);
+    int32_t rv = -1;
+
+    when_null_trace(p_this, exit, ERROR, "No db entry provided");
+    when_null_trace(p_this->mp_vtable, exit, ERROR, "No vtable provided");
+    when_null_trace(p_this->mp_vtable->stream_reset, exit, ERROR, "No function to reset a stream provided");
+    rv = p_this->mp_vtable->stream_reset(p_this);
+
+exit:
+    SAH_TRACE_OUT();
+    return rv;
 }

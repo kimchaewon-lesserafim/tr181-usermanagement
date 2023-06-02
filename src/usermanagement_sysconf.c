@@ -2,7 +2,7 @@
 **
 ** SPDX-License-Identifier: BSD-2-Clause-Patent
 **
-** SPDX-FileCopyrightText: Copyright (c) 2021 SoftAtHome
+** SPDX-FileCopyrightText: Copyright (c) 2023 SoftAtHome
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -101,72 +101,67 @@ typedef struct group group_sys_t;
 static int32_t iterate_through_db(db_entry_t* p_db_entry,
                                   const amxc_var_t* p_update_data,
                                   operation_t op) {
+    SAH_TRACE_IN();
     int32_t retval = -1;
     bool entry_available;
     bool matching_entry_found = false;
 
-    when_failed_trace(db_entry_stream_open(p_db_entry),
-                      leave,
-                      ERROR,
-                      "Failed to open original database stream");
-    when_failed_trace(db_entry_entry_get_next(p_db_entry, &entry_available),
-                      leave,
-                      ERROR,
-                      "Failed to open original database entry");
+    when_null_trace(p_db_entry, exit, ERROR, "No database entry provided");
+    retval = db_entry_stream_open(p_db_entry);
+    when_failed_trace(retval, exit, ERROR, "Failed to open original database stream");
+    retval = db_entry_entry_get_next(p_db_entry, &entry_available);
+    when_failed_trace(retval, exit, ERROR, "Failed to open original database entry");
+
     while(entry_available) {
         bool updating_matching_entry = false;
         if(db_entry_entry_matches(p_db_entry, p_update_data)) {
             matching_entry_found = true;
             updating_matching_entry = true;
             if((op == EDIT) || (op == CREATE)) {
-                when_failed_trace(db_entry_entry_update(p_db_entry, p_update_data),
-                                  leave,
-                                  ERROR,
-                                  "Failed to update database entry");
+                retval = db_entry_entry_update(p_db_entry, p_update_data);
+                when_failed_trace(retval, exit, ERROR, "Failed to update database entry");
             }
         }
         if(!updating_matching_entry || (op != DELETE)) {
-            when_failed_trace(db_entry_entry_put(p_db_entry),
-                              leave,
-                              ERROR,
-                              "Failed to store database entry");
+            retval = db_entry_entry_put(p_db_entry);
+            when_failed_trace(retval, exit, ERROR, "Failed to store database entry");
         }
-        when_failed_trace(db_entry_entry_get_next(p_db_entry, &entry_available),
-                          leave,
-                          ERROR,
-                          "Failed to open original database entry");
+        retval = db_entry_entry_get_next(p_db_entry, &entry_available);
+        when_failed_trace(retval, exit, ERROR, "Failed to open original database entry");
     }
     if(!matching_entry_found && (op == CREATE)) {
-        when_failed_trace(db_entry_entry_create_new(p_db_entry, p_update_data),
-                          leave,
-                          ERROR,
-                          "Failed to create a new database entry");
-        when_failed_trace(db_entry_entry_put(p_db_entry),
-                          leave,
-                          ERROR,
-                          "Failed to store database entry");
+        retval = db_entry_entry_create_new(p_db_entry, p_update_data);
+        when_failed_trace(retval, exit, ERROR, "Failed to create a new database entry");
+        retval = db_entry_entry_put(p_db_entry);
+        when_failed_trace(retval, exit, ERROR, "Failed to store database entry");
     }
     retval = 0;
 
-leave:
+exit:
     db_entry_stream_close(p_db_entry);
+    SAH_TRACE_OUT();
     return retval;
 }
 
 static bool sysconf_contains_gid(gid_t tocheck, gid_list_t gid_list) {
-    if(gid_list.list == NULL) {
-        return false;
-    }
+    SAH_TRACE_IN();
+    bool rv = false;
+
+    when_null(gid_list.list, exit);
     for(size_t i = 0; i < gid_list.size; i++) {
         if(gid_list.list[i] == tocheck) {
-            return true;
+            rv = true;
+            goto exit;
         }
     }
 
-    return false;
+exit:
+    SAH_TRACE_OUT();
+    return rv;
 }
 
 static int32_t copy_file(const char* src_path, const char* dest_path) {
+    SAH_TRACE_IN();
     int32_t retval = -1;
     struct stat file_stats;
     FILE* src_file = NULL;
@@ -174,35 +169,38 @@ static int32_t copy_file(const char* src_path, const char* dest_path) {
     size_t bytes_read;
     static uint8_t buf[512];
 
+    when_str_empty_trace(src_path, exit, ERROR, "No source path provided");
+    when_str_empty_trace(dest_path, exit, ERROR, "No destination path provided");
+
     src_file = fopen(src_path, "r");
     dest_file = fopen(dest_path, "w");
 
     when_true_trace((src_file == NULL) || (dest_file == NULL),
-                    leave,
+                    exit,
                     ERROR,
                     "Failed to open the source or destination file during copy");
 
     when_failed_trace(fstat(fileno(src_file), &file_stats),
-                      leave,
+                      exit,
                       ERROR,
                       "Failed to stat source file during copy");
 
     while(!feof(src_file)) {
         bytes_read = fread(&buf, sizeof(uint8_t), 512, src_file);
         when_true_trace(ferror(src_file),
-                        leave,
+                        exit,
                         ERROR,
                         "Failed to read from source file during copy");
         fwrite(&buf, sizeof(uint8_t), bytes_read, dest_file);
         when_true_trace(ferror(dest_file),
-                        leave,
+                        exit,
                         ERROR,
                         "Failed to write to destination file during copy");
     }
 
     retval = 0;
 
-leave:
+exit:
     if(src_file != NULL) {
         fclose(src_file);
         src_file = NULL;
@@ -211,142 +209,166 @@ leave:
         fclose(dest_file);
         dest_file = NULL;
     }
+    SAH_TRACE_OUT();
     return retval;
 }
 
 static bool sysconf_grp_memlist_contains_user(const amxc_llist_t* p_member_list,
                                               const userdata_t* p_user_data,
                                               amxc_llist_it_t** pp_found_llist_it) {
+    SAH_TRACE_IN();
+    bool rv = false;
     *pp_found_llist_it = NULL;
+
+    when_null_trace(p_user_data, exit, ERROR, "No user data provided");
+    when_null_trace(pp_found_llist_it, exit, ERROR, "No link list pointer provided");
 
     amxc_llist_for_each(mit, p_member_list) {
         amxc_var_t* p_member_variant = amxc_var_from_llist_it(mit);
         const char* p_member_string = GET_CHAR(p_member_variant, NULL);
-        if(strcmp(p_member_string, p_user_data->username) == 0) {
+        if(!STRING_EMPTY(p_member_string) &&
+           !STRING_EMPTY(p_user_data->username) &&
+           (strcmp(p_member_string, p_user_data->username) == 0)) {
             *pp_found_llist_it = mit;
-            return true;
+            rv = true;
+            goto exit;
         }
     }
-    return false;
+
+exit:
+    SAH_TRACE_OUT();
+    return rv;
 }
 
 static bool sysconf_db_entry_matches_any(const db_entry_t* p_db_entry,
                                          const amxc_llist_t* p_param_list,
                                          amxc_llist_it_t** pp_found_matching_llist_it) {
+    SAH_TRACE_IN();
+    bool rv = false;
+
+    when_null_trace(p_db_entry, exit, ERROR, "No database entry provided");
+    when_null_trace(pp_found_matching_llist_it, exit, ERROR, "No link list pointer provided");
+
     *pp_found_matching_llist_it = NULL;
     amxc_llist_for_each(it, p_param_list) {
         amxc_var_t* p_param_var = amxc_var_from_llist_it(it);
 
         if(db_entry_entry_matches(p_db_entry, p_param_var)) {
             *pp_found_matching_llist_it = it;
-            return true;
+            rv = true;
+            goto exit;
         }
     }
-    return false;
+
+exit:
+    SAH_TRACE_OUT();
+    return rv;
 }
 
 static int32_t sysconf_grp_entry_set_memlist(grp_entry_t* p_group_entry,
                                              const amxc_llist_t* p_new_memlist,
                                              amxc_var_t* p_data_skeleton) {
+    SAH_TRACE_IN();
     int32_t retval = -1;
-    char* group_name = p_group_entry->mp_grent->gr_name;
+    char* group_name = NULL;
+
+    when_null_trace(p_group_entry, exit, ERROR, "No group entry provided");
+    when_null_trace(p_group_entry->mp_grent, exit, ERROR, "No mp_grent found");
+
+    group_name = p_group_entry->mp_grent->gr_name;
 
     amxc_var_add_key(cstring_t, p_data_skeleton, GROUPNAME_NAME, group_name);
     amxc_var_add_key(amxc_llist_t, p_data_skeleton, GROUPMEMLIST_NAME, p_new_memlist);
 
     retval = db_entry_entry_update((db_entry_t*) p_group_entry, p_data_skeleton);
 
+exit:
+    SAH_TRACE_OUT();
     return retval;
 }
 
 static int32_t sysconf_update_group_entry(grp_entry_t* p_group_entry,
                                           const userdata_t* p_userdata,
                                           amxc_llist_t* p_skeleton_list) {
+    SAH_TRACE_IN();
     int32_t retval = -1;
     db_entry_t* p_db_entry = (db_entry_t*) p_group_entry;
-    amxc_llist_t* p_group_memlist = memlist_to_amxc_llist(p_group_entry->mp_grent->gr_mem);
+    amxc_llist_t* p_group_memlist = NULL;
     amxc_llist_it_t* p_memlist_matching_entry = NULL;
     amxc_llist_it_t* p_skeleton_list_matching_entry = NULL;
     amxc_var_t* p_data_var = NULL;
+    bool memlist_contains_user = false;
+    bool user_part_of_group = false;
 
-    bool memlist_contains_user = sysconf_grp_memlist_contains_user(p_group_memlist,
-                                                                   p_userdata,
-                                                                   &p_memlist_matching_entry);
+    when_null_trace(p_group_entry, exit, ERROR, "No group entry provided");
+    when_null_trace(p_group_entry->mp_grent, exit, ERROR, "No mp_grent found");
+    when_null_trace(p_group_entry->mp_grent->gr_mem, exit, ERROR, "No memlist found");
 
+    p_group_memlist = memlist_to_amxc_llist(p_group_entry->mp_grent->gr_mem);
+    memlist_contains_user = sysconf_grp_memlist_contains_user(p_group_memlist,
+                                                              p_userdata,
+                                                              &p_memlist_matching_entry);
+    user_part_of_group = sysconf_db_entry_matches_any(p_db_entry,
+                                                      p_skeleton_list,
+                                                      &p_skeleton_list_matching_entry);
 
-    bool user_part_of_group = sysconf_db_entry_matches_any(p_db_entry,
-                                                           p_skeleton_list,
-                                                           &p_skeleton_list_matching_entry);
     if(user_part_of_group && !memlist_contains_user) {
+        amxc_var_t* username_variant = NULL;
         p_data_var = amxc_var_from_llist_it(p_skeleton_list_matching_entry);
         amxc_llist_it_take(p_skeleton_list_matching_entry);
 
-        amxc_var_t* username_variant;
         amxc_var_new(&username_variant);
         amxc_var_set_type(username_variant, AMXC_VAR_ID_CSTRING);
         amxc_var_set(cstring_t, username_variant, p_userdata->username);
 
         amxc_llist_append(p_group_memlist, &username_variant->lit);
-
-        when_failed_trace(sysconf_grp_entry_set_memlist(p_group_entry,
-                                                        p_group_memlist,
-                                                        p_data_var),
-                          leave,
-                          ERROR,
-                          "Failed to update the memberlist of a User's group");
+        retval = sysconf_grp_entry_set_memlist(p_group_entry, p_group_memlist, p_data_var);
+        when_failed_trace(retval, exit, ERROR, "Failed to update the memberlist of a User's group");
     } else if(!user_part_of_group && memlist_contains_user) {
+        amxc_var_t* member_variant = NULL;
         amxc_llist_it_take(p_memlist_matching_entry);
-        amxc_var_t* member_variant = amxc_var_from_llist_it(p_memlist_matching_entry);
+        member_variant = amxc_var_from_llist_it(p_memlist_matching_entry);
         amxc_var_delete(&member_variant);
 
         amxc_var_new(&p_data_var);
         amxc_var_set_type(p_data_var, AMXC_VAR_ID_HTABLE);
-        amxc_var_add_key(uint32_t,
-                         p_data_var,
-                         GROUPID_NAME,
-                         p_group_entry->mp_grent->gr_gid);
+        amxc_var_add_key(uint32_t, p_data_var, GROUPID_NAME, p_group_entry->mp_grent->gr_gid);
 
-        when_failed_trace(sysconf_grp_entry_set_memlist(p_group_entry,
-                                                        p_group_memlist,
-                                                        p_data_var),
-                          leave,
-                          ERROR,
-                          "Failed to update the memberlist of a User's group");
+        retval = sysconf_grp_entry_set_memlist(p_group_entry, p_group_memlist, p_data_var);
+        when_failed_trace(retval, exit, ERROR, "Failed to update the memberlist of a User's group");
     }
 
-    when_failed_trace(db_entry_entry_put(p_db_entry),
-                      leave,
-                      ERROR,
-                      "Failed to store group entry");
-    retval = 0;
+    retval = db_entry_entry_put(p_db_entry);
+    when_failed_trace(retval, exit, ERROR, "Failed to store group entry");
 
-leave:
+exit:
     amxc_var_delete(&p_data_var);
-    delete_llist_and_contents(&p_group_memlist);
+    amxc_llist_delete(&p_group_memlist, &delete_variant_from_llist_it);
+    SAH_TRACE_OUT();
     return retval;
 }
 
 static int32_t sysconf_update_user_groups(const userdata_t* p_userdata,
                                           const char* filename,
                                           operation_t op) {
+    SAH_TRACE_IN();
     int32_t retval = -1;
-
     amxc_llist_t* datalist = NULL;
     grp_entry_t* p_group_entry = NULL;
     db_entry_t* p_db_entry = NULL;
+    bool entry_available = false;
 
     if((op != DELETE) && (p_userdata->all_group_ids.list == NULL)) {
         when_failed_trace(copy_file(GROUP_FILENAME, filename),
-                          leave,
+                          exit,
                           ERROR,
                           "Failed to copy original Group file to new Group file: %s",
                           strerror(errno));
         retval = 0;
-        goto leave;
+        goto exit;
     }
 
     amxc_llist_new(&datalist);
-
     for(size_t i = 0; i < p_userdata->all_group_ids.size; i++) {
         gid_t group_id = p_userdata->all_group_ids.list[i];
         amxc_var_t* group_data_variant;
@@ -359,43 +381,35 @@ static int32_t sysconf_update_user_groups(const userdata_t* p_userdata,
     }
 
     p_group_entry = grp_entry_new(filename);
+    when_null_trace(p_group_entry, exit, ERROR, "Failed to create new group entry");
     p_db_entry = (db_entry_t*) p_group_entry;
 
-    bool entry_available;
-    when_failed_trace(db_entry_stream_open(p_db_entry),
-                      leave,
-                      ERROR,
-                      "Failed to open original group database stream");
-    when_failed_trace(db_entry_entry_get_next(p_db_entry, &entry_available),
-                      leave,
-                      ERROR,
-                      "Failed to get next group database etnry");
+    retval = db_entry_stream_open(p_db_entry);
+    when_failed_trace(retval, exit, ERROR, "Failed to open original group database stream");
+    retval = db_entry_entry_get_next(p_db_entry, &entry_available);
+    when_failed_trace(retval, exit, ERROR, "Failed to get next group database entry");
     while(entry_available) {
-        when_failed_trace(sysconf_update_group_entry(p_group_entry, p_userdata, datalist),
-                          leave,
-                          ERROR,
-                          "Failed to update group database entry");
+        retval = sysconf_update_group_entry(p_group_entry, p_userdata, datalist);
+        when_failed_trace(retval, exit, ERROR, "Failed to update group database entry");
 
-        when_failed_trace(db_entry_entry_get_next(p_db_entry, &entry_available),
-                          leave,
-                          ERROR,
-                          "Failed to get next group database entry");
+        retval = db_entry_entry_get_next(p_db_entry, &entry_available);
+        when_failed_trace(retval, exit, ERROR, "Failed to get next group database entry");
     }
 
     db_entry_stream_close(p_db_entry);
 
-    retval = 0;
-
-leave:
+exit:
     db_entry_delete(p_db_entry);
-    delete_llist_and_contents(&datalist);
+    amxc_llist_delete(&datalist, &delete_variant_from_llist_it);
+    SAH_TRACE_OUT();
     return retval;
 }
 
 static void sysconf_fill_userdata_variant(const userdata_t* p_user_data,
                                           amxc_var_t* const p_data) {
+    SAH_TRACE_IN();
     if((p_user_data == NULL) || (p_data == NULL)) {
-        return;
+        goto exit;
     }
     amxc_var_add_key(cstring_t, p_data, USERNAME_NAME, p_user_data->username);
     amxc_var_add_key(uint32_t, p_data, USERID_NAME, p_user_data->user_id);
@@ -411,10 +425,14 @@ static void sysconf_fill_userdata_variant(const userdata_t* p_user_data,
     if(p_user_data->home_dir != NULL) {
         amxc_var_add_key(cstring_t, p_data, USERHOMEDIR_NAME, p_user_data->home_dir);
     }
+
+exit:
+    SAH_TRACE_OUT();
 }
 
 static int32_t sysconf_count_user_matches(const userdata_t* p_user_data,
                                           uint32_t* const p_count) {
+    SAH_TRACE_IN();
     int32_t retval = -1;
     amxc_var_t data_variant;
     pwd_entry_t* p_passwd_entry = NULL;
@@ -425,185 +443,188 @@ static int32_t sysconf_count_user_matches(const userdata_t* p_user_data,
     sysconf_fill_userdata_variant(p_user_data, &data_variant);
 
     p_passwd_entry = pwd_entry_new(NULL);
+    when_null_trace(p_passwd_entry, exit, ERROR, "Failed to create new password entry");
     p_db_entry = (db_entry_t*) p_passwd_entry;
     db_entry_stream_open(p_db_entry);
 
-    when_failed_trace(db_entry_matching_entry_count(p_db_entry, &data_variant, p_count),
-                      leave,
-                      ERROR,
-                      "Failed to count amount of matching password entries");
+    retval = db_entry_matching_entry_count(p_db_entry, &data_variant, p_count);
+    when_failed_trace(retval, exit, ERROR, "Failed to count amount of matching password entries");
 
-    retval = 0;
-leave:
+exit:
     db_entry_delete(p_db_entry);
     amxc_var_clean(&data_variant);
+    SAH_TRACE_OUT();
     return retval;
 }
 
 static int32_t sysconf_check_user_attributes(const userdata_t* const user_data,
                                              bool* const attrs_valid) {
+    SAH_TRACE_IN();
     int32_t retval = -1;
     grp_entry_t* p_group_entry = NULL;
     db_entry_t* p_db_entry = NULL;
     amxc_var_t gid_htable;
     amxc_var_init(&gid_htable);
+
+    when_null_trace(attrs_valid, exit, ERROR, "No boolean variable provided");
     *attrs_valid = false;
+    when_null_trace(user_data, exit, ERROR, "No userdata provided");
 
     if((user_data->shell_path != NULL) && (access(user_data->shell_path, F_OK) != 0)) {
-        goto leave_success;
+        goto exit_success;
     }
 
     if(user_data->all_group_ids.list == NULL) {
         *attrs_valid = true;
-        goto leave_success;
+        goto exit_success;
     }
 
     if(!sysconf_contains_gid(user_data->primary_group_id, user_data->all_group_ids)) {
-        goto leave_success;
+        goto exit_success;
     }
 
     amxc_var_set_type(&gid_htable, AMXC_VAR_ID_HTABLE);
 
     p_group_entry = grp_entry_new(NULL);
+    when_null_trace(p_group_entry, exit, ERROR, "Failed to create new group entry");
     p_db_entry = (db_entry_t*) p_group_entry;
 
-    when_failed_trace(db_entry_stream_open(p_db_entry),
-                      leave,
-                      ERROR,
-                      "Failed to open Group entry stream");
+    retval = db_entry_stream_open(p_db_entry);
+    when_failed_trace(retval, exit, ERROR, "Failed to open Group entry stream");
 
     for(size_t i = 0; i < user_data->all_group_ids.size; i++) {
+        amxc_var_t* to_del = NULL;
         gid_t current_gid = user_data->all_group_ids.list[i];
-        bool group_found;
+        bool group_found = false;
         amxc_var_add_key(uint32_t, &gid_htable, GROUPID_NAME, current_gid);
 
-        when_failed_trace(db_entry_matches_any_entry(p_db_entry, &gid_htable, &group_found),
-                          leave,
-                          ERROR,
-                          "Failed to loop through Group entries");
+        retval = db_entry_matches_any_entry(p_db_entry, &gid_htable, &group_found);
+        when_failed_trace(retval, exit, ERROR, "Failed to loop through Group entries");
 
-        if(!group_found) {
-            goto leave_success;
-        }
+        when_false(group_found, exit_success);
 
-        amxc_var_t* to_del = amxc_var_take_key(&gid_htable, GROUPID_NAME);
+        to_del = amxc_var_take_key(&gid_htable, GROUPID_NAME);
         amxc_var_delete(&to_del);
     }
 
     *attrs_valid = true;
 
-leave_success:
+exit_success:
     retval = 0;
-leave:
+exit:
     db_entry_delete(p_db_entry);
     amxc_var_clean(&gid_htable);
+    SAH_TRACE_OUT();
     return retval;
 }
 
 static bool sysconf_check_userdata(const userdata_t* const user_data, operation_t op) {
+    SAH_TRACE_IN();
     bool retval = false;
+    int32_t rv = -1;
     uint32_t user_match_count = 0;
     bool user_attrs_valid = true;
 
-    if(op == DELETE) {
-        return true;
-    }
+    when_true_status(op == DELETE, exit, retval = true);
 
-    when_failed_trace(sysconf_count_user_matches(user_data, &user_match_count),
-                      leave,
-                      ERROR,
-                      "Failed to check existence of User");
+    rv = sysconf_count_user_matches(user_data, &user_match_count);
+    when_failed_trace(rv, exit, ERROR, "Failed to check existence of User");
 
-    if((op == EDIT) && (user_match_count != 1u)) {
-        goto leave;
-    }
-    if((op == CREATE) && (user_match_count > 1u)) {
-        goto leave;
-    }
+    when_true((op == EDIT) && (user_match_count != 1u), exit);
+    when_true((op == CREATE) && (user_match_count > 1u), exit);
 
-    when_failed_trace(sysconf_check_user_attributes(user_data, &user_attrs_valid),
-                      leave,
-                      ERROR,
-                      "Failed to check attributes of User");
-    if(!user_attrs_valid) {
-        goto leave;
-    }
+    rv = sysconf_check_user_attributes(user_data, &user_attrs_valid);
+    when_failed_trace(rv, exit, ERROR, "Failed to check attributes of User");
 
+    when_false(user_attrs_valid, exit);
     retval = true;
 
-leave:
+exit:
+    SAH_TRACE_OUT();
     return retval;
 }
 
 static int32_t sysconf_count_group_matches(const groupdata_t* const p_group_data,
                                            uint32_t* const p_count) {
+    SAH_TRACE_IN();
     int32_t retval = -1;
     amxc_var_t group_data;
-    grp_entry_t* p_group_entry;
-    db_entry_t* p_db_entry;
+    grp_entry_t* p_group_entry = NULL;
+    db_entry_t* p_db_entry = NULL;
+
+    when_null_trace(p_count, exit, ERROR, "No count parameter provided");
     *p_count = 0;
 
     amxc_var_init(&group_data);
     amxc_var_set_type(&group_data, AMXC_VAR_ID_HTABLE);
+
+    when_null_trace(p_group_data, exit, ERROR, "No group data provided");
+
     amxc_var_add_key(uint32_t, &group_data, GROUPID_NAME, p_group_data->group_id);
     amxc_var_add_key(cstring_t, &group_data, GROUPNAME_NAME, p_group_data->groupname);
 
     p_group_entry = grp_entry_new(NULL);
     p_db_entry = (db_entry_t*) p_group_entry;
+    when_null_trace(p_group_entry, exit, ERROR, "Failed to create new group entry");
     db_entry_stream_open(p_db_entry);
 
     when_failed_trace(db_entry_matching_entry_count(p_db_entry, &group_data, p_count),
-                      leave,
+                      exit,
                       ERROR,
                       "Failed to search for matching group entries")
 
     retval = 0;
-leave:
+exit:
+    SAH_TRACE_OUT();
     db_entry_delete(p_db_entry);
     amxc_var_clean(&group_data);
     return retval;
 }
 
 bool sysconf_check_groupdata_new(const groupdata_t* const group_data) {
+    SAH_TRACE_IN();
     bool retval = false;
     uint32_t group_match_count;
 
     when_failed_trace(sysconf_count_group_matches(group_data, &group_match_count),
-                      leave,
+                      exit,
                       ERROR,
                       "Failed to check existence of Group");
 
     retval = group_match_count < 2; // Add is allowed if group does not exist
 
-leave:
+exit:
+    SAH_TRACE_OUT();
     return retval;
 }
 
 bool sysconf_check_groupdata_del(const groupdata_t* const group_to_delete) {
+    SAH_TRACE_IN();
     bool ok_to_delete = false;
     struct passwd* pwd_entry = NULL;
+
+    when_null_trace(group_to_delete, exit, ERROR, "No group to delete provided");
 
     setpwent();
     errno = 0;
     while((pwd_entry = getpwent()) != NULL) {
         errno = 0;
         if(pwd_entry->pw_gid == group_to_delete->group_id) {
-            goto leave;
+            goto exit;
         }
     }
-    when_true_trace(errno != 0,
-                    leave,
-                    ERROR,
-                    "Failed to get next group database entry");
+    when_true_trace(errno != 0, exit, ERROR, "Failed to get next group database entry");
 
     ok_to_delete = true;
 
-leave:
+exit:
     endpwent();
+    SAH_TRACE_OUT();
     return ok_to_delete;
 }
 
 static bool sysconf_check_groupdata(const groupdata_t* const group_data, operation_t op) {
+    SAH_TRACE_IN();
     bool retval = false;
     switch(op) {
     case CREATE:
@@ -615,10 +636,12 @@ static bool sysconf_check_groupdata(const groupdata_t* const group_data, operati
     default:
         break;
     }
+    SAH_TRACE_OUT();
     return retval;
 }
 
 static int32_t sysconf_user_file_transaction(void) {
+    SAH_TRACE_IN();
     int32_t retval = -1;
     int32_t success = 0;
     bool dirty = false;
@@ -627,7 +650,7 @@ static int32_t sysconf_user_file_transaction(void) {
     success |= copy_file(SHADOW_FILENAME, BACKUP_SHADOW_FILENAME);
     success |= copy_file(GROUP_FILENAME, BACKUP_GROUP_FILENAME);
     when_true_trace(success != 0,
-                    leave,
+                    exit,
                     ERROR,
                     "Failed to backup the passwd, shadow or group file: %s",
                     strerror(errno));
@@ -637,7 +660,7 @@ static int32_t sysconf_user_file_transaction(void) {
     success |= rename(TEMP_SHADOW_FILENAME, SHADOW_FILENAME);
     success |= rename(TEMP_GROUP_FILENAME, GROUP_FILENAME);
     when_true_trace(success != 0,
-                    leave,
+                    exit,
                     ERROR,
                     "Failed to set new passwd, shadow or group file: %s",
                     strerror(errno));
@@ -645,7 +668,7 @@ static int32_t sysconf_user_file_transaction(void) {
 
     retval = 0;
 
-leave:
+exit:
     if(dirty) {
         rename(BACKUP_PASSWD_FILENAME, PASSWD_FILENAME);
         rename(BACKUP_SHADOW_FILENAME, SHADOW_FILENAME);
@@ -656,158 +679,175 @@ leave:
     remove(BACKUP_SHADOW_FILENAME);
     remove(BACKUP_GROUP_FILENAME);
 
+    SAH_TRACE_OUT();
     return retval;
 }
 
 static int32_t sysconf_action_user_passwd(const amxc_var_t* const p_user_variant, operation_t op) {
+    SAH_TRACE_IN();
     int32_t retval = -1;
     pwd_entry_t* p_pwd_entry = NULL;
 
     p_pwd_entry = pwd_entry_new(TEMP_PASSWD_FILENAME);
+    when_null_trace(p_pwd_entry, exit, ERROR, "Failed to create new password entry");
     when_failed_trace(iterate_through_db((db_entry_t*) p_pwd_entry, p_user_variant, op),
-                      leave,
+                      exit,
                       ERROR,
                       "Iteration through existing passwd entries failed");
 
     retval = 0;
 
-leave:
+exit:
     db_entry_delete((db_entry_t*) p_pwd_entry);
+    SAH_TRACE_OUT();
     return retval;
 }
 
 static int32_t sysconf_action_user_shadow(const amxc_var_t* p_user_variant, operation_t op) {
+    SAH_TRACE_IN();
     int32_t retval = 1;
     sdw_entry_t* p_shadow_entry = NULL;
 
     p_shadow_entry = sdw_entry_new(TEMP_SHADOW_FILENAME);
+    when_null_trace(p_shadow_entry, exit, ERROR, "Failed to create shadow entry");
     when_failed_trace(iterate_through_db((db_entry_t*) p_shadow_entry, p_user_variant, op),
-                      leave,
+                      exit,
                       ERROR,
                       "Iteration through existing shadow entries failed");
 
     retval = 0;
 
-leave:
+exit:
     db_entry_delete((db_entry_t*) p_shadow_entry);
+    SAH_TRACE_OUT();
     return retval;
 }
 
 static int32_t sysconf_action_user(const userdata_t* const user, operation_t op) {
+    SAH_TRACE_IN();
     int32_t retval = -1;
     bool files_locked = false;
     amxc_var_t* p_user_data_variant = NULL;
 
-    if(!sysconf_check_userdata(user, op)) {
-        SAH_TRACEZ_INFO(ME, "Provided userdata in sysconf_action_user was invalid");
-        goto leave;
-    }
+    when_false_trace(sysconf_check_userdata(user, op), exit, INFO, "Provided userdata in sysconf_action_user was invalid");
 
     amxc_var_new(&p_user_data_variant);
     amxc_var_set_type(p_user_data_variant, AMXC_VAR_ID_HTABLE);
     sysconf_fill_userdata_variant(user, p_user_data_variant);
 
-    when_failed_trace(sysconf_action_user_passwd(p_user_data_variant, op),
-                      leave,
-                      ERROR,
-                      "Failed to sync User with new passwd file");
+    retval = sysconf_action_user_passwd(p_user_data_variant, op);
+    when_failed_trace(retval, exit, ERROR, "Failed to sync User with new passwd file");
 
-    when_failed_trace(sysconf_action_user_shadow(p_user_data_variant, op),
-                      leave,
-                      ERROR,
-                      "Failed to sync User with new shadow file");
+    retval = sysconf_action_user_shadow(p_user_data_variant, op);
+    when_failed_trace(retval, exit, ERROR, "Failed to sync User with new shadow file");
 
-    if(lckpwdf() != 0) {
-        goto leave;
-    }
+    retval = lckpwdf();
+    when_failed(retval, exit);
     files_locked = true;
 
-    when_failed_trace(sysconf_update_user_groups(user, TEMP_GROUP_FILENAME, op),
-                      leave,
-                      ERROR,
-                      "Failed to update Groups of User");
-    when_failed_trace(sysconf_user_file_transaction(),
-                      leave,
-                      ERROR,
-                      "Failed to correctly modify passwd, shadow or group file");
+    retval = sysconf_update_user_groups(user, TEMP_GROUP_FILENAME, op);
+    when_failed_trace(retval, exit, ERROR, "Failed to update Groups of User");
+    retval = sysconf_user_file_transaction();
+    when_failed_trace(retval, exit, ERROR, "Failed to correctly modify passwd, shadow or group file");
 
-    retval = 0;
-
-leave:
+exit:
     amxc_var_delete(&p_user_data_variant);
     if(files_locked) {
         ulckpwdf();
     }
+    SAH_TRACE_OUT();
     return retval;
 }
 
 int32_t sysconf_add_user(const userdata_t* const user) {
-    errno = 0;
-    struct passwd* pw = getpwnam(user->username);
+    SAH_TRACE_IN();
+    int32_t rv = ENTRY_EXISTS;
+    struct passwd* pw = NULL;
     struct spwd* s_pw = NULL;
+    errno = 0;
+
+    when_null_trace(user, exit, ERROR, "No userdata provided");
+    pw = getpwnam(user->username);
 
     if(errno != 0) {
         SAH_TRACEZ_ERROR(ME, "Error while checking if user %s already exists: %s", user->username, strerror(errno));
-        return errno;
+        rv = errno;
+        goto exit;
     }
 
     if(pw != NULL) {
         if(pw->pw_uid == user->user_id) {
             s_pw = getspnam(user->username);
-            when_null_trace(s_pw, entry_exists, ERROR, "User %s exists but it has no entry in %s", user->username, SHADOW_FILENAME);
+            when_null_trace(s_pw, exit, ERROR, "User %s exists but it has no entry in %s", user->username, SHADOW_FILENAME);
 
             if(STRING_EMPTY(s_pw->sp_pwdp) && !STRING_EMPTY(user->password)) {
                 SAH_TRACEZ_INFO(ME, "User %s exists without a password, updating entry", user->username);
-                return sysconf_action_user(user, EDIT);
+                rv = sysconf_action_user(user, EDIT);
+                goto exit;
             } else {
                 SAH_TRACEZ_INFO(ME, "User %s exists but doesn't require an edit", user->username);
-                goto entry_exists;
+                goto exit;
             }
         } else {
             SAH_TRACEZ_ERROR(ME, "User %s exists but has a different uid (%u/%u)", user->username, pw->pw_uid, user->user_id);
-            goto entry_exists;
+            goto exit;
         }
     } else {
         pw = getpwuid(user->user_id);
 
         if(pw != NULL) {
             SAH_TRACEZ_ERROR(ME, "Existing user %s exists with the same uid %u as user %s", pw->pw_name, pw->pw_uid, user->username);
-            goto entry_exists;
+            goto exit;
         } else {
             SAH_TRACEZ_ERROR(ME, "User %s doesn't exist yet, creating entry", user->username);
-            return sysconf_action_user(user, CREATE);
+            rv = sysconf_action_user(user, CREATE);
         }
     }
 
-entry_exists:
-    return ENTRY_EXISTS;
+exit:
+    SAH_TRACE_OUT();
+    return rv;
 }
 
 int32_t sysconf_edit_user(const userdata_t* const user) {
-    return sysconf_action_user(user, EDIT);
+    SAH_TRACE_IN();
+    int32_t rv = sysconf_action_user(user, EDIT);
+
+    SAH_TRACE_OUT();
+    return rv;
 }
 
 int32_t sysconf_del_user(const userdata_t* const user_to_delete) {
-    userdata_t emptied_user = *user_to_delete;
+    SAH_TRACE_IN();
+    int32_t rv = -1;
+    userdata_t emptied_user;
+
+    when_null_trace(user_to_delete, exit, ERROR, "No userdata to delete provided");
+    emptied_user = *user_to_delete;
 
     emptied_user.all_group_ids.size = 0;
     emptied_user.all_group_ids.list = NULL;
-    return sysconf_action_user(&emptied_user, DELETE);
+    rv = sysconf_action_user(&emptied_user, DELETE);
+
+exit:
+    SAH_TRACE_OUT();
+    return rv;
 }
 
 static int32_t sysconf_group_file_transaction(void) {
+    SAH_TRACE_IN();
     int32_t retval = -1;
     int32_t success = 0;
     bool dirty = false;
 
     if(copy_file(GROUP_FILENAME, BACKUP_GROUP_FILENAME) != 0) {
-        goto leave;
+        goto exit;
     }
 
     dirty = true;
     success = rename(TEMP_GROUP_FILENAME, GROUP_FILENAME);
     if(success != 0) {
-        goto leave;
+        goto exit;
     }
     dirty = false;
 
@@ -815,21 +855,25 @@ static int32_t sysconf_group_file_transaction(void) {
 
     retval = 0;
 
-leave:
+exit:
     if(dirty) {
         rename(BACKUP_GROUP_FILENAME, GROUP_FILENAME);
     }
+    SAH_TRACE_OUT();
     return retval;
 }
 
 static int32_t sysconf_action_group(const groupdata_t* const group, operation_t op) {
+    SAH_TRACE_IN();
     int32_t retval = -1;
     amxc_var_t* data_variant = NULL;
     grp_entry_t* group_entry = NULL;
 
+    when_null_trace(group, exit, ERROR, "No groupdata provided");
+
     if(!sysconf_check_groupdata(group, op)) {
         SAH_TRACEZ_INFO(ME, "Provided groupdata in sysconf_action_group was invalid");
-        goto leave;
+        goto exit;
     }
 
     amxc_var_new(&data_variant);
@@ -838,41 +882,49 @@ static int32_t sysconf_action_group(const groupdata_t* const group, operation_t 
     amxc_var_add_key(cstring_t, data_variant, GROUPNAME_NAME, group->groupname);
 
     group_entry = grp_entry_new(TEMP_GROUP_FILENAME);
+    when_null_trace(group_entry, exit, ERROR, "Failed to create group entry");
 
-    when_failed_trace(iterate_through_db((db_entry_t*) group_entry, data_variant, op),
-                      leave,
-                      ERROR,
-                      "Iteration through existing group entries failed");
+    retval = iterate_through_db((db_entry_t*) group_entry, data_variant, op);
+    when_failed_trace(retval, exit, ERROR, "Iteration through existing group entries failed");
 
-    when_failed_trace(sysconf_group_file_transaction(),
-                      leave,
-                      ERROR,
-                      "Failed to correctly modify group file");
+    retval = sysconf_group_file_transaction();
+    when_failed_trace(retval, exit, ERROR, "Failed to correctly modify group file");
 
-    retval = 0;
-
-leave:
+exit:
     amxc_var_delete(&data_variant);
     data_variant = NULL;
     db_entry_delete((db_entry_t*) group_entry);
     group_entry = NULL;
+    SAH_TRACE_OUT();
     return retval;
 }
 
 int32_t sysconf_add_group(const groupdata_t* const group) {
+    SAH_TRACE_IN();
+    int32_t rv = -1;
     errno = 0;
+
+    when_null_trace(group, exit, ERROR, "No groupdata provided");
     if((getgrnam(group->groupname) != NULL) || (getgrgid(group->group_id) != NULL)) {
         if(errno == 0) {
             SAH_TRACEZ_INFO(ME, "There already exists a group with name %s and/or id %u", group->groupname, group->group_id);
-            return ENTRY_EXISTS;
+            rv = ENTRY_EXISTS;
+            goto exit;
         } else {
             SAH_TRACEZ_ERROR(ME, "Error while checking if group %s already exists: %s", group->groupname, strerror(errno));
-            return errno;
+            rv = errno;
+            goto exit;
         }
     }
-    return sysconf_action_group(group, CREATE);
+    rv = sysconf_action_group(group, CREATE);
+exit:
+    SAH_TRACE_OUT();
+    return rv;
 }
 
 int32_t sysconf_del_group(const groupdata_t* const group_to_delete) {
-    return sysconf_action_group(group_to_delete, DELETE);
+    SAH_TRACE_IN();
+    int32_t rv = sysconf_action_group(group_to_delete, DELETE);
+    SAH_TRACE_OUT();
+    return rv;
 }

@@ -5,6 +5,8 @@
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <stdio.h>
+#include <setjmp.h>
+#include <cmocka.h>
 
 void copy_file(const char* source, const char* dest) {
     int fd_source = open(source, O_RDONLY);
@@ -22,9 +24,15 @@ void copy_file(const char* source, const char* dest) {
 }
 
 int backup_system_files(UNUSED void** state) {
-    remove(GROUP_BACKUP_FILENAME);
-    remove(PASSWD_BACKUP_FILENAME);
-    remove(SHADOW_BACKUP_FILENAME);
+    printf("*************************************\n");
+    printf("*  This test should be run as root  *\n");
+    printf("*************************************\n");
+    fflush(stdout);
+    // If these asserts fail, a backup still exists.
+    // Set the backup back and remove the backup file
+    assert_int_not_equal(access(GROUP_BACKUP_FILENAME, F_OK), 0);
+    assert_int_not_equal(access(PASSWD_BACKUP_FILENAME, F_OK), 0);
+    assert_int_not_equal(access(SHADOW_BACKUP_FILENAME, F_OK), 0);
     copy_file(PASSWD_FILENAME, PASSWD_BACKUP_FILENAME);
     copy_file(SHADOW_FILENAME, SHADOW_BACKUP_FILENAME);
     copy_file(GROUP_FILENAME, GROUP_BACKUP_FILENAME);
@@ -39,6 +47,9 @@ int restore_system_files(UNUSED void** state) {
     copy_file(PASSWD_BACKUP_FILENAME, PASSWD_FILENAME);
     copy_file(SHADOW_BACKUP_FILENAME, SHADOW_FILENAME);
     copy_file(GROUP_BACKUP_FILENAME, GROUP_FILENAME);
+    remove(GROUP_BACKUP_FILENAME);
+    remove(PASSWD_BACKUP_FILENAME);
+    remove(SHADOW_BACKUP_FILENAME);
     sync();
     return 0;
 }

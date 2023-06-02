@@ -2,7 +2,7 @@
 **
 ** SPDX-License-Identifier: BSD-2-Clause-Patent
 **
-** SPDX-FileCopyrightText: Copyright (c) 2021 SoftAtHome
+** SPDX-FileCopyrightText: Copyright (c) 2023 SoftAtHome
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -69,6 +69,7 @@
 #include "passwd_hash_algo_prefix.h"
 
 static char** strlist_dup(char** orig) {
+    SAH_TRACE_IN();
     size_t list_len = 0;
     char** duplicate = NULL;
 
@@ -81,10 +82,12 @@ static char** strlist_dup(char** orig) {
         duplicate[i] = strdup(orig[i]);
     }
 
+    SAH_TRACE_OUT();
     return duplicate;
 }
 
 static void strlist_del(char** to_delete) {
+    SAH_TRACE_IN();
     if(to_delete == NULL) {
         return;
     }
@@ -92,11 +95,14 @@ static void strlist_del(char** to_delete) {
         free(to_delete[i]);
     }
     free(to_delete);
+    SAH_TRACE_OUT();
 }
 
 static void grp_entry_set_grent(grp_entry_t* p_this,
                                 group_sys_t* p_new_entry,
                                 bool should_be_freed) {
+    SAH_TRACE_IN();
+    when_null_trace(p_this, exit, ERROR, "No group entry provided");
     if(p_this->m_free_grent && (p_this->mp_grent != NULL)) {
         strlist_del(p_this->mp_grent->gr_mem);
         free(p_this->mp_grent->gr_name);
@@ -105,6 +111,10 @@ static void grp_entry_set_grent(grp_entry_t* p_this,
     }
     p_this->mp_grent = p_new_entry;
     p_this->m_free_grent = should_be_freed;
+
+exit:
+    SAH_TRACE_OUT();
+    return;
 }
 
 static int32_t grp_entry_entry_get_next(db_entry_t* p_this, bool* p_entry_found) {
@@ -112,11 +122,13 @@ static int32_t grp_entry_entry_get_next(db_entry_t* p_this, bool* p_entry_found)
     int32_t retval = -1;
     grp_entry_t* grp_entry = (grp_entry_t*) p_this;
 
+    when_null_trace(p_entry_found, exit, ERROR, "No boolean variable provided");
     *p_entry_found = false;
     errno = 0;
+    when_null_trace(grp_entry, exit, ERROR, "No group entry found");
     grp_entry_set_grent(grp_entry, getgrent(), false);
     when_true_trace(grp_entry->mp_grent == NULL && errno != 0,
-                    leave,
+                    exit,
                     ERROR,
                     "Failed to get next group database entry: %s",
                     strerror(errno));
@@ -125,7 +137,8 @@ static int32_t grp_entry_entry_get_next(db_entry_t* p_this, bool* p_entry_found)
     }
     retval = 0;
 
-leave:
+exit:
+    SAH_TRACE_OUT();
     return retval;
 }
 
@@ -135,38 +148,50 @@ static int32_t grp_entry_entry_put(db_entry_t* p_this) {
     int32_t retval = -1;
     grp_entry_t* grp_entry = (grp_entry_t*) p_this;
 
+    when_null_trace(grp_entry, exit, ERROR, "No group entry found");
     when_failed_trace(putgrent(grp_entry->mp_grent, grp_entry->m_db_entry.mp_output_file),
-                      leave,
+                      exit,
                       ERROR,
                       "Failed to save group entry to file: %s",
                       strerror(errno));
     retval = 0;
 
-leave:
+exit:
+    SAH_TRACE_OUT();
     return retval;
 }
 
 static bool grp_entry_entry_matches(const db_entry_t* p_this, const amxc_var_t* p_data) {
     SAH_TRACE_IN();
+    bool rv = false;
     grp_entry_t* grp_entry = (grp_entry_t*) p_this;
     uint32_t gid = GET_UINT32(p_data, GROUPID_NAME);
     const char* groupname = GET_CHAR(p_data, GROUPNAME_NAME);
 
+    when_null_trace(grp_entry, exit, ERROR, "No group entry found");
+    when_null_trace(grp_entry->mp_grent, exit, ERROR, "No mp_grent found");
     if(grp_entry->mp_grent->gr_gid == gid) {
-        return true;
+        rv = true;
+        goto exit;
     }
+
+    when_null_trace(grp_entry->mp_grent->gr_name, exit, ERROR, "Group name for entry should not be NULL");
     if((groupname != NULL) && (strcmp(grp_entry->mp_grent->gr_name, groupname) == 0)) {
-        return true;
+        rv = true;
     }
-    return false;
+
+exit:
+    SAH_TRACE_OUT();
+    return rv;
 }
 
 static int32_t grp_entry_entry_update(db_entry_t* p_this, const amxc_var_t* p_data) {
     SAH_TRACE_IN();
+    int32_t rv = -1;
     grp_entry_t* const grp_entry = (grp_entry_t*) p_this;
-    group_sys_t* const new_group = (group_sys_t*) calloc(1, sizeof(group_sys_t));
+    group_sys_t* new_group = NULL;
     uint32_t new_group_id = GET_UINT32(p_data, GROUPID_NAME);
-    char* const new_group_name = strdup(GET_CHAR(p_data, GROUPNAME_NAME));
+    const char* const new_group_name = GET_CHAR(p_data, GROUPNAME_NAME);
     const amxc_var_t* new_group_memlist_var = amxc_var_get_key(p_data,
                                                                GROUPMEMLIST_NAME,
                                                                AMXC_VAR_FLAG_DEFAULT);
@@ -174,8 +199,13 @@ static int32_t grp_entry_entry_update(db_entry_t* p_this, const amxc_var_t* p_da
                                                                      new_group_memlist_var);
     const char* const password = GET_CHAR(p_data, GROUPPASSWD_NAME);
 
+    when_null_trace(grp_entry, exit, ERROR, "No group entry found");
+    when_null_trace(grp_entry->mp_grent, exit, ERROR, "No mp_grent found in group entry");
+    new_group = (group_sys_t*) calloc(1, sizeof(group_sys_t));
+    when_null_trace(new_group, exit, ERROR, "Failed to allocate new group");
+
     new_group->gr_gid = new_group_id;
-    new_group->gr_name = new_group_name;
+    new_group->gr_name = strdup(new_group_name);
 
     if(new_group_memlist != NULL) {
         new_group->gr_mem = memlist_from_amxc_llist(new_group_memlist);
@@ -189,15 +219,19 @@ static int32_t grp_entry_entry_update(db_entry_t* p_this, const amxc_var_t* p_da
         new_group->gr_passwd = strdup(grp_entry->mp_grent->gr_passwd);
     }
     grp_entry_set_grent(grp_entry, new_group, true);
-    return 0;
+    rv = 0;
+
+exit:
+    SAH_TRACE_OUT();
+    return rv;
 }
 
 static int32_t grp_entry_entry_create_new(db_entry_t* p_this, const amxc_var_t* p_data) {
     SAH_TRACE_IN();
     grp_entry_t* const grp_entry = (grp_entry_t*) p_this;
-    group_sys_t* const new_group = (group_sys_t*) calloc(1, sizeof(group_sys_t));
+    group_sys_t* new_group = NULL;
     uint32_t new_group_id = GET_UINT32(p_data, GROUPID_NAME);
-    char* const new_group_name = strdup(GET_CHAR(p_data, GROUPNAME_NAME));
+    const char* const new_group_name = GET_CHAR(p_data, GROUPNAME_NAME);
     const amxc_var_t* new_group_memlist_var = amxc_var_get_key(p_data,
                                                                GROUPMEMLIST_NAME,
                                                                AMXC_VAR_FLAG_DEFAULT);
@@ -205,9 +239,12 @@ static int32_t grp_entry_entry_create_new(db_entry_t* p_this, const amxc_var_t* 
                                                                      new_group_memlist_var);
     const char* const password = GET_CHAR(p_data, GROUPPASSWD_NAME);
 
+    when_null_trace(grp_entry, exit, ERROR, "No group entry found")
+    new_group = (group_sys_t*) calloc(1, sizeof(group_sys_t));
+    when_null_trace(new_group, exit, ERROR, "Failed to allocate new group");
 
     new_group->gr_gid = new_group_id;
-    new_group->gr_name = new_group_name;
+    new_group->gr_name = strdup(new_group_name);
 
     if(new_group_memlist != NULL) {
         new_group->gr_mem = memlist_from_amxc_llist(new_group_memlist);
@@ -223,6 +260,8 @@ static int32_t grp_entry_entry_create_new(db_entry_t* p_this, const amxc_var_t* 
 
     grp_entry_set_grent(grp_entry, new_group, true);
 
+exit:
+    SAH_TRACE_OUT();
     return 0;
 }
 
@@ -231,6 +270,7 @@ static int32_t grp_entry_stream_open(UNUSED db_entry_t* p_this) {
 
     setgrent();
 
+    SAH_TRACE_OUT();
     return 0;
 }
 
@@ -239,6 +279,7 @@ static int32_t grp_entry_stream_close(UNUSED db_entry_t* p_this) {
 
     endgrent();
 
+    SAH_TRACE_OUT();
     return 0;
 }
 
@@ -247,6 +288,7 @@ static int32_t grp_entry_stream_reset(UNUSED db_entry_t* p_this) {
 
     setgrent();
 
+    SAH_TRACE_OUT();
     return 0;
 }
 
@@ -258,6 +300,7 @@ static void grp_entry_clean(db_entry_t* p_this) {
 
     endgrent();
     grp_entry_set_grent(grp_entry, NULL, false);
+    SAH_TRACE_OUT();
 }
 
 static const vtable_t grp_vtable = {
@@ -275,8 +318,10 @@ static const vtable_t grp_vtable = {
 static int32_t grp_entry_init(grp_entry_t* p_this, const char* const p_filename) {
     SAH_TRACE_IN();
     int32_t retval = -1;
+
+    when_null_trace(p_this, exit, ERROR, "No group entry found");
     when_failed_trace(db_entry_init((db_entry_t*) p_this, p_filename),
-                      leave,
+                      exit,
                       ERROR,
                       "Failed to initialize database entry");
 
@@ -287,7 +332,8 @@ static int32_t grp_entry_init(grp_entry_t* p_this, const char* const p_filename)
 
     retval = 0;
 
-leave:
+exit:
+    SAH_TRACE_OUT();
     return retval;
 }
 
@@ -295,15 +341,16 @@ grp_entry_t* grp_entry_new(const char* const p_filename) {
     SAH_TRACE_IN();
     grp_entry_t* new_entry = (grp_entry_t*) calloc(1, sizeof(grp_entry_t));
 
-    when_null_oom(new_entry, leave, "new_entry");
+    when_null_oom(new_entry, exit, "new_entry");
 
     if(grp_entry_init(new_entry, p_filename) != 0) {
         free(new_entry);
         new_entry = NULL;
         SAH_TRACEZ_ERROR(ME, "Failed to initialize new group entry");
-        goto leave;
+        goto exit;
     }
 
-leave:
+exit:
+    SAH_TRACE_OUT();
     return new_entry;
 }

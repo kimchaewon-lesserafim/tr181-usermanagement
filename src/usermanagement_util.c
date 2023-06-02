@@ -2,7 +2,7 @@
 **
 ** SPDX-License-Identifier: BSD-2-Clause-Patent
 **
-** SPDX-FileCopyrightText: Copyright (c) 2021 SoftAtHome
+** SPDX-FileCopyrightText: Copyright (c) 2023 SoftAtHome
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -65,21 +65,9 @@
 #include <string.h>
 #include <amxd/amxd_object.h>
 
-static void delete_variant_from_llist_it(amxc_llist_it_t* it) {
+void delete_variant_from_llist_it(amxc_llist_it_t* it) {
+    SAH_TRACE_IN();
     amxc_var_t* variant = amxc_var_from_llist_it(it);
     amxc_var_delete(&variant);
-}
-
-static void delete_variant_from_htable_it(UNUSED const char* name,
-                                          amxc_htable_it_t* it) {
-    amxc_var_t* variant = amxc_var_from_htable_it(it);
-    amxc_var_delete(&variant);
-}
-
-void delete_llist_and_contents(amxc_llist_t** const llist_to_delete) {
-    amxc_llist_delete(llist_to_delete, &delete_variant_from_llist_it);
-}
-
-void delete_htable_and_contents(amxc_htable_t** const htable_to_delete) {
-    amxc_htable_delete(htable_to_delete, &delete_variant_from_htable_it);
+    SAH_TRACE_OUT();
 }
