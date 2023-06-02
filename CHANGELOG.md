@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.7.7 - 2023-06-02(08:56:19 +0000)
+
+### Fixes
+
+- Multiple possible points can cause segfault
+
 ## Release v0.7.6 - 2023-05-23(09:06:09 +0000)
 
 ### Changes
