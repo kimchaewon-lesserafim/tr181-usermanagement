@@ -12,9 +12,7 @@
         * @param Password The password for logging in to the user interface on the device.
         * @version V1.0
         */
-        void CheckCredentialsDiagnostics(%in string Username, %in string Password, %out string Status) {
-            userflags %async;
-        }
+        %async void CheckCredentialsDiagnostics(%in string Username, %in string Password, %out string Status);
     }
 }
 
