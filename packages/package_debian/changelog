@@ -1,3 +1,9 @@
+tr181-usermanagement (0.7.9) unstable; urgency=medium
+
+  * [USP] GSDM should return whether commands are (a)sync
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 13 Jul 2023 07:27:55 +0000
+
 tr181-usermanagement (0.7.8) unstable; urgency=medium
 
   * Init script has no shutdown function
