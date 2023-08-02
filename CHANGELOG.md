@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.8.0 - 2023-08-02(07:05:41 +0000)
+
+### New
+
+- - [WebUI][UserManagement] Enable a proper admin login in default config
+
 ## Release v0.7.9 - 2023-07-13(07:27:55 +0000)
 
 ### Fixes
