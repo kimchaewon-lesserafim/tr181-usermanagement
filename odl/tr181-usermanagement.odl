@@ -14,7 +14,7 @@
     dm-events-before-start = true;
 
     ubus = {
-        // register data model to ubus on start event 
+        // register data model to ubus on start event
         register-on-start-event = true
     };
 
@@ -36,6 +36,8 @@
         level = 200
     };
     trace-zones = { usermngment = 200 };
+
+    admin_pwd = "$(DEFAULT_ADMIN_PASSWORD)";
 
 }
 

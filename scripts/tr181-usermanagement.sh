@@ -2,6 +2,7 @@
 [ -f /etc/environment ] && source /etc/environment
 ulimit -c ${ULIMIT_CONFIGURATION:-0}
 name="tr181-usermanagement"
+[ -z ${DEFAULT_ADMIN_PASSWORD} ] && export DEFAULT_ADMIN_PASSWORD="admin"
 
 case $1 in
     start|boot)
