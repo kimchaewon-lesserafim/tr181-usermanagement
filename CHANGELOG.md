@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.8.1 - 2023-08-22(06:54:29 +0000)
+
+### Fixes
+
+- - [prpl][user-management] Users role paths are not tr181 paths
+
 ## Release v0.8.0 - 2023-08-02(07:05:41 +0000)
 
 ### New

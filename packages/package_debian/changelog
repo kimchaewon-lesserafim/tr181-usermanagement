@@ -1,3 +1,9 @@
+tr181-usermanagement (0.8.1) unstable; urgency=medium
+
+  * - [prpl][user-management] Users role paths are not tr181 paths
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 22 Aug 2023 06:54:29 +0000
+
 tr181-usermanagement (0.8.0) unstable; urgency=medium
 
   * - [WebUI][UserManagement] Enable a proper admin login in default config
