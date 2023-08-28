@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.8.2 - 2023-08-28(14:43:53 +0000)
+
+### Other
+
+- [tr181-usermanagement] Crash due to nullpointer at startup
+
 ## Release v0.8.1 - 2023-08-22(06:54:29 +0000)
 
 ### Fixes
