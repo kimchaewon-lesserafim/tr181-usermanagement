@@ -161,6 +161,33 @@ exit:
     return;
 }
 
+/**
+ * Generate a password hash suited for the /etc/shadow file
+ *
+ * If no valid password is given we default to an invalid hash (e.g. "*" or "!").
+ * Invalid hashes are used to lock/block the user's password.
+ *
+ * @param username The username of the corresponding hash (used for logging only)
+ * @param password The password that has to be hashed
+ *
+ * @return a char array containing the hash. Has to be freed
+ **/
+static char* generate_password_hash(const char* const username, const char* const password) {
+    (void) username;
+    const char* hash = NULL;
+    when_str_empty_status(password, exit, hash = "");
+    when_true(strcmp(password, PASSWD_INVALID_STR) == 0, exit);
+
+    errno = 0;
+    hash = crypt(password, "$" PASSWORD_HASH_ALGO_STR "$ab");
+    when_null_trace(hash, exit, ERROR, "Failed (%d) to hash password of %s. Locking password!", errno, username);
+exit:
+    if(hash == NULL) {
+        hash = "*";
+    }
+    return strdup(hash);
+}
+
 static int32_t sdw_entry_entry_update(db_entry_t* p_this,
                                       const amxc_var_t* p_data) {
     SAH_TRACE_IN();
@@ -175,16 +202,9 @@ static int32_t sdw_entry_entry_update(db_entry_t* p_this,
 
     sdw_entry_set_default_shadow_values(new_entry);
     new_entry->sp_namp = strdup(username);
+    new_entry->sp_pwdp = generate_password_hash(username, password);
 
-    if((password == NULL) || (*password == 0)) {
-        new_entry->sp_pwdp = strdup("");
-    } else if(strcmp(password, PASSWD_INVALID_STR) == 0) {
-        new_entry->sp_pwdp = strdup("*");
-    } else {
-        new_entry->sp_pwdp = strdup(crypt(password, "$" PASSWORD_HASH_ALGO_STR "$ab"));
-    }
     sdw_entry_set_spent(sdw_entry, new_entry, true);
-
 exit:
     SAH_TRACE_OUT();
     return 0;
@@ -204,17 +224,9 @@ static int32_t sdw_entry_entry_create_new(db_entry_t* p_this,
 
     sdw_entry_set_default_shadow_values(new_entry);
     new_entry->sp_namp = strdup(username);
-    if((password == NULL) ||
-       (*password == 0)) {
-        new_entry->sp_pwdp = strdup("");
-    } else if(strcmp(password, PASSWD_INVALID_STR) == 0) {
-        new_entry->sp_pwdp = strdup("*");
-    } else {
-        new_entry->sp_pwdp = strdup(crypt(password, "$" PASSWORD_HASH_ALGO_STR "$ab"));
-    }
+    new_entry->sp_pwdp = generate_password_hash(username, password);
 
     sdw_entry_set_spent(sdw_entry, new_entry, true);
-
 exit:
     SAH_TRACE_OUT();
     return 0;
