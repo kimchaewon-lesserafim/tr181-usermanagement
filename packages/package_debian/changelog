@@ -1,3 +1,9 @@
+tr181-usermanagement (0.9.0) unstable; urgency=medium
+
+  * [amxrt][no-root-user][capability drop] [tr181-dhcpv4client] tr181-dhcpv4client plugin must be adapted to run as non-root and lmited capabilities
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 07 Sep 2023 15:25:11 +0000
+
 tr181-usermanagement (0.8.2) unstable; urgency=medium
 
   * [tr181-usermanagement] Crash due to nullpointer at startup
