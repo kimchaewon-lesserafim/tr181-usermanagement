@@ -1,3 +1,9 @@
+tr181-usermanagement (0.10.0) unstable; urgency=medium
+
+  * [amx][tr181-usermanagement] Add functionality to define safe password rules
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 12 Sep 2023 11:02:22 +0000
+
 tr181-usermanagement (0.9.0) unstable; urgency=medium
 
   * [amxrt][no-root-user][capability drop] [tr181-dhcpv4client] tr181-dhcpv4client plugin must be adapted to run as non-root and lmited capabilities
