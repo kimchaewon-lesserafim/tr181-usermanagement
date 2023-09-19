@@ -45,7 +45,7 @@ import "${name}.so" as "${name}";
 
 #include "mod_sahtrace.odl";
 include "${definition_file}";
-#include "mod-users-password-validation.odl";
+#include "mod-users-passwordvalidation.odl";
 
 %define {
     entry-point tr181-usermanagement.usermanagement_main;
