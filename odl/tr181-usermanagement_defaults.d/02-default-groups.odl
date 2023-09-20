@@ -65,7 +65,7 @@
             parameter StaticGroup = true;
             parameter RoleParticipation = "Users.Role.acl-role.";
         }
-        instance add(0, "tr181_app-group", Groupname="app", GroupID=10) {
+        instance add(0, "tr181_app-group", Groupname="tr181_app", GroupID=10) {
             parameter Enable = true;
             parameter StaticGroup = true;
         }
