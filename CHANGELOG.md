@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.11.0 - 2023-09-21(11:24:52 +0000)
+
+### New
+
+- [amxrt][no-root-user][capability drop] Netdev plugin must be adapted to run as non-root and lmited capabilities
+
 ## Release v0.10.1 - 2023-09-19(08:28:37 +0000)
 
 ### Fixes
