@@ -65,6 +65,8 @@
 #include <errno.h>
 #include <string.h>
 
+#include <debug/user_trace.h>
+
 #include "passwd_hash_algo_prefix.h"
 
 #define SECONDS_PER_DAY (60L * 60L * 24L);
@@ -199,6 +201,8 @@ static int32_t sdw_entry_entry_update(db_entry_t* p_this,
     when_null_trace(sdw_entry, exit, ERROR, "No shadow database entry found");
     new_entry = (shadow_sys_t*) calloc(1, sizeof(shadow_sys_t));
     when_null_trace(new_entry, exit, ERROR, "Failed to allocate new shadow entry");
+
+    USER_TRACE_WARNING(TRACE_CAT_SYSTEM, "Password of user %s has changed!", username);
 
     sdw_entry_set_default_shadow_values(new_entry);
     new_entry->sp_namp = strdup(username);
