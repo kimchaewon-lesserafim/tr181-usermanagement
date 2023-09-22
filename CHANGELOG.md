@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.12.0 - 2023-09-22(12:23:15 +0000)
+
+### New
+
+- [UserLogs][User Password management] Add User Logs for Password manangement
+
 ## Release v0.11.0 - 2023-09-21(11:24:52 +0000)
 
 ### New

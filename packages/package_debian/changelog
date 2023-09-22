@@ -1,3 +1,9 @@
+tr181-usermanagement (0.12.0) unstable; urgency=medium
+
+  * [UserLogs][User Password management] Add User Logs for Password manangement
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 22 Sep 2023 12:23:16 +0000
+
 tr181-usermanagement (0.11.0) unstable; urgency=medium
 
   * [amxrt][no-root-user][capability drop] Netdev plugin must be adapted to run as non-root and lmited capabilities
