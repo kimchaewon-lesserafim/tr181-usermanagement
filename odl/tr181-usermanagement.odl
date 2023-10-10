@@ -18,6 +18,10 @@
         register-on-start-event = true
     };
 
+    privileges = {
+        keep-all = true
+    };
+    
     odl = {
         dm-save = true,
         dm-save-on-changed = true,
