@@ -1,3 +1,9 @@
+tr181-usermanagement (0.13.0) unstable; urgency=medium
+
+  * [amxrt][no-root-user][capability drop] All amx plugins must be adapted to run as non-root and lmited capabilities
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 11 Oct 2023 06:44:48 +0000
+
 tr181-usermanagement (0.12.0) unstable; urgency=medium
 
   * [UserLogs][User Password management] Add User Logs for Password manangement
