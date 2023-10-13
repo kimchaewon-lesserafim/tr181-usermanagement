@@ -1,3 +1,9 @@
+tr181-usermanagement (0.13.1) unstable; urgency=medium
+
+  *  All applications using sahtrace logs should use default log levels
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 13 Oct 2023 13:28:07 +0000
+
 tr181-usermanagement (0.13.0) unstable; urgency=medium
 
   * [amxrt][no-root-user][capability drop] All amx plugins must be adapted to run as non-root and lmited capabilities
