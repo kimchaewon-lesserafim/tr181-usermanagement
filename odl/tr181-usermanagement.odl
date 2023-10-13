@@ -1,3 +1,5 @@
+#include "mod_sahtrace.odl";
+
 %config {
     // Application specific settings
     // persistent storage location
@@ -37,9 +39,9 @@
 
     sahtrace = {
         type = "syslog",
-        level = 200
+        level = "${default_log_level}"
     };
-    trace-zones = { usermngment = 200 };
+    trace-zones = { usermngment = "${default_trace_zone_level}" };
 
     admin_pwd = "$(DEFAULT_ADMIN_PASSWORD)";
 }
@@ -47,7 +49,6 @@
 import "mod-dmext.so";
 import "${name}.so" as "${name}";
 
-#include "mod_sahtrace.odl";
 include "${definition_file}";
 #include "mod-users-passwordvalidation.odl";
 
