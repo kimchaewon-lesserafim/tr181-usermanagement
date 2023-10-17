@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.14.0 - 2023-10-17(13:50:05 +0000)
+
+### New
+
+- - [ACL] Admin cannot access to Device.Users. :missing config in webui.json
+
 ## Release v0.13.1 - 2023-10-13(13:28:07 +0000)
 
 ### Changes

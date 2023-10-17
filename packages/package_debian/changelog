@@ -1,3 +1,9 @@
+tr181-usermanagement (0.14.0) unstable; urgency=medium
+
+  * - [ACL] Admin cannot access to Device.Users. :missing config in webui.json
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 17 Oct 2023 13:50:05 +0000
+
 tr181-usermanagement (0.13.1) unstable; urgency=medium
 
   *  All applications using sahtrace logs should use default log levels
