@@ -13,6 +13,8 @@
         * @version V1.0
         */
         %async void CheckCredentialsDiagnostics(%in string Username, %in string Password, %out string Status);
+
+        %protected void CreateNewUser(%in string Username, %in string Password, %out string Status);
     }
 }
 

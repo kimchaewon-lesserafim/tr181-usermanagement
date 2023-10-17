@@ -81,7 +81,7 @@
             parameter StaticUser=true;
             parameter '${prefix_}HomeDirectory'="/home/lighttpd";
         }
-        instance add(0, "admin-user", Username="admin", UserID=23456) {
+        instance add(0, "admin-user", Username="admin", UserID="${starting_uid}") {
             parameter Enable=true;
             parameter RemoteAccessCapable=false;
             parameter Password="${admin_pwd}";

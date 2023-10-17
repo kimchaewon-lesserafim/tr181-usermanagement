@@ -84,7 +84,7 @@ static uint32_t find_available_id_if_in_object(amxd_object_t* object,
                                                const char* parameter_name,
                                                amxd_status_t* status) {
     SAH_TRACE_IN();
-    uint32_t id = 0;
+    uint32_t id = GET_UINT32(usermanagement_get_config(), "starting_uid");
     const char* alias = GET_CHAR(params, "Alias");
 
     do {
@@ -109,7 +109,7 @@ static uint32_t find_available_id(amxd_object_t* object,
                                   const char* parameter_name,
                                   amxd_status_t* status) {
     SAH_TRACE_IN();
-    uint32_t id = 0;
+    uint32_t id = GET_UINT32(usermanagement_get_config(), "starting_uid");
 
     do {
 

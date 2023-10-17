@@ -44,6 +44,7 @@
     trace-zones = { usermngment = "${default_trace_zone_level}" };
 
     admin_pwd = "$(DEFAULT_ADMIN_PASSWORD)";
+    starting_uid = 23456;
 }
 
 import "mod-dmext.so";

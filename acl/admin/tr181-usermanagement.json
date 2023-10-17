@@ -1,12 +1,33 @@
 {
-    "Device.Users.": {
+    "Device.Users.User.[StaticUser==0].": {
         "Order": 2,
-        "Param": "----",
-        "Obj": "----",
-        "InstantiatedObj": "----",
+        "Param": "r--n",
+        "Obj": "r--n",
+        "InstantiatedObj": "rw-n",
         "CommandEvent": "----"
     },
+    "Device.Users.User.[StaticUser==0].Password": {
+        "Order": 3,
+        "Param": "rw-n",
+        "Obj": "r--n"
+    },
+    "Device.Users.User.[Username=='admin'].": {
+        "Order": 2,
+        "Param": "r--n",
+        "Obj": "r--n",
+        "InstantiatedObj": "rw-n",
+        "CommandEvent": "----"
+    },
+    "Device.Users.User.[Username=='admin'].Password": {
+        "Order": 3,
+        "Param": "rw-n",
+        "Obj": "r--n"
+    },
     "Device.Users.CheckCredentialsDiagnostics": {
+        "Order": 1,
+        "CommandEvent": "rwxn"
+    },
+    "Device.Users.CreateNewUser": {
         "Order": 1,
         "CommandEvent": "rwxn"
     }

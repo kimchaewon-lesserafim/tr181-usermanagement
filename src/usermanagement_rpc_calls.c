@@ -64,6 +64,7 @@
 * Include files
 **********************************************************/
 
+#include <syslog.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -74,6 +75,7 @@
 #include "usermanagement_rpc_calls.h"
 
 #include <amxd/amxd_object_event.h>
+#include <amxd/amxd_transaction.h>
 #include <debug/sahtrace.h>
 #include "sdw_entry.h"
 
@@ -236,3 +238,47 @@ exit:
     return ret_status;
 }
 
+amxd_status_t _CreateNewUser(UNUSED amxd_object_t* object, UNUSED amxd_function_t* func, amxc_var_t* args, UNUSED amxc_var_t* ret) {
+    amxd_status_t ret_status = amxd_status_unknown_error;
+    amxd_object_t* users = NULL;
+    amxd_trans_t trans;
+    amxc_string_t alias;
+    const cstring_t input_username = GET_CHAR(args, CHECK_CREDENTIALS_USERNAME);
+    const cstring_t input_password = GET_CHAR(args, CHECK_CREDENTIALS_PASSWORD);
+
+    amxd_trans_init(&trans);
+    amxc_string_init(&alias, 0);
+    if(!validate_str_username(input_username)) {
+        SAH_TRACEZ_ERROR(ME, "Failed to read the username input.");
+        amxc_var_add_key(cstring_t, args, STATUS_KEY, CREDENTIAL_STATUS(error_invalid_input));
+        goto exit;
+    }
+    if(!validate_str_password(input_password)) {
+        SAH_TRACEZ_ERROR(ME, "Failed to read the password input.");
+        amxc_var_add_key(cstring_t, args, STATUS_KEY, CREDENTIAL_STATUS(error_invalid_input));
+        goto exit;
+    }
+    users = amxd_dm_findf(usermanagement_get_dm(), "Users.User.");
+    if(users == NULL) {
+        SAH_TRACEZ_ERROR(ME, "Users object is NULL.");
+        amxc_var_add_key(cstring_t, args, STATUS_KEY, CREDENTIAL_STATUS(error_other));
+        goto exit;
+    }
+    amxc_string_setf(&alias, "%s-user", input_username);
+    amxd_trans_select_object(&trans, users);
+    amxd_trans_add_inst(&trans, 0, amxc_string_get(&alias, 0));
+    amxd_trans_set_bool(&trans, "Enable", true);
+    amxd_trans_set_cstring_t(&trans, "Username", input_username);
+    amxd_trans_set_cstring_t(&trans, "Password", input_password);
+    amxd_trans_set_cstring_t(&trans, "RoleParticipation", "Users.Role.webui-role."); // webui-role as placeholder
+    amxd_trans_set_bool(&trans, "StaticUser", false);
+    amxd_trans_set_cstring_t(&trans, "Shell", "Users.SupportedShell.false-shell.");
+    ret_status = amxd_trans_apply(&trans, usermanagement_get_dm());
+    SAH_TRACEZ_NOTICE(ME, "CreateNewUser: ret status: %d", ret_status);
+    ret_status = (ret_status == amxd_status_ok) ? amxd_status_ok : amxd_status_unknown_error; // hide error rv for security purpose
+exit:
+    amxd_trans_clean(&trans);
+    amxc_string_clean(&alias);
+    SAH_TRACE_OUT();
+    return ret_status;
+}

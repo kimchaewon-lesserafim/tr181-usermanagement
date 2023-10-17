@@ -83,7 +83,9 @@ extern "C" {
 
 amxd_dm_t* usermanagement_get_dm(void);
 
-amxo_parser_t* usernamagement_get_parser(void);
+amxo_parser_t* usermanagement_get_parser(void);
+
+amxc_var_t* usermanagement_get_config(void);
 
 amxd_object_t* usermanagement_get_root(void);
 

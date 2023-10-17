@@ -74,8 +74,17 @@ amxd_dm_t* usermanagement_get_dm(void) {
     return app.datamodel;
 }
 
-amxo_parser_t* usernamagement_get_parser(void) {
+amxo_parser_t* usermanagement_get_parser(void) {
     return app.odlparser;
+}
+
+amxc_var_t* usermanagement_get_config(void) {
+    amxc_var_t* config = NULL;
+
+    if(usermanagement_get_parser() != NULL) {
+        config = &usermanagement_get_parser()->config;
+    }
+    return config;
 }
 
 amxd_object_t* usermanagement_get_root(void) {
