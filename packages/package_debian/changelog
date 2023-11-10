@@ -1,3 +1,9 @@
+tr181-usermanagement (0.14.1) unstable; urgency=medium
+
+  * - Update default roles in mainline configuration
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 10 Nov 2023 13:58:11 +0000
+
 tr181-usermanagement (0.14.0) unstable; urgency=medium
 
   * - [ACL] Admin cannot access to Device.Users. :missing config in webui.json

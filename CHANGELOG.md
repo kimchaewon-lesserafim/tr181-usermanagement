@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.14.1 - 2023-11-10(13:58:11 +0000)
+
+### Other
+
+- - Update default roles in mainline configuration
+
 ## Release v0.14.0 - 2023-10-17(13:50:05 +0000)
 
 ### New
