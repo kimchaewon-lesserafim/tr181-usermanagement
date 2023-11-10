@@ -4,15 +4,7 @@
             parameter StaticRole = true;
             parameter Enable = true;
         }
-        instance add(0, "acl-role", RoleName="acl", RoleID=2) {
-            parameter StaticRole = true;
-            parameter Enable = true;
-        }
-        instance add(0, "guest-role", RoleName="guest", RoleID=3) {
-            parameter StaticRole = true;
-            parameter Enable = true;
-        }
-        instance add(0, "webui-role", RoleName="webui", RoleID=4) {
+        instance add(0, "guest-role", RoleName="guest", RoleID=2) {
             parameter StaticRole = true;
             parameter Enable = true;
         }
