@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.14.2 - 2023-11-29(08:12:25 +0000)
+
+### Fixes
+
+- [SAFRAN_PRPL] Administration password is not upgrade persistent
+
 ## Release v0.14.1 - 2023-11-10(13:58:11 +0000)
 
 ### Other

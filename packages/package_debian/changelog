@@ -1,3 +1,9 @@
+tr181-usermanagement (0.14.2) unstable; urgency=medium
+
+  * Issue: HOP-4391 [SAFRAN_PRPL] Administration password is not upgrade persistent
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 29 Nov 2023 08:12:25 +0000
+
 tr181-usermanagement (0.14.1) unstable; urgency=medium
 
   * Issue: HOP-4903 - Update default roles in mainline configuration
