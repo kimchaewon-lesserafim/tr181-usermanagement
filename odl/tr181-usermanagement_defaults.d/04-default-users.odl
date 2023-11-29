@@ -84,7 +84,9 @@
         instance add(0, "admin-user", Username="admin", UserID="${starting_uid}") {
             parameter Enable=true;
             parameter RemoteAccessCapable=false;
-            parameter Password="${admin_pwd}";
+            parameter Password="${admin_pwd}" {
+                    userflags %usersetting;
+                }
             parameter GroupParticipation="Users.Group.nogroup-group.";
             parameter RoleParticipation="Users.Role.admin-role.";
             parameter StaticUser=true;

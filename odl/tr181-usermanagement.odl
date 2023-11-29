@@ -45,6 +45,10 @@
 
     admin_pwd = "$(DEFAULT_ADMIN_PASSWORD)";
     starting_uid = 23456;
+
+    pcm_svc_config = {
+        "Objects" = "Users"
+    };
 }
 
 import "mod-dmext.so";
@@ -56,3 +60,5 @@ include "${definition_file}";
 %define {
     entry-point tr181-usermanagement.usermanagement_main;
 }
+
+#include "mod_pcm_svc.odl";
