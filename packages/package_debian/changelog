@@ -1,3 +1,9 @@
+tr181-usermanagement (0.14.3) unstable; urgency=medium
+
+  * - [prpl][tr181-usermanagement] CreateNewUser always fails with error 21
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 30 Nov 2023 13:47:25 +0000
+
 tr181-usermanagement (0.14.2) unstable; urgency=medium
 
   * [SAFRAN_PRPL] Administration password is not upgrade persistent

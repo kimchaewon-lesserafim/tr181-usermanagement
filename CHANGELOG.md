@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.14.3 - 2023-11-30(13:47:25 +0000)
+
+### Other
+
+- - [prpl][tr181-usermanagement] CreateNewUser always fails with error 21
+
 ## Release v0.14.2 - 2023-11-29(08:12:25 +0000)
 
 ### Fixes
