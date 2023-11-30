@@ -270,7 +270,7 @@ amxd_status_t _CreateNewUser(UNUSED amxd_object_t* object, UNUSED amxd_function_
     amxd_trans_set_bool(&trans, "Enable", true);
     amxd_trans_set_cstring_t(&trans, "Username", input_username);
     amxd_trans_set_cstring_t(&trans, "Password", input_password);
-    amxd_trans_set_cstring_t(&trans, "RoleParticipation", "Users.Role.webui-role."); // webui-role as placeholder
+    amxd_trans_set_cstring_t(&trans, "RoleParticipation", "Users.Role.guest-role."); // guest-role as placeholder
     amxd_trans_set_bool(&trans, "StaticUser", false);
     amxd_trans_set_cstring_t(&trans, "Shell", "Users.SupportedShell.false-shell.");
     ret_status = amxd_trans_apply(&trans, usermanagement_get_dm());

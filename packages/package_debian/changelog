@@ -1,114 +1,114 @@
 tr181-usermanagement (0.14.2) unstable; urgency=medium
 
-  * Issue: HOP-4391 [SAFRAN_PRPL] Administration password is not upgrade persistent
+  * [SAFRAN_PRPL] Administration password is not upgrade persistent
 
  -- SAH bot <sahbot@softathome.com>  Wed, 29 Nov 2023 08:12:25 +0000
 
 tr181-usermanagement (0.14.1) unstable; urgency=medium
 
-  * Issue: HOP-4903 - Update default roles in mainline configuration
+  * - Update default roles in mainline configuration
 
  -- SAH bot <sahbot@softathome.com>  Fri, 10 Nov 2023 13:58:11 +0000
 
 tr181-usermanagement (0.14.0) unstable; urgency=medium
 
-  * Issue: HOP-3685 - [ACL] Admin cannot access to Device.Users. :missing config in webui.json
+  * - [ACL] Admin cannot access to Device.Users. :missing config in webui.json
 
  -- SAH bot <sahbot@softathome.com>  Tue, 17 Oct 2023 13:50:05 +0000
 
 tr181-usermanagement (0.13.1) unstable; urgency=medium
 
-  * Issue: HOP-4560  All applications using sahtrace logs should use default log levels
+  *  All applications using sahtrace logs should use default log levels
 
  -- SAH bot <sahbot@softathome.com>  Fri, 13 Oct 2023 13:28:07 +0000
 
 tr181-usermanagement (0.13.0) unstable; urgency=medium
 
-  * Issue: HOP-3795 [amxrt][no-root-user][capability drop] All amx plugins must be adapted to run as non-root and lmited capabilities
+  * [amxrt][no-root-user][capability drop] All amx plugins must be adapted to run as non-root and lmited capabilities
 
  -- SAH bot <sahbot@softathome.com>  Wed, 11 Oct 2023 06:44:48 +0000
 
 tr181-usermanagement (0.12.0) unstable; urgency=medium
 
-  * Issue: HOP-3872 [UserLogs][User Password management] Add User Logs for Password manangement
+  * [UserLogs][User Password management] Add User Logs for Password manangement
 
  -- SAH bot <sahbot@softathome.com>  Fri, 22 Sep 2023 12:23:16 +0000
 
 tr181-usermanagement (0.11.0) unstable; urgency=medium
 
-  * Issue: HOP-4385 [amxrt][no-root-user][capability drop] Netdev plugin must be adapted to run as non-root and lmited capabilities
+  * [amxrt][no-root-user][capability drop] Netdev plugin must be adapted to run as non-root and lmited capabilities
 
  -- SAH bot <sahbot@softathome.com>  Thu, 21 Sep 2023 11:24:52 +0000
 
 tr181-usermanagement (0.10.1) unstable; urgency=medium
 
-  * Issue: HOP-4107 [amx][tr181-usermanagement] Add functionality to define safe password rules
+  * [amx][tr181-usermanagement] Add functionality to define safe password rules
 
  -- SAH bot <sahbot@softathome.com>  Tue, 19 Sep 2023 08:28:38 +0000
 
 tr181-usermanagement (0.10.0) unstable; urgency=medium
 
-  * Issue: HOP-4107 [amx][tr181-usermanagement] Add functionality to define safe password rules
+  * [amx][tr181-usermanagement] Add functionality to define safe password rules
 
  -- SAH bot <sahbot@softathome.com>  Tue, 12 Sep 2023 11:02:22 +0000
 
 tr181-usermanagement (0.9.0) unstable; urgency=medium
 
-  * Issue: HOP-4239 [amxrt][no-root-user][capability drop] [tr181-dhcpv4client] tr181-dhcpv4client plugin must be adapted to run as non-root and lmited capabilities
+  * [amxrt][no-root-user][capability drop] [tr181-dhcpv4client] tr181-dhcpv4client plugin must be adapted to run as non-root and lmited capabilities
 
  -- SAH bot <sahbot@softathome.com>  Thu, 07 Sep 2023 15:25:11 +0000
 
 tr181-usermanagement (0.8.2) unstable; urgency=medium
 
-  * Issue: HOP-4223 [tr181-usermanagement] Crash due to nullpointer at startup
+  * [tr181-usermanagement] Crash due to nullpointer at startup
 
  -- SAH bot <sahbot@softathome.com>  Mon, 28 Aug 2023 14:43:54 +0000
 
 tr181-usermanagement (0.8.1) unstable; urgency=medium
 
-  * Issue: HOP-4183 - [prpl][user-management] Users role paths are not tr181 paths
+  * - [prpl][user-management] Users role paths are not tr181 paths
 
  -- SAH bot <sahbot@softathome.com>  Tue, 22 Aug 2023 06:54:29 +0000
 
 tr181-usermanagement (0.8.0) unstable; urgency=medium
 
-  * Issue: HOP-4033 - [WebUI][UserManagement] Enable a proper admin login in default config
+  * - [WebUI][UserManagement] Enable a proper admin login in default config
 
  -- SAH bot <sahbot@softathome.com>  Wed, 02 Aug 2023 07:05:41 +0000
 
 tr181-usermanagement (0.7.9) unstable; urgency=medium
 
-  * Issue: NET-4778 [USP] GSDM should return whether commands are (a)sync
+  * [USP] GSDM should return whether commands are (a)sync
 
  -- SAH bot <sahbot@softathome.com>  Thu, 13 Jul 2023 07:27:55 +0000
 
 tr181-usermanagement (0.7.8) unstable; urgency=medium
 
-  * Issue: HOP-3784 Init script has no shutdown function
+  * Init script has no shutdown function
 
  -- SAH bot <sahbot@softathome.com>  Mon, 03 Jul 2023 13:25:55 +0000
 
 tr181-usermanagement (0.7.7) unstable; urgency=medium
 
-  * Issue: HOP-3576 Multiple possible points can cause segfault
+  * Multiple possible points can cause segfault
 
  -- SAH bot <sahbot@softathome.com>  Fri, 02 Jun 2023 08:56:19 +0000
 
 tr181-usermanagement (0.7.6) unstable; urgency=medium
 
-  * Issue: HOP-3241 - [HTTPManager][Login][amx-fcgi] Create a session
+  * - [HTTPManager][Login][amx-fcgi] Create a session
 
  -- SAH bot <sahbot@softathome.com>  Tue, 23 May 2023 09:06:09 +0000
 
 tr181-usermanagement (0.7.5) unstable; urgency=medium
 
-  * Issue: HOP-3129 [tr181-usermanagement] Datamodel changes are not reboot persistent
+  * [tr181-usermanagement] Datamodel changes are not reboot persistent
 
  -- SAH bot <sahbot@softathome.com>  Thu, 23 Mar 2023 09:29:23 +0000
 
 tr181-usermanagement (0.7.4) unstable; urgency=medium
 
-  * Issue: HOP-3072 [Config] enable configurable coredump generation
+  * [Config] enable configurable coredump generation
 
  -- SAH bot <sahbot@softathome.com>  Thu, 09 Mar 2023 09:19:33 +0000
 
@@ -119,55 +119,55 @@ tr181-usermanagement (0.7.3) unstable; urgency=medium
 
 tr181-usermanagement (0.7.2) unstable; urgency=medium
 
-  * Issue: HOP-2583 [UserManagement] Excessive writes to passwd,group,shadow on start
+  * [UserManagement] Excessive writes to passwd,group,shadow on start
 
  -- SAH bot <sahbot@softathome.com>  Mon, 06 Feb 2023 19:43:50 +0000
 
 tr181-usermanagement (0.7.1) unstable; urgency=medium
 
-  * Issue: HOP-2583 [UserManagement] Excessive writes to passwd,group,shadow on start
+  * [UserManagement] Excessive writes to passwd,group,shadow on start
 
  -- SAH bot <sahbot@softathome.com>  Fri, 03 Feb 2023 13:46:27 +0000
 
 tr181-usermanagement (0.7.0) unstable; urgency=medium
 
-  * Issue: HOP-1698 [tr181 Usermanagement] Add %out parameter to the CheckCredentialsDiagnostics function
+  * [tr181 Usermanagement] Add %out parameter to the CheckCredentialsDiagnostics function
 
  -- SAH bot <sahbot@softathome.com>  Mon, 09 Jan 2023 13:49:58 +0000
 
 tr181-usermanagement (0.6.14) unstable; urgency=medium
 
-  * Issue: HOP-2439 Do not remove files before overwriting them
+  * Do not remove files before overwriting them
 
  -- SAH bot <sahbot@softathome.com>  Tue, 20 Dec 2022 18:44:56 +0000
 
 tr181-usermanagement (0.6.13) unstable; urgency=medium
 
-  * Issue: HOP-2328 [Config] coredump generation should be configurable
+  * [Config] coredump generation should be configurable
 
  -- SAH bot <sahbot@softathome.com>  Fri, 09 Dec 2022 09:29:54 +0000
 
 tr181-usermanagement (0.6.12) unstable; urgency=medium
 
-  * Issue: PCF-735 gcc 11.2.0 linker cannot find -lsahtrace
+  * gcc 11.2.0 linker cannot find -lsahtrace
 
  -- SAH bot <sahbot@softathome.com>  Thu, 17 Nov 2022 16:34:05 +0000
 
 tr181-usermanagement (0.6.11) unstable; urgency=medium
 
-  * Issue: HOP-2216 [TR181 Usermanagement] Add dependency on lua-amx
+  * [TR181 Usermanagement] Add dependency on lua-amx
 
  -- SAH bot <sahbot@softathome.com>  Fri, 11 Nov 2022 10:16:35 +0000
 
 tr181-usermanagement (0.6.10) unstable; urgency=medium
 
-  * Issue: HOP-2047 set import-dbg to false
+  * set import-dbg to false
 
  -- SAH bot <sahbot@softathome.com>  Thu, 06 Oct 2022 08:04:57 +0000
 
 tr181-usermanagement (0.6.9) unstable; urgency=medium
 
-  * Issue: HOP-1574 [tr181-usermanagement] Fix behavior for empty passwords
+  * [tr181-usermanagement] Fix behavior for empty passwords
 
  -- SAH bot <sahbot@softathome.com>  Mon, 15 Aug 2022 06:56:03 +0000
 
@@ -178,111 +178,111 @@ tr181-usermanagement (0.6.8) unstable; urgency=medium
 
 tr181-usermanagement (0.6.7) unstable; urgency=medium
 
-  * Issue: HOP-1509 Plugins not starting at boot
+  * Plugins not starting at boot
 
  -- SAH bot <sahbot@softathome.com>  Thu, 16 Jun 2022 06:49:35 +0000
 
 tr181-usermanagement (0.6.6) unstable; urgency=medium
 
-  * Issue: HOP-379 [Gitlab CI][Unit tests][valgrind] Pipeline doesn't stop when memory leaks are detected
+  * [Gitlab CI][Unit tests][valgrind] Pipeline doesn't stop when memory leaks are detected
 
  -- SAH bot <sahbot@softathome.com>  Mon, 30 May 2022 08:52:58 +0000
 
 tr181-usermanagement (0.6.5) unstable; urgency=medium
 
-  * Issue: HOP-1372 [prpl][TR181-Usermanagement] Add extra function to check Username/Password
+  * [prpl][TR181-Usermanagement] Add extra function to check Username/Password
 
  -- SAH bot <sahbot@softathome.com>  Fri, 27 May 2022 08:08:01 +0000
 
 tr181-usermanagement (0.6.4) unstable; urgency=medium
 
-  * Issue: HOP-1372 [prpl][TR181-Usermanagement] Add extra function to check Username/Password.
+  * [prpl][TR181-Usermanagement] Add extra function to check Username/Password.
 
  -- SAH bot <sahbot@softathome.com>  Mon, 23 May 2022 19:46:13 +0000
 
 tr181-usermanagement (0.6.3) unstable; urgency=medium
 
-  * Issue: HOP-1332 Design add/delete handlers
+  * Design add/delete handlers
 
  -- SAH bot <sahbot@softathome.com>  Tue, 19 Apr 2022 07:50:10 +0000
 
 tr181-usermanagement (0.6.2) unstable; urgency=medium
 
-  * Issue: HOP-1230 [GetDebugInformation] Add data model debuginfo in component services
+  * [GetDebugInformation] Add data model debuginfo in component services
 
  -- SAH bot <sahbot@softathome.com>  Thu, 24 Mar 2022 10:21:17 +0000
 
 tr181-usermanagement (0.6.1) unstable; urgency=medium
 
-  * Issue: HOP-1101 Enable core dumps by default
+  * Enable core dumps by default
 
  -- SAH bot <sahbot@softathome.com>  Fri, 25 Feb 2022 10:56:07 +0000
 
 tr181-usermanagement (0.6.0) unstable; urgency=medium
 
-  * Issue: HOP-764 Add default file matching hwg config
+  * Add default file matching hwg config
 
  -- SAH bot <sahbot@softathome.com>  Mon, 10 Jan 2022 15:17:16 +0000
 
 tr181-usermanagement (0.5.0) unstable; urgency=medium
 
-  * Issue: PCF-526 Add invalid passwords
+  * Add invalid passwords
 
  -- SAH bot <sahbot@softathome.com>  Thu, 06 Jan 2022 22:00:10 +0000
 
 tr181-usermanagement (0.4.0) unstable; urgency=medium
 
-  * Issue: PCF-522 [TR181 Usermanagement] Add private home directory parameter to Users.User
+  * [TR181 Usermanagement] Add private home directory parameter to Users.User
 
  -- SAH bot <sahbot@softathome.com>  Mon, 27 Dec 2021 08:58:43 +0000
 
 tr181-usermanagement (0.3.1) unstable; urgency=medium
 
-  * Issue: PCF-521 [TR181 Usermanagement] Creating user on GL-B1300 wipes /etc/shadow
+  * [TR181 Usermanagement] Creating user on GL-B1300 wipes /etc/shadow
 
  -- SAH bot <sahbot@softathome.com>  Wed, 22 Dec 2021 20:58:13 +0000
 
 tr181-usermanagement (0.3.0) unstable; urgency=medium
 
-  * Issue: PCF-517 [TR181 Usermanagement] Add build option for SHA512
-  * Issue: PCF-505 Add event and action handler unit tests
+  * [TR181 Usermanagement] Add build option for SHA512
+  * Add event and action handler unit tests
 
  -- SAH bot <sahbot@softathome.com>  Tue, 21 Dec 2021 21:39:03 +0000
 
 tr181-usermanagement (0.2.4) unstable; urgency=medium
 
-  * Issue: PCF-493 [TR181 Usermanagement] Don't fail on nonexistent groups
-  * Issue: PCF-491 Add first unit tests
+  * [TR181 Usermanagement] Don't fail on nonexistent groups
+  * Add first unit tests
 
  -- SAH bot <sahbot@softathome.com>  Wed, 24 Nov 2021 14:35:23 +0000
 
 tr181-usermanagement (0.2.3) unstable; urgency=medium
 
-  * Issue: HOP-573 [ACL] Usermanagement plugin must provide default Role configuration
+  * [ACL] Usermanagement plugin must provide default Role configuration
 
  -- SAH bot <sahbot@softathome.com>  Tue, 23 Nov 2021 08:17:56 +0000
 
 tr181-usermanagement (0.2.2) unstable; urgency=medium
 
-  * Issue: PCF-471 [TR181-usermanagement] Always map users to Linux
+  * [TR181-usermanagement] Always map users to Linux
 
  -- SAH bot <sahbot@softathome.com>  Wed, 17 Nov 2021 10:12:03 +0000
 
 tr181-usermanagement (0.2.1) unstable; urgency=medium
 
-  * Issue: PCF-442 [TR181 Usermanagement] map users to linux users
+  * [TR181 Usermanagement] map users to linux users
 
  -- SAH bot <sahbot@softathome.com>  Mon, 08 Nov 2021 12:08:16 +0000
 
 tr181-usermanagement (0.2.0) unstable; urgency=medium
 
-  * Issue: PCF-442 map users to linux users
+  * map users to linux users
 
  -- SAH bot <sahbot@softathome.com>  Mon, 08 Nov 2021 09:36:59 +0000
 
 tr181-usermanagement (0.1.0) unstable; urgency=medium
 
-  * Issue: PCF-338 Initial release of the datamodel
+  * Initial release of the datamodel
 
  -- SAH bot <sahbot@softathome.com>  Thu, 30 Sep 2021 08:13:21 +0000
 
