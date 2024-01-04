@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.14.4 - 2024-01-04(12:39:19 +0000)
+
+### Changes
+
+- - Review UIDs/GIDs in usermanagement defaults and change starting UID
+
 ## Release v0.14.3 - 2023-11-30(13:47:25 +0000)
 
 ### Other

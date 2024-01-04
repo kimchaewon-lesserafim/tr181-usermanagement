@@ -1,3 +1,9 @@
+tr181-usermanagement (0.14.4) unstable; urgency=medium
+
+  * - Review UIDs/GIDs in usermanagement defaults and change starting UID
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 04 Jan 2024 12:39:19 +0000
+
 tr181-usermanagement (0.14.3) unstable; urgency=medium
 
   * - [prpl][tr181-usermanagement] CreateNewUser always fails with error 21
