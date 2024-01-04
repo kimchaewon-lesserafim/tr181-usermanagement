@@ -23,7 +23,7 @@
     privileges = {
         keep-all = true
     };
-    
+
     odl = {
         dm-save = true,
         dm-save-on-changed = true,
@@ -44,7 +44,7 @@
     trace-zones = { usermngment = "${default_trace_zone_level}" };
 
     admin_pwd = "$(DEFAULT_ADMIN_PASSWORD)";
-    starting_uid = 23456;
+    starting_uid = 1000;
 
     pcm_svc_config = {
         "Objects" = "Users"

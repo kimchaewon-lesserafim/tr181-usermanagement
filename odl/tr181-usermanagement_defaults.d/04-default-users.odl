@@ -19,7 +19,7 @@
             parameter Shell="Users.SupportedShell.false-shell.";
             parameter '${prefix_}HomeDirectory'="/var";
         }
-        instance add(0, "ftp-user", Username="ftp", UserID=55) {
+        instance add(0, "ftp-user", Username="ftp", UserID=2) {
             parameter Enable=true;
             parameter RemoteAccessCapable=false;
             parameter Password="";
@@ -28,7 +28,7 @@
             parameter Shell="Users.SupportedShell.false-shell.";
             parameter '${prefix_}HomeDirectory'="/home/ftp";
         }
-        instance add(0, "network-user", Username="network", UserID=101) {
+        instance add(0, "network-user", Username="network", UserID=3) {
             parameter Enable=true;
             parameter RemoteAccessCapable=false;
             parameter Password="";
@@ -46,7 +46,7 @@
             parameter Shell="Users.SupportedShell.false-shell.";
             parameter '${prefix_}HomeDirectory'="/var";
         }
-        instance add(0, "chrony-user", Username="chrony", UserID=323) {
+        instance add(0, "chrony-user", Username="chrony", UserID=100) {
             parameter Enable=true;
             parameter RemoteAccessCapable=false;
             parameter Password="";
@@ -55,7 +55,7 @@
             parameter Shell="Users.SupportedShell.false-shell.";
             parameter '${prefix_}HomeDirectory'="/var/run/chrony";
         }
-        instance add(0, "dnsmasq-user", Username="dnsmasq", UserID=453) {
+        instance add(0, "dnsmasq-user", Username="dnsmasq", UserID=101) {
             parameter Enable=true;
             parameter RemoteAccessCapable=false;
             parameter Password="";
@@ -64,7 +64,7 @@
             parameter Shell="Users.SupportedShell.false-shell.";
             parameter '${prefix_}HomeDirectory'="/var/run/dnsmasq";
         }
-        instance add(0, "mosquitto-user", Username="mosquitto", UserID=200) {
+        instance add(0, "mosquitto-user", Username="mosquitto", UserID=102) {
             parameter Enable=true;
             parameter RemoteAccessCapable=false;
             parameter Password="";
@@ -73,7 +73,7 @@
             parameter Shell="Users.SupportedShell.false-shell.";
             parameter '${prefix_}HomeDirectory'="/var/run/mosquitto";
         }
-        instance add(0, "lighttpd-user", Username="lighttpd", UserID=1000) {
+        instance add(0, "lighttpd-user", Username="lighttpd", UserID=103) {
             parameter Enable=true;
             parameter RemoteAccessCapable=false;
             parameter Password="";

@@ -28,15 +28,15 @@
             parameter Enable = true;
             parameter StaticGroup=true;
         }
-        instance add(0, "ftp-group", Groupname="ftp", GroupID=55) {
+        instance add(0, "ftp-group", Groupname="ftp", GroupID=2) {
             parameter Enable = true;
             parameter StaticGroup=true;
         }
-        instance add(0, "users-group", Groupname="users", GroupID=100) {
+        instance add(0, "users-group", Groupname="users", GroupID=1001) {
             parameter Enable = true;
             parameter StaticGroup=true;
         }
-        instance add(0, "network-group", Groupname="network", GroupID=101) {
+        instance add(0, "network-group", Groupname="network", GroupID=3) {
             parameter Enable = true;
             parameter StaticGroup=true;
         }
@@ -44,19 +44,19 @@
             parameter Enable = true;
             parameter StaticGroup=true;
         }
-        instance add(0, "chrony-group", Groupname="chrony", GroupID=323) {
+        instance add(0, "chrony-group", Groupname="chrony", GroupID=100) {
             parameter Enable = true;
             parameter StaticGroup=true;
         }
-        instance add(0, "dnsmasq-group", Groupname="dnsmasq", GroupID=453) {
+        instance add(0, "dnsmasq-group", Groupname="dnsmasq", GroupID=101) {
             parameter Enable = true;
             parameter StaticGroup=true;
         }
-        instance add(0, "mosquitto-group", Groupname="mosquitto", GroupID=200) {
+        instance add(0, "mosquitto-group", Groupname="mosquitto", GroupID=102) {
             parameter Enable = true;
             parameter StaticGroup=true;
         }
-        instance add(0, "lighttpd-group", Groupname="lighttpd", GroupID=1000) {
+        instance add(0, "lighttpd-group", Groupname="lighttpd", GroupID=103) {
             parameter Enable = true;
             parameter StaticGroup=true;
         }

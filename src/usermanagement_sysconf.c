@@ -776,6 +776,19 @@ int32_t sysconf_add_user(const userdata_t* const user) {
     }
 
     if(pw != NULL) {
+        if(pw->pw_uid != user->user_id) {
+            amxp_subproc_t* usermod = NULL;
+            amxc_string_t uid_str;
+
+            amxp_subproc_new(&usermod);
+            amxc_string_init(&uid_str, 0);
+            amxc_string_setf(&uid_str, "%u", user->user_id);
+            amxp_subproc_start_wait(usermod, 1000, (char*) "usermod", "-u", amxc_string_get(&uid_str, 0), user->username, NULL);
+            pw = getpwnam(user->username);
+            SAH_TRACEZ_NOTICE(ME, "User %s after subproc usermod uid (%u/%u)", user->username, pw->pw_uid, user->user_id);
+            amxc_string_clean(&uid_str);
+            amxp_subproc_delete(&usermod);
+        }
         if(pw->pw_uid == user->user_id) {
             s_pw = getspnam(user->username);
             when_null_trace(s_pw, exit, ERROR, "User %s exists but it has no entry in %s", user->username, SHADOW_FILENAME);
@@ -902,10 +915,25 @@ exit:
 int32_t sysconf_add_group(const groupdata_t* const group) {
     SAH_TRACE_IN();
     int32_t rv = -1;
+    struct group* gr = NULL;
     errno = 0;
 
     when_null_trace(group, exit, ERROR, "No groupdata provided");
-    if((getgrnam(group->groupname) != NULL) || (getgrgid(group->group_id) != NULL)) {
+    gr = getgrnam(group->groupname);
+    if((gr != NULL)) {
+        if((gr->gr_gid != group->group_id) && (getgrgid(group->group_id) == NULL)) {
+            amxp_subproc_t* groupmod = NULL;
+            amxc_string_t gid_str;
+
+            amxp_subproc_new(&groupmod);
+            amxc_string_init(&gid_str, 0);
+            amxc_string_setf(&gid_str, "%u", group->group_id);
+            amxp_subproc_start_wait(groupmod, 1000, (char*) "groupmod", "-g", amxc_string_get(&gid_str, 0), group->groupname, NULL);
+            gr = getgrnam(group->groupname);
+            SAH_TRACEZ_NOTICE(ME, "Group %s after subproc groupmod gid (%u/%u)", group->groupname, gr->gr_gid, group->group_id);
+            amxc_string_clean(&gid_str);
+            amxp_subproc_delete(&groupmod);
+        }
         if(errno == 0) {
             SAH_TRACEZ_INFO(ME, "There already exists a group with name %s and/or id %u", group->groupname, group->group_id);
             rv = ENTRY_EXISTS;
