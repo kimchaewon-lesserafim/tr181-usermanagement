@@ -67,6 +67,7 @@ extern "C" {
 #endif
 
 #include "usermanagement.h"
+#include "passwd_hash.h"
 
 #include <stdarg.h>
 #include <setjmp.h>

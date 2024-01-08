@@ -67,6 +67,11 @@
 
 #include "stdlib.h"
 
+
+static test_config_t config = {
+    .is_hashed_password_storage_enable = true,
+};
+
 typedef struct _test_state_t {
     amxd_dm_t m_datamodel;
     amxo_parser_t m_parser;
@@ -120,6 +125,20 @@ int test_setup_dummy_backend(UNUSED void** state) {
     while(amxp_signal_read() == 0) {
     }
 
+    return 0;
+}
+
+int test_setup_dummy_backend_clear_password_storage(UNUSED void** state) {
+    config.is_hashed_password_storage_enable = false;
+    *state = (void*) &config;
+    test_setup_dummy_backend(state);
+    return 0;
+}
+
+int test_setup_dummy_backend_hashed_password_storage(UNUSED void** state) {
+    config.is_hashed_password_storage_enable = true;
+    *state = (void*) &config;
+    test_setup_dummy_backend(state);
     return 0;
 }
 

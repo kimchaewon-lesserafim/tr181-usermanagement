@@ -70,6 +70,7 @@ extern "C"
 
 #define CHECK_CREDENTIALS_USERNAME "Username"
 #define CHECK_CREDENTIALS_PASSWORD "Password"
+#define CHECK_CREDENTIALS_IS_HASHED "IsHashed"
 
 #define STATUS_KEY "Status"
 

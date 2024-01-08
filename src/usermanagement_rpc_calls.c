@@ -71,8 +71,11 @@
 #include <unistd.h>
 
 #include "usermanagement.h"
+#include "usermanagement_util.h"
 #include "rpc_check_credentials.h"
+#include "dm_usermanagement.h"
 #include "usermanagement_rpc_calls.h"
+#include "passwd_hash.h"
 
 #include <amxd/amxd_object_event.h>
 #include <amxd/amxd_transaction.h>
@@ -113,6 +116,7 @@ const char* string_check_credentials_status[check_credentials_num_of_status] = {
    Get password from User object.
 
    @param[in] p_user_object pointer to a object containing the user parameters.
+   @param[in] is_hashed boolean indicate whenever the password to retrieve is hashed or not.
    @param[out] ret_status amxd_status_ok when the there is no error in the function.
 
    @return
@@ -120,7 +124,8 @@ const char* string_check_credentials_status[check_credentials_num_of_status] = {
  */
 static cstring_t get_password_from_user(amxd_object_t* p_user_object, amxd_status_t* ret_status) {
     SAH_TRACE_IN();
-    const cstring_t user_password = GET_CHAR(amxd_object_get_param_value(p_user_object, SHADOWPASSWD_NAME), NULL);
+    const char* parameter = is_password_storage_hashed() ? get_hashed_password_path():DM_PASSWD_NAME;
+    const cstring_t user_password = GET_CHAR(amxd_object_get_param_value(p_user_object, parameter), NULL);
     if(user_password == NULL) {
         SAH_TRACEZ_ERROR(ME, "User's password is NULL.");
         *ret_status = amxd_status_parameter_not_found;
@@ -159,20 +164,68 @@ exit:
    Validate password.
 
    @param[in] password Password in string format.
+   @param[in] is_hashed Boolean indicate if password is hashed or not.
 
    @return
    true if it's a valid password input.
  */
-static bool validate_str_password(const cstring_t password) {
+static bool validate_str_password(const cstring_t password, bool is_hashed) {
     SAH_TRACE_IN();
     bool valid_str = false;
 
     when_null_trace(password, exit, ERROR, "Password argument is NULL.");
-    when_true(strlen(password) > 64, exit);
+    when_true(!is_hashed && strlen(password) > 64, exit);
     valid_str = true;
 exit:
     SAH_TRACE_OUT();
     return valid_str;
+}
+
+static const cstring_t compute_password(bool is_hashed, const cstring_t input_password, cstring_t user_password_expected, amxc_var_t* args) {
+    SAH_TRACE_IN();
+    password_descriptor_t* password_descriptor = NULL;
+    const cstring_t password_formatted = NULL;
+    char option[HASH_ALGORITHM_LENGTH + SALT_LENGTH];
+
+    when_null_trace(args, exit, ERROR, "args object is NULL.");
+
+    if(!is_password_storage_hashed()) {
+        if(is_hashed) {
+            SAH_TRACEZ_ERROR(ME, "Failed set password, it can only be stored non hashed (clear) / IsHashed must be set to false.");
+            amxc_var_add_key(cstring_t, args, STATUS_KEY, CREDENTIAL_STATUS(error_invalid_input));
+            goto exit;
+        } else {
+            password_formatted = input_password;
+        }
+    } else {
+        if(is_hashed) {
+            password_formatted = input_password;
+        } else {
+            password_descriptor = extract_password_descriptor(user_password_expected);
+            if(password_descriptor == NULL) {
+                SAH_TRACEZ_ERROR(ME, "Failed to retrieved algo / salt / hash from stored password");
+                amxc_var_add_key(cstring_t, args, STATUS_KEY, CREDENTIAL_STATUS(error_other));
+                goto exit;
+            }
+
+            if((password_descriptor->algo == NULL) && (password_descriptor->salt == NULL)) {
+                SAH_TRACEZ_ERROR(ME, "Failed to retrieved algo / salt / hash from stored password");
+                amxc_var_add_key(cstring_t, args, STATUS_KEY, CREDENTIAL_STATUS(error_other));
+                goto exit;
+            }
+
+            snprintf(option, HASH_ALGORITHM_LENGTH + SALT_LENGTH, "$%s$%s", password_descriptor->algo, password_descriptor->salt);
+            password_formatted = crypt(input_password, option);
+        }
+    }
+
+exit:
+    if(password_descriptor != NULL) {
+        password_descriptor_delete(password_descriptor);
+    }
+
+    SAH_TRACE_OUT();
+    return password_formatted;
 }
 
 amxd_status_t _CheckCredentialsDiagnostics(UNUSED amxd_object_t* object, UNUSED amxd_function_t* func, amxc_var_t* args, UNUSED amxc_var_t* ret) {
@@ -181,10 +234,11 @@ amxd_status_t _CheckCredentialsDiagnostics(UNUSED amxd_object_t* object, UNUSED 
     amxd_object_t* p_user_object = NULL;
     amxd_object_t* users = NULL;
     bool valid_str = false;
-    cstring_t user_password;
+    cstring_t user_password_expected = NULL;
+    const char* password_formatted = NULL;
     const cstring_t input_username = GET_CHAR(args, CHECK_CREDENTIALS_USERNAME);
     const cstring_t input_password = GET_CHAR(args, CHECK_CREDENTIALS_PASSWORD);
-
+    bool is_hashed = GET_BOOL(args, CHECK_CREDENTIALS_IS_HASHED);
 
     //Validate input arguments
     valid_str = validate_str_username(input_username);
@@ -194,7 +248,7 @@ amxd_status_t _CheckCredentialsDiagnostics(UNUSED amxd_object_t* object, UNUSED 
         goto exit;
     }
 
-    valid_str = validate_str_password(input_password);
+    valid_str = validate_str_password(input_password, is_hashed);
     if(valid_str == false) {
         SAH_TRACEZ_ERROR(ME, "Failed to read the password input.");
         amxc_var_add_key(cstring_t, args, STATUS_KEY, CREDENTIAL_STATUS(error_invalid_input));
@@ -210,7 +264,7 @@ amxd_status_t _CheckCredentialsDiagnostics(UNUSED amxd_object_t* object, UNUSED 
     }
 
     //Find user with the username
-    p_user_object = amxd_object_findf(users, "[" SHADOWNAME_NAME " == '%s']", input_username);
+    p_user_object = amxd_object_findf(users, "[" DM_USERNAME " == '%s']", input_username);
     if(p_user_object == NULL) {
         SAH_TRACEZ_ERROR(ME, "Failed to find user with Username = %s.", input_username);
         amxc_var_add_key(cstring_t, args, STATUS_KEY, CREDENTIAL_STATUS(credentials_missing));
@@ -218,7 +272,7 @@ amxd_status_t _CheckCredentialsDiagnostics(UNUSED amxd_object_t* object, UNUSED 
     }
 
     //Compare the passwords
-    user_password = get_password_from_user(p_user_object, &ret_status);
+    user_password_expected = get_password_from_user(p_user_object, &ret_status);
     if(ret_status != amxd_status_ok) {
         SAH_TRACEZ_ERROR(ME, "Failed to get the Password parameter from the User object.");
         amxc_var_add_key(cstring_t, args, STATUS_KEY, CREDENTIAL_STATUS(error_other));
@@ -226,7 +280,11 @@ amxd_status_t _CheckCredentialsDiagnostics(UNUSED amxd_object_t* object, UNUSED 
         goto exit;
     }
 
-    if(strcmp(input_password, user_password) != 0) {
+    //Manage password comparison
+    password_formatted = compute_password(is_hashed, input_password, user_password_expected, args);
+    when_null(password_formatted, exit);
+
+    if(strcmp(password_formatted, user_password_expected) != 0) {
         SAH_TRACEZ_ERROR(ME, "Password incorrect.");
         amxc_var_add_key(cstring_t, args, STATUS_KEY, CREDENTIAL_STATUS(password_incorrect));
         goto exit;
@@ -243,8 +301,9 @@ amxd_status_t _CreateNewUser(UNUSED amxd_object_t* object, UNUSED amxd_function_
     amxd_object_t* users = NULL;
     amxd_trans_t trans;
     amxc_string_t alias;
-    const cstring_t input_username = GET_CHAR(args, CHECK_CREDENTIALS_USERNAME);
     const cstring_t input_password = GET_CHAR(args, CHECK_CREDENTIALS_PASSWORD);
+    const cstring_t input_username = GET_CHAR(args, CHECK_CREDENTIALS_USERNAME);
+    bool is_hashed = GET_BOOL(args, CHECK_CREDENTIALS_IS_HASHED);
 
     amxd_trans_init(&trans);
     amxc_string_init(&alias, 0);
@@ -253,7 +312,8 @@ amxd_status_t _CreateNewUser(UNUSED amxd_object_t* object, UNUSED amxd_function_
         amxc_var_add_key(cstring_t, args, STATUS_KEY, CREDENTIAL_STATUS(error_invalid_input));
         goto exit;
     }
-    if(!validate_str_password(input_password)) {
+
+    if(!validate_str_password(input_password, is_hashed)) {
         SAH_TRACEZ_ERROR(ME, "Failed to read the password input.");
         amxc_var_add_key(cstring_t, args, STATUS_KEY, CREDENTIAL_STATUS(error_invalid_input));
         goto exit;
@@ -268,14 +328,22 @@ amxd_status_t _CreateNewUser(UNUSED amxd_object_t* object, UNUSED amxd_function_
     amxd_trans_select_object(&trans, users);
     amxd_trans_add_inst(&trans, 0, amxc_string_get(&alias, 0));
     amxd_trans_set_bool(&trans, "Enable", true);
-    amxd_trans_set_cstring_t(&trans, "Username", input_username);
-    amxd_trans_set_cstring_t(&trans, "Password", input_password);
-    amxd_trans_set_cstring_t(&trans, "RoleParticipation", "Users.Role.guest-role."); // guest-role as placeholder
+    amxd_trans_set_cstring_t(&trans, DM_USERNAME, input_username);
+
+    if(is_hashed) {
+        amxd_trans_set_cstring_t(&trans, DM_HASHEDPASSWD_NAME, input_password);
+    } else {
+        amxd_trans_set_cstring_t(&trans, DM_PASSWD_NAME, input_password);
+    }
+
+    amxd_trans_set_cstring_t(&trans, "RoleParticipation", "Users.Role.guest-role."); // webui-role as placeholder
     amxd_trans_set_bool(&trans, "StaticUser", false);
     amxd_trans_set_cstring_t(&trans, "Shell", "Users.SupportedShell.false-shell.");
     ret_status = amxd_trans_apply(&trans, usermanagement_get_dm());
     SAH_TRACEZ_NOTICE(ME, "CreateNewUser: ret status: %d", ret_status);
     ret_status = (ret_status == amxd_status_ok) ? amxd_status_ok : amxd_status_unknown_error; // hide error rv for security purpose
+    amxc_var_add_key(int32_t, args, STATUS_KEY, ret_status);
+    ret_status = 0;
 exit:
     amxd_trans_clean(&trans);
     amxc_string_clean(&alias);

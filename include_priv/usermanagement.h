@@ -89,6 +89,8 @@ amxc_var_t* usermanagement_get_config(void);
 
 amxd_object_t* usermanagement_get_root(void);
 
+const cstring_t usermanagement_get_prefix(void);
+
 int _usermanagement_main(int reason, amxd_dm_t* dm, amxo_parser_t* parser);
 
 #ifdef __cplusplus

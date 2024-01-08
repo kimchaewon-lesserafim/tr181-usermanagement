@@ -62,8 +62,54 @@
 #include "usermanagement_util.h"
 
 #include "usermanagement.h"
+#include "dm_usermanagement.h"
+
 #include <string.h>
 #include <amxd/amxd_object.h>
+
+
+char* hashed_password_path = NULL;
+char* home_directory_path = NULL;
+
+void utils_init(void) {
+    // nothing todo
+}
+
+void utils_cleanup(void) {
+    if(hashed_password_path != NULL) {
+        free(hashed_password_path);
+        hashed_password_path = NULL;
+    }
+
+    if(home_directory_path != NULL) {
+        free(home_directory_path);
+        home_directory_path = NULL;
+    }
+}
+
+const cstring_t get_home_directory_path(void) {
+
+    if(home_directory_path == NULL) {
+        amxc_string_t home_directory;
+        amxc_string_init(&home_directory, 0);
+        amxc_string_setf(&home_directory, "%s" DM_HOME_DIRECTORY_NAME, usermanagement_get_prefix());
+        home_directory_path = strdup(amxc_string_get(&home_directory, 0));
+        amxc_string_clean(&home_directory);
+    }
+    return home_directory_path;
+}
+
+const cstring_t get_hashed_password_path(void) {
+
+    if(hashed_password_path == NULL) {
+        amxc_string_t hashed_password;
+        amxc_string_init(&hashed_password, 0);
+        amxc_string_setf(&hashed_password, "%s" DM_HASHEDPASSWD_NAME, usermanagement_get_prefix());
+        hashed_password_path = strdup(amxc_string_get(&hashed_password, 0));
+        amxc_string_clean(&hashed_password);
+    }
+    return hashed_password_path;
+}
 
 void delete_variant_from_llist_it(amxc_llist_it_t* it) {
     SAH_TRACE_IN();

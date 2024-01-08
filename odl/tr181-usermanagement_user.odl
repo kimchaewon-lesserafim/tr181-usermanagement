@@ -71,16 +71,31 @@
             }
 
             /**
-             * The user's password.
+             * The user's clear password.
              *
              * When read, this parameter returns an empty string, regardless of
              * the actual value.
+             * This field is exclusive with the HashedPassword.
              *
              * @version 1.0
              */
             %persistent string Password = "" {
                 on action validate call check_maximum_length 64;
                 on action read call hide_value;
+            }
+
+            /**
+             * The user's hashed password.
+             *
+             * When read, this parameter returns an empty string, regardless of
+             * the actual value.
+             * This field is exclusive with the password.
+             *
+             * @version 1.0
+             */
+            %persistent string '${prefix_}HashedPassword' = "" {
+                on action read call hide_value;
+                on action validate call check_hashed_password;
             }
 
             /*

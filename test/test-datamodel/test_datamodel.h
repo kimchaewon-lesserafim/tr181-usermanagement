@@ -67,6 +67,7 @@ extern "C" {
 #endif
 
 #include "mock_sysconf.h"
+#include "mock_passwd_hash.h"
 
 #include <amxc/amxc.h>
 #include <amxp/amxp.h>
@@ -81,13 +82,23 @@ extern "C" {
 #include <stdlib.h>
 #include <cmocka.h>
 
+typedef struct test_config {
+    bool is_hashed_password_storage_enable;
+} test_config_t;
+
 void test_usermanagement_start(void** state);
 
 void test_usermanagement_stop(void** state);
 
 void test_entrypoint_unhandled_reason(void** state);
 
-void test_add_user(void** state);
+void test_add_user_with_default_hashed_password(void** state);
+
+void test_add_user_with_default_clear_password(void** state);
+
+void test_edit_user_password(void** state);
+
+void test_edit_user_hashed_password(void** state);
 
 void test_add_group(void** state);
 
@@ -99,7 +110,11 @@ void test_check_delete_group(void** state);
 
 void test_check_update_id(void** state);
 
-int test_setup_dummy_backend(void** state);
+int test_setup_dummy_backend(UNUSED void** state);
+
+int test_setup_dummy_backend_clear_password_storage(UNUSED void** state);
+
+int test_setup_dummy_backend_hashed_password_storage(UNUSED void** state);
 
 int test_teardown_dummy_backend(void** state);
 

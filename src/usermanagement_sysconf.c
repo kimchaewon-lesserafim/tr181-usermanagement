@@ -61,6 +61,7 @@
 ****************************************************************************/
 #include "usermanagement_sysconf.h"
 
+#include "dm_usermanagement.h"
 #include "usermanagement_util.h"
 #include "db_entry.h"
 #include "grp_entry.h"
@@ -413,8 +414,8 @@ static void sysconf_fill_userdata_variant(const userdata_t* p_user_data,
     }
     amxc_var_add_key(cstring_t, p_data, USERNAME_NAME, p_user_data->username);
     amxc_var_add_key(uint32_t, p_data, USERID_NAME, p_user_data->user_id);
-    if(p_user_data->password != NULL) {
-        amxc_var_add_key(cstring_t, p_data, SHADOWPASSWD_NAME, p_user_data->password);
+    if(p_user_data->hashed_password != NULL) {
+        amxc_var_add_key(cstring_t, p_data, SHADOWPASSWD_NAME, p_user_data->hashed_password);
     }
     if(p_user_data->all_group_ids.list != NULL) {
         amxc_var_add_key(uint32_t, p_data, USERGROUPID_NAME, p_user_data->primary_group_id);
@@ -793,8 +794,10 @@ int32_t sysconf_add_user(const userdata_t* const user) {
             s_pw = getspnam(user->username);
             when_null_trace(s_pw, exit, ERROR, "User %s exists but it has no entry in %s", user->username, SHADOW_FILENAME);
 
-            if(STRING_EMPTY(s_pw->sp_pwdp) && !STRING_EMPTY(user->password)) {
-                SAH_TRACEZ_INFO(ME, "User %s exists without a password, updating entry", user->username);
+            if(STRING_EMPTY(s_pw->sp_pwdp) && !STRING_EMPTY(user->hashed_password)) {
+
+                SAH_TRACEZ_INFO(ME, "Edit User %s exists, editing entry", user->username);
+
                 rv = sysconf_action_user(user, EDIT);
                 goto exit;
             } else {
@@ -812,7 +815,7 @@ int32_t sysconf_add_user(const userdata_t* const user) {
             SAH_TRACEZ_ERROR(ME, "Existing user %s exists with the same uid %u as user %s", pw->pw_name, pw->pw_uid, user->username);
             goto exit;
         } else {
-            SAH_TRACEZ_ERROR(ME, "User %s doesn't exist yet, creating entry", user->username);
+            SAH_TRACEZ_INFO(ME, "User %s doesn't exist yet, creating entry", user->username);
             rv = sysconf_action_user(user, CREATE);
         }
     }
@@ -824,6 +827,7 @@ exit:
 
 int32_t sysconf_edit_user(const userdata_t* const user) {
     SAH_TRACE_IN();
+    SAH_TRACEZ_INFO(ME, "Edit User %s exists, editing entry", user->username);
     int32_t rv = sysconf_action_user(user, EDIT);
 
     SAH_TRACE_OUT();

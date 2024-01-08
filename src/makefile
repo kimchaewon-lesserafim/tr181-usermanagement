@@ -24,12 +24,14 @@ CFLAGS += -Werror -Wall -Wextra \
           -Wno-format-nonliteral \
           -fPIC -g3 $(addprefix -I ,$(INCDIRS)) \
           -DSAHTRACES_ENABLED -DSAHTRACES_LEVEL_DEFAULT=500 \
-		  -D_GNU_SOURCE $(if $(CONFIG_SAH_AMX_USERMANAGEMENT_DISABLE_SHA512), -DDISABLE_SHA512)
+          -D_GNU_SOURCE \
+          $(if $(CONFIG_SAH_AMX_USERMANAGEMENT_DISABLE_SHA512), -DDISABLE_SHA512) \
+          $(if $(CONFIG_SAH_AMX_USERMANAGEMENT_DISABLE_PASSWORD_HASHED_FORMAT_STORAGE), -DDISABLE_PASSWORD_HASHED_FORMAT_STORAGE)
 
 ifeq ($(CC_NAME),g++)
     CFLAGS += -std=c++2a
 else
-	CFLAGS += -Wstrict-prototypes -Wold-style-definition -Wnested-externs -std=c11
+	CFLAGS += -Wstrict-prototypes -Wold-style-definition -Wnested-externs -std=gnu11
 endif
 
 LDFLAGS += $(STAGING_LIBDIR) -shared -fPIC \
@@ -39,7 +41,7 @@ LDFLAGS += $(STAGING_LIBDIR) -shared -fPIC \
 all: $(TARGET_SO)
 
 $(TARGET_SO): $(OBJECTS)
-	$(CC) -Wl,-soname,greeter.so -o $@ $(OBJECTS) $(LDFLAGS)
+	$(CC) -Wl,-soname,$(COMPONENT).so -o $@ $(OBJECTS) $(LDFLAGS)
 
 -include $(OBJECTS:.o=.d)
 

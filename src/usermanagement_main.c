@@ -62,6 +62,7 @@
 #include <stdio.h>
 
 #include "usermanagement.h"
+#include "usermanagement_util.h"
 
 typedef struct _usermanagement_t {
     amxd_dm_t* datamodel;
@@ -91,10 +92,16 @@ amxd_object_t* usermanagement_get_root(void) {
     return amxd_dm_get_root(app.datamodel);
 }
 
+const cstring_t usermanagement_get_prefix(void) {
+    amxc_var_t* setting = amxo_parser_get_config(usermanagement_get_parser(), "prefix_");
+    return amxc_var_constcast(cstring_t, setting);
+}
+
 int _usermanagement_main(int reason, amxd_dm_t* dm, amxo_parser_t* parser) {
     switch(reason) {
     case AMXO_START: {
         SAH_TRACEZ_INFO(ME, "User management plugin started");
+        utils_init();
         app.datamodel = dm;
         app.odlparser = parser;
         break;
@@ -103,6 +110,7 @@ int _usermanagement_main(int reason, amxd_dm_t* dm, amxo_parser_t* parser) {
         SAH_TRACEZ_INFO(ME, "User management plugin stopped");
         app.datamodel = NULL;
         app.odlparser = NULL;
+        utils_cleanup();
         break;
     }
     default: {

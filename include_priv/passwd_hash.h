@@ -2,7 +2,7 @@
 **
 ** SPDX-License-Identifier: BSD-2-Clause-Patent
 **
-** SPDX-FileCopyrightText: Copyright (c) 2023 SoftAtHome
+** SPDX-FileCopyrightText: Copyright (c) 2024 SoftAtHome
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -59,8 +59,14 @@
 ** POSSIBILITY OF SUCH DAMAGE.
 **
 ****************************************************************************/
-#ifndef __PASSWD_HASH_ALGO_PREFIX_H__
-#define __PASSWD_HASH_ALGO_PREFIX_H__
+#ifndef __PASSWD_HASH_H__
+#define __PASSWD_HASH_H__
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#include <stdbool.h>
 
 #ifdef DISABLE_SHA512
 #define PASSWORD_HASH_ALGO_STR "1"
@@ -68,4 +74,91 @@
 #define PASSWORD_HASH_ALGO_STR "6"
 #endif
 
-#endif // __PASSWD_HASH_ALGO_PREFIX_H__
+#define PASSWORD_LOCKED_STR "*"
+#define PASSWD_INVALID_STR "\x7f"
+
+#define HASH_ALGORITHM_LENGTH 5   // $hash_algo$
+#define SALT_LENGTH 64
+#define SALT_CHAR_PRINTABLES "1234567890" "abcdef"
+
+#define STRING_EMPTY(TEXT) ((TEXT == NULL) || (*TEXT == 0))
+
+
+typedef struct password_descriptor {
+    char* algo;
+    char* salt;
+    char* hash;
+} password_descriptor_t;
+
+/**
+ * Check if the password should be stored in the data model hashed
+ *
+ * The value is evaluated at buildtime.
+ *
+ * @return a boolean value indicating whether the password should be stored hashed or not
+ **/
+bool is_password_storage_hashed(void);
+
+/**
+ * Generate a password hash suited for the /etc/shadow file
+ *
+ * If no valid password is given we default to an invalid hash (e.g. "*" or "!").
+ * Invalid hashes are used to lock/block the user's password.
+ *
+ * @param username The username of the corresponding hash (used for logging only)
+ * @param password The password that has to be hashed.The return value points to static
+ *                 data whose content is overwritten by each call.
+ *
+ * @return a char array containing the hash.
+ **/
+const char* generate_password_hash(const char* const username, const char* const password);
+
+/**
+   @brief
+   Allocates a password descriptor.
+
+   A password descriptor is a container that hold password informations like algorithm, salt and hash.
+
+   @note
+   The allocated memory must be freed when not used anymore.
+   use @ref password_descriptor_delete to free the memory.
+
+   @return
+   When allocation is successfull, this functions returns a pointer that points to the new allocated password descriptor.
+ */
+password_descriptor_t* password_descriptor_new(void);
+
+/**
+   @brief
+   Frees the previously allocated password desciptor.
+
+   Frees the allocated memory and sets the pointer to NULL.
+
+   @ref amxc_var_new
+
+   @param var a pointer to the location where the pointer to the password descriptor is stored
+ */
+void password_descriptor_delete(password_descriptor_t* password_entry);
+
+/**
+   @brief
+   Extract the password desciptor (algo, salt and hash)  from the password entry, typically the entry
+   located in /etc/passwd or /etc/shadow.
+
+   @param password_entry pointer to a string containing a entry for a user in /etc/passwd ("$algo$salt$hash")
+
+   @return
+   When extraction is successful, this functions return a pointer to a password descriptor that must be freed.
+   On failure, a NULL pointer is returned.
+
+   @ref password_descriptor_delete
+   @ref password_descriptor_new
+ */
+password_descriptor_t* extract_password_descriptor(const char* password_entry);
+
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif // __PASSWD_HASH_H__

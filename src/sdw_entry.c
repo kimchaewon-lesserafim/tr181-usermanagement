@@ -67,7 +67,8 @@
 
 #include <debug/user_trace.h>
 
-#include "passwd_hash_algo_prefix.h"
+#include "passwd_hash.h"
+#include "dm_usermanagement.h"
 
 #define SECONDS_PER_DAY (60L * 60L * 24L);
 #define MIN_DAYS_BEFORE_CHANGE 0
@@ -163,33 +164,6 @@ exit:
     return;
 }
 
-/**
- * Generate a password hash suited for the /etc/shadow file
- *
- * If no valid password is given we default to an invalid hash (e.g. "*" or "!").
- * Invalid hashes are used to lock/block the user's password.
- *
- * @param username The username of the corresponding hash (used for logging only)
- * @param password The password that has to be hashed
- *
- * @return a char array containing the hash. Has to be freed
- **/
-static char* generate_password_hash(const char* const username, const char* const password) {
-    (void) username;
-    const char* hash = NULL;
-    when_str_empty_status(password, exit, hash = "");
-    when_true(strcmp(password, PASSWD_INVALID_STR) == 0, exit);
-
-    errno = 0;
-    hash = crypt(password, "$" PASSWORD_HASH_ALGO_STR "$ab");
-    when_null_trace(hash, exit, ERROR, "Failed (%d) to hash password of %s. Locking password!", errno, username);
-exit:
-    if(hash == NULL) {
-        hash = "*";
-    }
-    return strdup(hash);
-}
-
 static int32_t sdw_entry_entry_update(db_entry_t* p_this,
                                       const amxc_var_t* p_data) {
     SAH_TRACE_IN();
@@ -199,14 +173,14 @@ static int32_t sdw_entry_entry_update(db_entry_t* p_this,
     const char* const password = GET_CHAR(p_data, SHADOWPASSWD_NAME);
 
     when_null_trace(sdw_entry, exit, ERROR, "No shadow database entry found");
+    when_null_trace(username, exit, ERROR, "username given is NULL");
+
     new_entry = (shadow_sys_t*) calloc(1, sizeof(shadow_sys_t));
     when_null_trace(new_entry, exit, ERROR, "Failed to allocate new shadow entry");
 
-    USER_TRACE_WARNING(TRACE_CAT_SYSTEM, "Password of user %s has changed!", username);
-
     sdw_entry_set_default_shadow_values(new_entry);
     new_entry->sp_namp = strdup(username);
-    new_entry->sp_pwdp = generate_password_hash(username, password);
+    new_entry->sp_pwdp = strdup(password != NULL ? password:PASSWORD_LOCKED_STR);
 
     sdw_entry_set_spent(sdw_entry, new_entry, true);
 exit:
@@ -223,12 +197,14 @@ static int32_t sdw_entry_entry_create_new(db_entry_t* p_this,
     const char* const password = GET_CHAR(p_data, SHADOWPASSWD_NAME);
 
     when_null_trace(sdw_entry, exit, ERROR, "No shadow database entry found");
+    when_null_trace(username, exit, ERROR, "username given is NULL");
+
     new_entry = (shadow_sys_t*) calloc(1, sizeof(shadow_sys_t));
     when_null_trace(new_entry, exit, ERROR, "Failed to allocate new shadow entry");
 
     sdw_entry_set_default_shadow_values(new_entry);
     new_entry->sp_namp = strdup(username);
-    new_entry->sp_pwdp = generate_password_hash(username, password);
+    new_entry->sp_pwdp = strdup(password != NULL ? password:PASSWORD_LOCKED_STR);
 
     sdw_entry_set_spent(sdw_entry, new_entry, true);
 exit:

@@ -77,6 +77,7 @@
 #include <amxb/amxb_register.h>
 #include <amxb/amxb_connect.h>
 #include <amxo/amxo.h>
+#include <amxo/amxo.h>
 
 #include "test_rpcs.h"
 #include "usermanagement.h"
@@ -87,6 +88,8 @@
 #include "sdw_entry.h"
 #include "dummy_backend.h"
 #include "convert_to_amxc.h"
+#include "passwd_hash.h"
+#include "mock_passwd_hash.h"
 
 #define GET_KEY(v, k) amxc_var_get_key(v, k, AMXC_VAR_FLAG_DEFAULT)
 #define CHAR(v) amxc_var_constcast(cstring_t, v)
@@ -100,15 +103,27 @@
 #define DEFAULT_GROUP_PATH "Users.Group.test-grp."
 #define DEFAULT_SHELL_PATH "Users.SupportedShell.bash."
 
+#define PASSWORD_HASHED "$algo$salt$hash"
+#define WRONG_PASSWORD_HASHED "$algo$salt$wronghash"
+
 static const char* odl_defs = "../../odl/tr181-usermanagement_definition.odl";
 static const char* mock_odl_defs = "../mock_odl/mock.odl";
 
-static const user_dm_object_t test_user_1_dm_object = {
+typedef struct test_config {
+    bool is_hashed_password_storage_enable;
+} test_config_t;
+
+static test_config_t config = {
+    .is_hashed_password_storage_enable = true,
+};
+
+static user_dm_object_t test_user_1_dm_object = {
     .m_alias = NULL,
     .m_index = 0,
     .m_user_id = TESTUSER_ONE_ID,
     .m_username = TESTUSER_ONE_NAME,
-    .m_password = TESTUSER_ONE_PASSWORD,
+    .m_password = NULL,
+    .m_hashed_password = NULL,
     .m_group_participation = DEFAULT_GROUP_PATH,
     .m_role_participation = "Users.Role.webui-role.",
     .m_shell = DEFAULT_SHELL_PATH,
@@ -119,12 +134,13 @@ static const user_dm_object_t test_user_1_dm_object = {
     .m_language = "",
 };
 
-static const user_dm_object_t test_user_2_dm_object = {
+static user_dm_object_t test_user_2_dm_object = {
     .m_alias = NULL,
     .m_index = 0,
     .m_user_id = TESTUSER_TWO_ID,
     .m_username = TESTUSER_TWO_NAME,
-    .m_password = TESTUSER_TWO_PASSWORD,
+    .m_password = NULL,
+    .m_hashed_password = NULL,
     .m_group_participation = DEFAULT_GROUP_PATH,
     .m_role_participation = "",
     .m_shell = DEFAULT_SHELL_PATH,
@@ -164,6 +180,9 @@ static void common_end_test() {
     clean_variables();
 }
 
+
+amxd_status_t __wrap_amxd_trans_apply(amxd_trans_t* const trans, amxd_dm_t* const dm);
+
 static void convert_user_object_to_var(amxc_var_t* const p_to_fill, const user_dm_object_t* p_user) {
     amxc_var_add_key(cstring_t, p_to_fill, "Alias", p_user->m_alias);
     amxc_var_add_key(uint32_t, p_to_fill, "UserID", p_user->m_user_id);
@@ -173,6 +192,7 @@ static void convert_user_object_to_var(amxc_var_t* const p_to_fill, const user_d
     amxc_var_add_key(cstring_t, p_to_fill, "RoleParticipation", p_user->m_role_participation);
     amxc_var_add_key(cstring_t, p_to_fill, "Language", p_user->m_language);
     amxc_var_add_key(cstring_t, p_to_fill, "Password", p_user->m_password);
+    amxc_var_add_key(cstring_t, p_to_fill, "X_PRPL-COM_HashedPassword", p_user->m_hashed_password);
     amxc_var_add_key(bool, p_to_fill, "RemoteAccessCapable", p_user->m_remote_access_capable);
     amxc_var_add_key(bool, p_to_fill, "StaticUser", p_user->m_static_user);
     amxc_var_add_key(cstring_t, p_to_fill, "Shell", p_user->m_shell);
@@ -201,7 +221,7 @@ exit:
     return ret_status;
 }
 
-static amxd_status_t users_check_credentials(const cstring_t username, const cstring_t password) {
+static amxd_status_t users_check_credentials(const cstring_t username, const cstring_t password, const bool isHashed) {
     amxd_status_t ret_status = amxd_status_ok;
 
     amxd_object_t* users = amxd_dm_findf(&dm, "Users.");
@@ -220,6 +240,8 @@ static amxd_status_t users_check_credentials(const cstring_t username, const cst
         amxc_var_add_key(cstring_t, &args, CHECK_CREDENTIALS_PASSWORD, password);
     }
 
+    amxc_var_add_key(bool, &args, CHECK_CREDENTIALS_IS_HASHED, isHashed);
+
     ret_status = amxd_object_invoke_function(users, "CheckCredentialsDiagnostics", &args, &ret);
     if(ret_status != amxd_status_ok) {
         goto exit;
@@ -227,6 +249,80 @@ static amxd_status_t users_check_credentials(const cstring_t username, const cst
 
 exit:
     return ret_status;
+}
+
+static amxd_status_t users_create_user(const cstring_t username, const cstring_t password, const bool isHashed) {
+    amxd_status_t ret_status = amxd_status_ok;
+
+    amxd_object_t* users = amxd_dm_findf(&dm, "Users.");
+    if(users == NULL) {
+        ret_status = amxd_status_object_not_found;
+        goto exit;
+    }
+
+    init_variables();
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    if(username != NULL) {
+        amxc_var_add_key(cstring_t, &args, CHECK_CREDENTIALS_USERNAME, username);
+    }
+    if(password != NULL) {
+        amxc_var_add_key(cstring_t, &args, CHECK_CREDENTIALS_PASSWORD, password);
+    }
+
+    amxc_var_add_key(bool, &args, CHECK_CREDENTIALS_IS_HASHED, isHashed);
+
+    ret_status = amxd_object_invoke_function(users, "CreateNewUser", &args, &ret);
+    if(ret_status != amxd_status_ok) {
+        goto exit;
+    }
+
+exit:
+    return ret_status;
+}
+
+
+static void users_remove_all_method() {
+
+    amxd_object_t* users = NULL;
+    users = amxd_dm_findf(usermanagement_get_dm(), "Users.User.");
+
+    amxd_object_for_each(instance, it, users) {
+        amxd_object_t* user = amxc_container_of(it, amxd_object_t, it);
+        amxd_object_delete(&user);
+    }
+}
+
+int setup_hashed_password_storage(UNUSED void** state) {
+    config.is_hashed_password_storage_enable = true;
+    (*state) = (void*) &config;
+
+    test_user_1_dm_object.m_hashed_password = PASSWORD_HASHED;
+    test_user_1_dm_object.m_password = NULL;
+    test_user_2_dm_object.m_hashed_password = PASSWORD_HASHED;
+    test_user_2_dm_object.m_password = NULL;
+
+    assert_int_equal(users_add_method(&test_user_1_dm_object), amxd_status_ok);
+    assert_int_equal(users_add_method(&test_user_2_dm_object), amxd_status_ok);
+    return 0;
+}
+
+int teardown(UNUSED void** state) {
+    users_remove_all_method();
+    return 0;
+}
+
+int setup_clear_password_storage(UNUSED void** state) {
+    config.is_hashed_password_storage_enable = false;
+    (*state) = (void*) &config;
+
+    test_user_1_dm_object.m_password = TESTUSER_ONE_PASSWORD;
+    test_user_1_dm_object.m_hashed_password = NULL;
+    test_user_2_dm_object.m_password = TESTUSER_ONE_PASSWORD;
+    test_user_2_dm_object.m_hashed_password = NULL;
+    assert_int_equal(users_add_method(&test_user_1_dm_object), amxd_status_ok);
+    assert_int_equal(users_add_method(&test_user_2_dm_object), amxd_status_ok);
+    return 0;
 }
 
 int test_setup(UNUSED void** state) {
@@ -253,15 +349,17 @@ int test_setup(UNUSED void** state) {
                                             AMXO_FUNC(_CheckCredentialsDiagnostics)
                                             ), 0);
 
+    assert_int_equal(amxo_resolver_ftab_add(&parser,
+                                            "Users.CreateNewUser",
+                                            AMXO_FUNC(_CreateNewUser)
+                                            ), 0);
+
     assert_int_equal(amxo_parser_parse_file(&parser, mock_odl_defs, root_obj), 0);
     assert_int_equal(amxo_parser_parse_file(&parser, odl_defs, root_obj), 0);
 
     assert_int_equal(_usermanagement_main(0, &dm, &parser), 0);
 
     handle_events();
-
-    assert_int_equal(users_add_method(&test_user_1_dm_object), amxd_status_ok);
-    assert_int_equal(users_add_method(&test_user_2_dm_object), amxd_status_ok);
 
     return 0;
 }
@@ -280,7 +378,7 @@ int test_teardown(UNUSED void** state) {
 
 void test_check_credential_null_username(UNUSED void** state) {
     //Test when username is NULL
-    assert_int_equal(users_check_credentials(NULL, TESTUSER_ONE_PASSWORD), amxd_status_ok);
+    assert_int_equal(users_check_credentials(NULL, TESTUSER_ONE_PASSWORD, false), amxd_status_ok);
     assert_string_equal(CHAR(GET_KEY(&args, STATUS_KEY)), CREDENTIAL_STATUS(error_invalid_input));
 
     common_end_test();
@@ -288,15 +386,15 @@ void test_check_credential_null_username(UNUSED void** state) {
 
 void test_check_credential_empty_username(UNUSED void** state) {
     //Test when username is empty
-    assert_int_equal(users_check_credentials("", TESTUSER_ONE_PASSWORD), amxd_status_ok);
+    assert_int_equal(users_check_credentials("", TESTUSER_ONE_PASSWORD, false), amxd_status_ok);
     assert_string_equal(CHAR(GET_KEY(&args, STATUS_KEY)), CREDENTIAL_STATUS(error_invalid_input));
 
     common_end_test();
 }
 
 void test_check_credential_long_username(UNUSED void** state) {
-    //Test when username is long
-    assert_int_equal(users_check_credentials(LONG_WORD, TESTUSER_ONE_PASSWORD), amxd_status_ok);
+    //Test when username is longusers_create_user
+    assert_int_equal(users_check_credentials(LONG_WORD, TESTUSER_ONE_PASSWORD, false), amxd_status_ok);
     assert_string_equal(CHAR(GET_KEY(&args, STATUS_KEY)), CREDENTIAL_STATUS(error_invalid_input));
 
     common_end_test();
@@ -304,7 +402,7 @@ void test_check_credential_long_username(UNUSED void** state) {
 
 void test_check_credential_null_password(UNUSED void** state) {
     //Test when password is NULL
-    assert_int_equal(users_check_credentials(TESTUSER_ONE_NAME, NULL), amxd_status_ok);
+    assert_int_equal(users_check_credentials(TESTUSER_ONE_NAME, NULL, false), amxd_status_ok);
     assert_string_equal(CHAR(GET_KEY(&args, STATUS_KEY)), CREDENTIAL_STATUS(error_invalid_input));
 
     common_end_test();
@@ -312,7 +410,7 @@ void test_check_credential_null_password(UNUSED void** state) {
 
 void test_check_credential_long_password(UNUSED void** state) {
     //Test when password is long
-    assert_int_equal(users_check_credentials(TESTUSER_ONE_NAME, LONG_WORD), amxd_status_ok);
+    assert_int_equal(users_check_credentials(TESTUSER_ONE_NAME, LONG_WORD, false), amxd_status_ok);
     assert_string_equal(CHAR(GET_KEY(&args, STATUS_KEY)), CREDENTIAL_STATUS(error_invalid_input));
 
     common_end_test();
@@ -320,7 +418,7 @@ void test_check_credential_long_password(UNUSED void** state) {
 
 void test_check_credential_nonexisting_user(UNUSED void** state) {
     //Test when username doesn't exist
-    assert_int_equal(users_check_credentials("dont_exist", TESTUSER_ONE_PASSWORD), amxd_status_ok);
+    assert_int_equal(users_check_credentials("dont_exist", TESTUSER_ONE_PASSWORD, false), amxd_status_ok);
     assert_string_equal(CHAR(GET_KEY(&args, STATUS_KEY)), CREDENTIAL_STATUS(credentials_missing));
 
     common_end_test();
@@ -328,16 +426,96 @@ void test_check_credential_nonexisting_user(UNUSED void** state) {
 
 void test_check_credential_wrong_password(UNUSED void** state) {
     //Test when password is wrong
-    assert_int_equal(users_check_credentials(TESTUSER_ONE_NAME, "wrong_password"), amxd_status_ok);
+    test_config_t* config = ((test_config_t*) (*state));
+    will_return_always(__wrap_is_password_storage_hashed, config->is_hashed_password_storage_enable);
+
+    if(config->is_hashed_password_storage_enable) {
+        will_return(__wrap_crypt, "wrong_password");
+        will_return(__wrap_crypt, WRONG_PASSWORD_HASHED);
+    }
+
+    assert_int_equal(users_check_credentials(TESTUSER_ONE_NAME, "wrong_password", false), amxd_status_ok);
     assert_string_equal(CHAR(GET_KEY(&args, STATUS_KEY)), CREDENTIAL_STATUS(password_incorrect));
 
     common_end_test();
 }
 
+void test_check_credential_wrong_hashed_password(UNUSED void** state) {
+    //Test when password is wrong
+    test_config_t* config = ((test_config_t*) (*state));
+
+    will_return_always(__wrap_is_password_storage_hashed, config->is_hashed_password_storage_enable);
+
+    assert_int_equal(users_check_credentials(TESTUSER_ONE_NAME, "wrong_hashed_password", true), amxd_status_ok);
+
+    if(config->is_hashed_password_storage_enable) {
+        assert_string_equal(CHAR(GET_KEY(&args, STATUS_KEY)), CREDENTIAL_STATUS(password_incorrect));
+    } else {
+        assert_string_equal(CHAR(GET_KEY(&args, STATUS_KEY)), CREDENTIAL_STATUS(error_invalid_input));
+    }
+    common_end_test();
+}
+
 void test_check_credential_allowed_user(UNUSED void** state) {
     //Test when user is allowed to access the UI
-    assert_int_equal(users_check_credentials(TESTUSER_ONE_NAME, TESTUSER_ONE_PASSWORD), amxd_status_ok);
+    test_config_t* config = ((test_config_t*) (*state));
+
+    will_return_always(__wrap_is_password_storage_hashed, config->is_hashed_password_storage_enable);
+
+    if(config->is_hashed_password_storage_enable) {
+        will_return(__wrap_crypt, TESTUSER_ONE_PASSWORD);
+        will_return(__wrap_crypt, PASSWORD_HASHED);
+    }
+
+    assert_int_equal(users_check_credentials(TESTUSER_ONE_NAME, TESTUSER_ONE_PASSWORD, false), amxd_status_ok);
     assert_string_equal(CHAR(GET_KEY(&args, STATUS_KEY)), CREDENTIAL_STATUS(credentials_good));
+
+    common_end_test();
+}
+
+void test_check_credential_allowed_user_hashed_password(UNUSED void** state) {
+    //Test when user is allowed to access the UI
+    test_config_t* config = ((test_config_t*) (*state));
+    will_return_always(__wrap_is_password_storage_hashed, config->is_hashed_password_storage_enable);
+
+    assert_int_equal(users_check_credentials(TESTUSER_ONE_NAME, PASSWORD_HASHED, true), amxd_status_ok);
+
+    if(config->is_hashed_password_storage_enable) {
+        assert_string_equal(CHAR(GET_KEY(&args, STATUS_KEY)), CREDENTIAL_STATUS(credentials_good));
+    } else {
+        assert_string_equal(CHAR(GET_KEY(&args, STATUS_KEY)), CREDENTIAL_STATUS(error_invalid_input));
+    }
+
+    common_end_test();
+}
+
+
+amxd_status_t __wrap_amxd_trans_apply(UNUSED amxd_trans_t* const trans,
+                                      UNUSED amxd_dm_t* const dm) {
+    amxd_status_t retval = (amxd_status_t) mock();
+    return retval;
+}
+
+void test_create_new_user(UNUSED void** state) {
+    will_return(__wrap_amxd_trans_apply, amxd_status_ok);
+    assert_int_equal(users_create_user(TESTUSER_THREE_NAME, TESTUSER_THREE_PASSWORD, false), amxd_status_ok);
+    assert_int_equal(UINT32(GET_KEY(&args, STATUS_KEY)), 0);
+
+    common_end_test();
+}
+
+void test_create_new_user_with_hashed_password(UNUSED void** state) {
+    test_config_t* config = ((test_config_t*) (*state));
+
+    if(config->is_hashed_password_storage_enable) {
+        will_return(__wrap_amxd_trans_apply, amxd_status_ok);
+    } else {
+        // error that is return since this field cannot be used in this config
+        will_return(__wrap_amxd_trans_apply, amxd_status_not_supported);
+    }
+
+    assert_int_equal(users_create_user(TESTUSER_THREE_NAME, TESTUSER_THREE_HASHED_PASSWORD, true), amxd_status_ok);
+    assert_int_equal(UINT32(GET_KEY(&args, STATUS_KEY)), 0);
 
     common_end_test();
 }

@@ -10,11 +10,15 @@
         * [ASYNC] Checks whether the input Username and Password are valid for allowing access to the user interface on the device. If not valid, then an indication of why they are not valid is output.
         * @param Username The user name for logging in to the user interface on the device.
         * @param Password The password for logging in to the user interface on the device.
+        * @param Hashed: Optional, boolean that indicate if password given is hashed or not (default is false).
+        *
+        * @note For parameters, we deliberately avoid using "%mandatory" and "%strict" so that we can consolidate all errors through the unified Status output variant.
+        *
         * @version V1.0
         */
-        %async void CheckCredentialsDiagnostics(%in string Username, %in string Password, %out string Status);
+        %async void CheckCredentialsDiagnostics(%in string Username, %in string Password, %in bool IsHashed, %out string Status);
 
-        %protected void CreateNewUser(%in string Username, %in string Password, %out string Status);
+        %protected void CreateNewUser(%in string Username, %in string Password, %in bool IsHashed, %out string Status);
     }
 }
 

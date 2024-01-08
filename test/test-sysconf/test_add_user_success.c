@@ -113,8 +113,18 @@ void test_add_user_shadow(UNUSED void** state) {
     int passwd_hash_start = strlen(expected_prefix);
     int passwd_hash_len = amxc_string_text_length(passwd_hash_str);
 
+    char option[HASH_ALGORITHM_LENGTH + SALT_LENGTH];
+    amxc_llist_t passwd_entry_splitted;
+    amxc_llist_init(&passwd_entry_splitted);
+    amxc_string_split_to_llist(passwd_hash_str, &passwd_entry_splitted, '$');
+    const amxc_string_t* algo_str = amxc_string_get_from_llist(&passwd_entry_splitted, 1);
+    const char* algo = amxc_string_get(algo_str, 0);
+    const amxc_string_t* salt_str = amxc_string_get_from_llist(&passwd_entry_splitted, 2);
+    const char* salt = amxc_string_get(salt_str, 0);
+    snprintf(option, HASH_ALGORITHM_LENGTH + SALT_LENGTH, "$%s$%s", algo, salt);
+
     assert_int_equal(strncmp(new_data, expected_prefix, strlen(expected_prefix)), 0);
-    assert_int_equal(strcmp(crypt(TESTUSER_ONE_PASSWORD, passwd_hash), passwd_hash), 0);
+    assert_int_equal(strcmp(crypt(TESTUSER_ONE_PASSWORD, option), passwd_hash), 0);
     assert_int_equal(strncmp(new_data + passwd_hash_start + passwd_hash_len, expected_postfix, strlen(expected_postfix)), 0);
 
     assert_int_equal(memcmp(orig_shadow_file.mp_buffer, new_shadow_file.mp_buffer, orig_shadow_file.m_size), 0);
@@ -123,6 +133,7 @@ void test_add_user_shadow(UNUSED void** state) {
     free(expected_postfix);
     amxc_string_clean(&last_line_str);
     amxc_llist_clean(&last_line_splitted, amxc_string_list_it_free);
+    amxc_llist_clean(&passwd_entry_splitted, amxc_string_list_it_free);
     filebuffer_clean(&orig_shadow_file);
     filebuffer_clean(&new_shadow_file);
 }
@@ -155,7 +166,7 @@ void test_add_user_invalid_passwd_shadow(UNUSED void** state) {
     filebuffer_init_filename(&orig_shadow_file, SHADOW_FILENAME);
 
     userdata_t testuser = *get_testuser_one();
-    testuser.password = "\x7f";
+    testuser.hashed_password = PASSWORD_LOCKED_STR;
 
     assert_int_equal(sysconf_add_group(get_testgroup_one()), 0);
     assert_int_equal(sysconf_add_user(&testuser), 0);

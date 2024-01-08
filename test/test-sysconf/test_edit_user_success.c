@@ -77,7 +77,7 @@ void test_change_user_shell(UNUSED void** state) {
 
     edit_data.user_id = TESTUSER_ONE_ID;
     edit_data.username = TESTUSER_ONE_NAME;
-    edit_data.password = TESTUSER_ONE_PASSWORD;
+    edit_data.hashed_password = TESTUSER_ONE_HASHED_PASSWORD;
     edit_data.primary_group_id = 0;
     edit_data.all_group_ids.size = 0;
     edit_data.all_group_ids.list = NULL;
@@ -116,7 +116,7 @@ void test_change_user_homedir(UNUSED void** state) {
 
     edit_data.user_id = TESTUSER_ONE_ID;
     edit_data.username = TESTUSER_ONE_NAME;
-    edit_data.password = TESTUSER_ONE_PASSWORD;
+    edit_data.hashed_password = TESTUSER_ONE_HASHED_PASSWORD;
     edit_data.primary_group_id = 0;
     edit_data.all_group_ids.size = 0;
     edit_data.all_group_ids.list = NULL;
@@ -157,7 +157,7 @@ void test_change_user_groups(UNUSED void** state) {
     gid_t new_group_id = TESTGROUP_TWO_GID;
     edit_data.user_id = TESTUSER_ONE_ID;
     edit_data.username = TESTUSER_ONE_NAME;
-    edit_data.password = TESTUSER_ONE_PASSWORD;
+    edit_data.hashed_password = TESTUSER_ONE_HASHED_PASSWORD;
     edit_data.primary_group_id = new_group_id;
     edit_data.all_group_ids.size = 1;
     edit_data.all_group_ids.list = &new_group_id;
@@ -204,7 +204,8 @@ void test_change_user_password(UNUSED void** state) {
 
     edit_data.user_id = TESTUSER_ONE_ID;
     edit_data.username = TESTUSER_ONE_NAME;
-    edit_data.password = "new_password";
+    edit_data.password = TEST_NEW_PASSWORD;
+    edit_data.hashed_password = TEST_NEW_HASHED_PASSWORD;
     edit_data.primary_group_id = 0;
     edit_data.all_group_ids.size = 0;
     edit_data.all_group_ids.list = NULL;
@@ -240,10 +241,21 @@ void test_change_user_password(UNUSED void** state) {
     const amxc_string_t* passwd_hash_str = amxc_string_get_from_llist(&last_line_splitted, 1);
     const char* passwd_hash = amxc_string_get(passwd_hash_str, 0);
 
+    char option[HASH_ALGORITHM_LENGTH + SALT_LENGTH];
+    amxc_llist_t passwd_entry_splitted;
+    amxc_llist_init(&passwd_entry_splitted);
+    amxc_string_split_to_llist(passwd_hash_str, &passwd_entry_splitted, '$');
+    const amxc_string_t* algo_str = amxc_string_get_from_llist(&passwd_entry_splitted, 1);
+    const char* algo = amxc_string_get(algo_str, 0);
+    const amxc_string_t* salt_str = amxc_string_get_from_llist(&passwd_entry_splitted, 2);
+    const char* salt = amxc_string_get(salt_str, 0);
+    snprintf(option, HASH_ALGORITHM_LENGTH + SALT_LENGTH, "$%s$%s", algo, salt);
+
+
     int passwd_hash_start = strlen(expected_shadow_prefix);
     int passwd_hash_len = amxc_string_text_length(passwd_hash_str);
     assert_int_equal(strncmp(last_line, expected_shadow_prefix, strlen(expected_shadow_prefix)), 0);
-    assert_string_equal(crypt("new_password", passwd_hash), passwd_hash);
+    assert_string_equal(crypt(TEST_NEW_PASSWORD, option), passwd_hash);
     assert_string_equal(last_line + passwd_hash_start + passwd_hash_len, expected_shadow_postfix);
 
     assert_int_equal(memcmp(orig_snapshot.m_shadow_snapshot.mp_buffer,
@@ -255,6 +267,7 @@ void test_change_user_password(UNUSED void** state) {
 
     amxc_string_clean(&last_line_str);
     amxc_llist_clean(&last_line_splitted, &amxc_string_list_it_free);
+    amxc_llist_clean(&passwd_entry_splitted, amxc_string_list_it_free);
     snapshot_clean(&orig_snapshot);
     snapshot_clean(&new_snapshot);
 }
@@ -270,7 +283,8 @@ void test_change_user_empty_password(UNUSED void** state) {
 
     edit_data.user_id = TESTUSER_ONE_ID;
     edit_data.username = TESTUSER_ONE_NAME;
-    edit_data.password = "";
+    edit_data.password = NULL;
+    edit_data.hashed_password = "";
     edit_data.primary_group_id = 0;
     edit_data.all_group_ids.size = 0;
     edit_data.all_group_ids.list = NULL;

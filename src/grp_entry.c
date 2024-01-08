@@ -66,7 +66,7 @@
 #include <errno.h>
 #include <string.h>
 
-#include "passwd_hash_algo_prefix.h"
+#include "passwd_hash.h"
 
 static char** strlist_dup(char** orig) {
     SAH_TRACE_IN();
@@ -214,7 +214,7 @@ static int32_t grp_entry_entry_update(db_entry_t* p_this, const amxc_var_t* p_da
     }
 
     if(password != NULL) {
-        new_group->gr_passwd = strdup(crypt(password, "$" PASSWORD_HASH_ALGO_STR "$ab"));
+        new_group->gr_passwd = strdup(generate_password_hash(new_group_name, password));
     } else {
         new_group->gr_passwd = strdup(grp_entry->mp_grent->gr_passwd);
     }
@@ -253,7 +253,7 @@ static int32_t grp_entry_entry_create_new(db_entry_t* p_this, const amxc_var_t* 
     }
 
     if(password != NULL) {
-        new_group->gr_passwd = strdup(crypt("$" PASSWORD_HASH_ALGO_STR "$ab", password));
+        new_group->gr_passwd =  strdup(generate_password_hash(new_group_name, password));
     } else {
         new_group->gr_passwd = strdup("x");
     }

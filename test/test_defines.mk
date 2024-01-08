@@ -14,7 +14,7 @@ SOURCES += $(wildcard $(COMMON_SRCDIR)/*.c)
 SOURCES += $(wildcard $(MOCK_SRCDIR)/*.c)
 
 CFLAGS += -Werror -Wall -Wextra -Wno-attributes\
-          --std=gnu99 -g3 -Wmissing-declarations \
+          -g3 -Wmissing-declarations \
 		  $(addprefix -I ,$(INCDIR)) -I$(OBJDIR)/.. \
 		  -fkeep-inline-functions -fkeep-static-functions \
 		  -Wno-format-nonliteral \
@@ -25,3 +25,9 @@ LDFLAGS += -fkeep-inline-functions -fkeep-static-functions \
 		   $(shell pkg-config --libs cmocka) \
 		   -lamxc -lamxp -lamxd -lamxo \
 		   -lsahtrace -ldl -lpthread -lcrypt
+
+ifeq ($(CC_NAME),g++)
+    CFLAGS += -std=c++2a
+else
+	CFLAGS += -std=gnu11
+endif

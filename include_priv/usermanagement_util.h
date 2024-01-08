@@ -68,7 +68,15 @@ extern "C" {
 
 #include <amxc/amxc.h>
 
+void utils_init(void);
+
+void utils_cleanup(void);
+
 void delete_variant_from_llist_it(amxc_llist_it_t* it);
+
+const cstring_t get_hashed_password_path(void);
+
+const cstring_t get_home_directory_path(void);
 
 #ifdef __cplusplus
 }

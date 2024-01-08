@@ -76,7 +76,7 @@ void test_change_user_nonexistent_shell(UNUSED void** state) {
 
     edit_data.user_id = TESTUSER_ONE_ID;
     edit_data.username = TESTUSER_ONE_NAME;
-    edit_data.password = NULL;
+    edit_data.hashed_password = NULL;
     edit_data.primary_group_id = 0;
     edit_data.all_group_ids.size = 0;
     edit_data.all_group_ids.list = NULL;
@@ -101,7 +101,7 @@ void test_change_user_nonexistent_groups(UNUSED void** state) {
     gid_t new_group_id = TESTGROUP_TWO_GID;
     edit_data.user_id = TESTUSER_ONE_ID;
     edit_data.username = TESTUSER_ONE_NAME;
-    edit_data.password = NULL;
+    edit_data.hashed_password = NULL;
     edit_data.primary_group_id = new_group_id;
     edit_data.all_group_ids.size = 1;
     edit_data.all_group_ids.list = &new_group_id;

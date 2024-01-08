@@ -61,7 +61,9 @@
 ****************************************************************************/
 #include "usermanagement.h"
 #include "dm_usermanagement.h"
+#include "passwd_hash.h"
 
+#include <string.h>
 #include <amxd/amxd_object.h>
 #include <amxd/amxd_action.h>
 
@@ -211,6 +213,38 @@ amxd_status_t _delete_instance_if_false(amxd_object_t* object,
     status = amxd_status_ok;
 
 exit:
+    SAH_TRACE_OUT();
+    return status;
+}
+
+amxd_status_t _check_hashed_password(UNUSED amxd_object_t* object,
+                                     UNUSED amxd_param_t* param,
+                                     amxd_action_t reason,
+                                     const amxc_var_t* const args,
+                                     UNUSED amxc_var_t* const retval,
+                                     UNUSED void* priv) {
+    SAH_TRACE_IN();
+
+    cstring_t input_hashed_password = NULL;
+    amxd_status_t status = amxd_status_function_not_implemented;
+    when_false_status(reason == action_param_validate, exit, status = amxd_status_function_not_implemented);
+    when_null_status(args, exit, status = amxd_status_ok);
+
+    input_hashed_password = amxc_var_dyncast(cstring_t, args);
+
+    if(!is_password_storage_hashed() && !STRING_EMPTY(input_hashed_password)) {
+        SAH_TRACEZ_ERROR(ME, "Failed set password, it can only be stored non hashed (clear) / Use Users.User.Password parameter instead.");
+        status = amxd_status_not_supported;
+        goto exit;
+    }
+
+    status = amxd_status_ok;
+
+exit:
+    if(input_hashed_password != NULL) {
+        free(input_hashed_password);
+    }
+
     SAH_TRACE_OUT();
     return status;
 }

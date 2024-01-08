@@ -99,6 +99,7 @@ UNUSED static gid_t testuser_two_gid_list[2] = {
 #define TESTUSER_ONE_ID 999
 #define TESTUSER_ONE_NAME "testuser_one"
 #define TESTUSER_ONE_PASSWORD "password"
+#define TESTUSER_ONE_HASHED_PASSWORD "$6$ab$WfYjcVtm04.lEYV07CdYGA5G9xet7/eU/m3ApNyi7sD.pE7qFDG1ek7dRQpI2KCf9ESl1WoIH04x.DMDvmIed1"
 #define TESTUSER_ONE_PRIM_GID TESTGROUP_ONE_GID
 #define TESTUSER_ONE_GROUPS_SIZE 1
 #define TESTUSER_ONE_GROUPS_PTR (&testuser_one_gid_list[0])
@@ -109,12 +110,21 @@ UNUSED static gid_t testuser_two_gid_list[2] = {
 #define TESTUSER_TWO_ID 888
 #define TESTUSER_TWO_NAME "testuser_two"
 #define TESTUSER_TWO_PASSWORD "qwerty"
+#define TESTUSER_TWO_HASHED_PASSWORD "$6$ab$TT/fUGaPFjQWSXe2Dyelvm899lgsAsiUMjAenZbF0gbXMikktHkPKd1.YluavuJbOcLQuGN9i1oggyKdePE3o/"
 #define TESTUSER_TWO_PRIM_GID TESTGROUP_TWO_GID
 #define TESTUSER_TWO_GROUPS_SIZE 2
 #define TESTUSER_TWO_GROUPS_PTR (&testuser_two_gid_list[0])
 #define TESTUSER_TWO_HOMEDIR "/"
 #define TESTUSER_TWO_SHELL "/bin/true"
 #define TESTUSER_TWO_PASSWD_ENTRY "testuser_two:x:888:666:testuser_two:/:/bin/true"
+
+#define TESTUSER_THREE_NAME "testuser_three"
+#define TESTUSER_THREE_PASSWORD "qwerty"
+#define TESTUSER_THREE_HASHED_PASSWORD "$6$ab$TT/fUGaPFjQWSXe2Dyelvm899lgsAsiUMjAenZbF0gbXMikktHkPKd1.YluavuJbOcLQuGN9i1oggyKdePE3o/"
+
+
+#define TEST_NEW_PASSWORD "new_password"
+#define TEST_NEW_HASHED_PASSWORD "$6$ab$4HoE3jt9i1tTjc3U/tcgSbhuFD7Rs6yoiGJ1j7OTSJcJqnwSyqc1xR9ULqLGPkmIlThMolzqbqO42CvujV4sd/"
 
 groupdata_t* get_testgroup_one();
 groupdata_t* get_testgroup_two();

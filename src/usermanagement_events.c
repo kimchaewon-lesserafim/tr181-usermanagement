@@ -64,13 +64,12 @@
 #include "usermanagement.h"
 #include "usermanagement_sysconf.h"
 #include "usermanagement_util.h"
+#include "passwd_hash.h"
 
 #include <amxd/amxd_object.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
-
-#define DM_HOMEDIRECTORY_PREFIX "X_PRPL-COM_"
 
 #define INSTANCE_ADDED_EVENT_NAME "dm:instance-added"
 #define INSTANCE_REMOVED_EVENT_NAME "dm:instance-removed"
@@ -87,6 +86,103 @@
                        expected, \
                        got);
 
+static int32_t dm_update_user_password(const char* username, const char* input_clear_password, const char* input_hashed_password) {
+    SAH_TRACE_IN();
+
+    amxd_object_t* users = NULL;
+    amxd_object_t* user = NULL;
+    amxc_var_t password;
+    amxc_var_t hashed_password;
+    const char* password_hashed = NULL;
+    amxd_param_t* password_param = NULL;
+    amxd_param_t* hashed_password_param = NULL;
+    const char* current_password = NULL;
+    int32_t retval = -1;
+
+    users = amxd_dm_findf(usermanagement_get_dm(), "Users.User.");
+    when_null_trace(users, exit, INFO, "Users object is NULL");
+
+    user = amxd_object_findf(users, "[" "Username" " == '%s']", username);
+    when_null_trace(user, exit_silently, INFO, "Failed to find user with Username = %s", username);
+
+    password_param = amxd_object_get_param_def(user, DM_PASSWD_NAME);
+    when_null_trace(password_param, exit, ERROR, "User %s Password is NULL", username);
+    current_password = amxc_var_get_const_cstring_t(&password_param->value);
+
+    hashed_password_param = amxd_object_get_param_def(user, get_hashed_password_path());
+    when_null_trace(hashed_password_param, exit, ERROR, "User %s %s is NULL", get_hashed_password_path(), username);
+
+    if(is_password_storage_hashed()) {
+        if(!STRING_EMPTY(current_password)) {
+            SAH_TRACEZ_INFO(ME, "Clean stored password for user %s, password = \"\"", username);
+            amxc_var_init(&password);
+            amxc_var_set(cstring_t, &password, "");
+            amxd_param_set_value(password_param, &password);
+            amxc_var_clean(&password);
+        }
+
+        if(!STRING_EMPTY(input_hashed_password) && (strcmp(input_clear_password, PASSWORD_LOCKED_STR) == 0)) {
+            password_hashed = "";
+        } else {
+            password_hashed = input_hashed_password;
+        }
+
+        SAH_TRACEZ_INFO(ME, "Update stored hashed password for user %s", username);
+        amxc_var_init(&hashed_password);
+        amxc_var_set(cstring_t, &hashed_password, password_hashed);
+        amxd_param_set_value(hashed_password_param, &hashed_password);
+        amxc_var_clean(&hashed_password);
+    } else {
+        SAH_TRACEZ_INFO(ME, "Update stored clear password for user %s", username);
+        amxc_var_init(&password);
+        amxc_var_set(cstring_t, &password, input_clear_password);
+        amxd_param_set_value(password_param, &password);
+        amxc_var_clean(&password);
+    }
+
+exit_silently:
+    // this use case appears when default user in /etc/passwd and shadow isn't defined in default user odl
+    retval = 0;
+exit:
+    SAH_TRACE_OUT();
+    return retval;
+}
+
+static int32_t fill_password(userdata_t* p_to_fill, const amxc_var_t* const user_parameters) {
+
+    int32_t retval = -1;
+    const char* username = GET_CHAR(user_parameters, DM_USERNAME);
+    const char* input_password = GET_CHAR(user_parameters, DM_PASSWD_NAME);
+    const char* input_hashed_password = GET_CHAR(user_parameters, get_hashed_password_path());
+
+    when_str_empty(username, exit);
+
+    if((!STRING_EMPTY(input_password) && !STRING_EMPTY(input_hashed_password))) {
+        SAH_TRACEZ_WARNING(ME, "Failed to update password of %s. Clear and hashed password parameter are exclusive", username);
+        goto exit;
+    }
+
+    p_to_fill->password = input_password;
+
+    if(is_password_storage_hashed()) {
+        if(!STRING_EMPTY(input_password)) {
+            p_to_fill->hashed_password = generate_password_hash(username, input_password);
+        } else if(!STRING_EMPTY(input_hashed_password)) {
+            p_to_fill->hashed_password = input_hashed_password;
+        } else {
+            p_to_fill->hashed_password = PASSWORD_LOCKED_STR;
+        }
+    } else {
+        when_false_trace(STRING_EMPTY(input_hashed_password), exit,
+                         ERROR, "Failed set password, it can only be stored non hashed (clear) / Use Users.User.Password parameter instead.");
+
+        p_to_fill->hashed_password = generate_password_hash(username, input_password);
+    }
+
+    retval = 0;
+exit:
+    return retval;
+}
 
 static int32_t fill_userdata_groups(userdata_t* const p_to_fill,
                                     const amxc_var_t* const group_path_csvlist) {
@@ -181,8 +277,8 @@ static int32_t fill_userdata_id(userdata_t* const p_to_fill,
     when_null_trace(p_to_fill, exit, ERROR, "No userdata provided");
     when_null_trace(p_id_params, exit, ERROR, "No user ID information provided");
 
-    p_to_fill->user_id = GET_UINT32(p_id_params, "UserID");
-    p_to_fill->username = GET_CHAR(p_id_params, "Username");
+    p_to_fill->user_id = GET_UINT32(p_id_params, DM_USERID);
+    p_to_fill->username = GET_CHAR(p_id_params, DM_USERNAME);
 
     retval = 0;
 
@@ -218,8 +314,7 @@ static int32_t fill_userdata(userdata_t* const to_fill,
     root_object = amxd_dm_get_root(usermanagement_get_dm());
     user_object = amxd_object_findf(root_object, "%s", user_path);
     fill_userdata_id(to_fill, user_parameters);
-    to_fill->password = GET_CHAR(amxd_object_get_param_value(user_object, "Password"),
-                                 NULL);
+    when_failed(fill_password(to_fill, user_parameters), exit);
 
     p_shell_path = amxc_var_get_key(user_parameters,
                                     "Shell",
@@ -229,7 +324,7 @@ static int32_t fill_userdata(userdata_t* const to_fill,
                       ERROR,
                       "Failed to fill Shell of User");
 
-    p_home_dir = amxd_object_get_param_value(user_object, DM_HOMEDIRECTORY_PREFIX "HomeDirectory");
+    p_home_dir = amxd_object_get_param_value(user_object, get_home_directory_path());
     when_failed_trace(fill_userdata_homedir(to_fill, p_home_dir),
                       exit,
                       ERROR,
@@ -259,16 +354,30 @@ static int32_t fill_userdata_edit(userdata_t* p_to_fill,
     when_null_trace(field_name, exit, ERROR, "No field name provided");
     when_null_trace(p_value, exit, ERROR, "No value provided");
 
-    p_new_value_var = amxc_var_get_key(p_value, "to", AMXC_VAR_FLAG_DEFAULT);
+    p_new_value_var = GET_ARG(p_value, "to");
 
-    if(strcmp(field_name, "Password") == 0) {
-        p_to_fill->password = GET_CHAR(p_new_value_var, NULL);
+    SAH_TRACEZ_INFO(ME, "Editing field_name %s", field_name);
+
+    if(strcmp(field_name, DM_PASSWD_NAME) == 0) {
+        const char* password = GET_CHAR(p_new_value_var, NULL);
+        if(!STRING_EMPTY(password)) {
+            p_to_fill->password = password;
+            p_to_fill->hashed_password = generate_password_hash(p_to_fill->username, password);
+        } else {
+            p_to_fill->password = "";
+            p_to_fill->hashed_password = PASSWORD_LOCKED_STR;
+        }
+        retval = 0;
+    } else if(strcmp(field_name, get_hashed_password_path()) == 0) {
+        when_false_trace(is_password_storage_hashed(), exit, ERROR, "Password can only be store clear in the data model in this config");
+        p_to_fill->hashed_password = GET_CHAR(p_new_value_var, NULL);
+        p_to_fill->password = "";
         retval = 0;
     } else if(strcmp(field_name, "GroupParticipation") == 0) {
         retval = fill_userdata_groups(p_to_fill, p_new_value_var);
     } else if(strcmp(field_name, "Shell") == 0) {
         retval = fill_userdata_shell(p_to_fill, p_new_value_var);
-    } else if(strcmp(field_name, DM_HOMEDIRECTORY_PREFIX "HomeDirectory") == 0) {
+    } else if(strcmp(field_name, get_home_directory_path()) == 0) {
         retval = fill_userdata_homedir(p_to_fill, p_new_value_var);
     }
 
@@ -295,6 +404,7 @@ static void init_userdata(userdata_t* const to_init) {
 
     to_init->user_id = 0;
     to_init->username = NULL;
+    to_init->hashed_password = NULL;
     to_init->password = NULL;
     to_init->home_dir = NULL;
     to_init->shell_path = NULL;
@@ -350,6 +460,11 @@ void _sync_user_to_system(const char* const event_name,
         SAH_TRACEZ_ERROR(ME, "Failed to add User to system.");
     }
 
+    SAH_TRACEZ_ERROR(ME, "Update password in data model for %s.", userdata.username);
+    if(dm_update_user_password(userdata.username, userdata.password, userdata.hashed_password) != 0) {
+        SAH_TRACEZ_ERROR(ME, "Failed to update the data model.");
+    }
+
     clean_userdata(&userdata);
 
 exit:
@@ -385,7 +500,7 @@ exit:
 
 static inline bool userdata_is_empty(const userdata_t user_data) {
     SAH_TRACE_IN();
-    bool rv = user_data.password == NULL &&
+    bool rv = user_data.hashed_password == NULL &&
         user_data.home_dir == NULL &&
         user_data.shell_path == NULL &&
         user_data.all_group_ids.list == NULL;
@@ -414,8 +529,8 @@ void _edit_user_on_system(const char* const event_name,
                                       "%s",
                                       GET_CHAR(event_data, "path"));
 
-    userdata.user_id = GET_UINT32(amxd_object_get_param_value(p_user_object, "UserID"), NULL);
-    userdata.username = GET_CHAR(amxd_object_get_param_value(p_user_object, "Username"), NULL);
+    userdata.user_id = GET_UINT32(amxd_object_get_param_value(p_user_object, DM_USERID), NULL);
+    userdata.username = GET_CHAR(amxd_object_get_param_value(p_user_object, DM_USERNAME), NULL);
 
     p_parameters = amxc_var_constcast(amxc_htable_t, GETP_ARG(event_data, "parameters"));
     amxc_htable_for_each(hit, p_parameters) {
@@ -427,13 +542,14 @@ void _edit_user_on_system(const char* const event_name,
         }
     }
 
-    if(userdata_is_empty(userdata)) {
-        goto exit;
-    }
+    when_true_trace(userdata_is_empty(userdata), exit, ERROR, "User date is empty");
 
-    if(sysconf_edit_user(&userdata) != 0) {
-        SAH_TRACEZ_ERROR(ME, "Failed to edit User on system");
-    }
+    SAH_TRACEZ_INFO(ME, "Update sysconf for %s.", userdata.username);
+    when_false_trace(sysconf_edit_user(&userdata) == 0, exit, ERROR, "Failed to edit User on system");
+
+    SAH_TRACEZ_INFO(ME, "Update data model for %s.", userdata.username);
+    when_false_trace(dm_update_user_password(userdata.username, userdata.password, userdata.hashed_password) == 0,
+                     exit, ERROR, "Failed to update the data model");
 
 exit:
     clean_userdata(&userdata);

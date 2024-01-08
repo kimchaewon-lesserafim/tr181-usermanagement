@@ -66,6 +66,11 @@
 int test_setup(void** state);
 int test_teardown(void** state);
 
+int setup_hashed_password_storage(void** state);
+int teardown(void** state);
+
+int setup_clear_password_storage(void** state);
+
 void test_check_credential_null_username(void** state);
 void test_check_credential_empty_username(void** state);
 void test_check_credential_long_username(void** state);
@@ -76,9 +81,12 @@ void test_check_credential_long_password(void** state);
 void test_check_credential_nonexisting_user(void** state);
 
 void test_check_credential_wrong_password(void** state);
-
-void test_check_credential_not_allowed_user(void** state);
+void test_check_credential_wrong_hashed_password(void** state);
 
 void test_check_credential_allowed_user(void** state);
+void test_check_credential_allowed_user_hashed_password(void** state);
+
+void test_create_new_user(void** state);
+void test_create_new_user_with_hashed_password(void** state);
 
 #endif
