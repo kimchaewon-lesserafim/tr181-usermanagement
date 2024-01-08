@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.15.0 - 2024-01-08(17:18:21 +0000)
+
+### New
+
+- - Store user's password in data model in hashed form (SHA-512)
+
 ## Release v0.14.4 - 2024-01-04(12:39:19 +0000)
 
 ### Changes

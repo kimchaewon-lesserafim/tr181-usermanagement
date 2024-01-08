@@ -1,3 +1,9 @@
+tr181-usermanagement (0.15.0) unstable; urgency=medium
+
+  * - Store user's password in data model in hashed form (SHA-512)
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 08 Jan 2024 17:18:21 +0000
+
 tr181-usermanagement (0.14.4) unstable; urgency=medium
 
   * - Review UIDs/GIDs in usermanagement defaults and change starting UID
