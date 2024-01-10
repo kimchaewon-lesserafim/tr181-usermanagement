@@ -171,7 +171,7 @@
              * @version 1.0
              *
              */
-            %private %persistent string '${prefix_}HomeDirectory' = "/var" {
+            %persistent string '${prefix_}HomeDirectory' = "/var" {
                 on action validate call check_maximum_length 64;
                 on action validate call matches_regexp "^(\/[[:alnum:]_.\-]*)*$";
             }
