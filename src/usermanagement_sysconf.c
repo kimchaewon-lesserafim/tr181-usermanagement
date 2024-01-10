@@ -793,17 +793,8 @@ int32_t sysconf_add_user(const userdata_t* const user) {
         if(pw->pw_uid == user->user_id) {
             s_pw = getspnam(user->username);
             when_null_trace(s_pw, exit, ERROR, "User %s exists but it has no entry in %s", user->username, SHADOW_FILENAME);
-
-            if(STRING_EMPTY(s_pw->sp_pwdp) && !STRING_EMPTY(user->hashed_password)) {
-
-                SAH_TRACEZ_INFO(ME, "Edit User %s exists, editing entry", user->username);
-
-                rv = sysconf_action_user(user, EDIT);
-                goto exit;
-            } else {
-                SAH_TRACEZ_INFO(ME, "User %s exists but doesn't require an edit", user->username);
-                goto exit;
-            }
+            SAH_TRACEZ_INFO(ME, "Edit User %s exists, editing entry", user->username);
+            rv = sysconf_action_user(user, EDIT);
         } else {
             SAH_TRACEZ_ERROR(ME, "User %s exists but has a different uid (%u/%u)", user->username, pw->pw_uid, user->user_id);
             goto exit;
