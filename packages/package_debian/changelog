@@ -1,3 +1,9 @@
+tr181-usermanagement (0.15.1) unstable; urgency=medium
+
+  * - X_PRPL-COM_HomeDirectory must be public in DM
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 11 Jan 2024 09:51:13 +0000
+
 tr181-usermanagement (0.15.0) unstable; urgency=medium
 
   * - Store user's password in data model in hashed form (SHA-512)
