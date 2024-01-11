@@ -331,7 +331,7 @@ amxd_status_t _CreateNewUser(UNUSED amxd_object_t* object, UNUSED amxd_function_
     amxd_trans_set_cstring_t(&trans, DM_USERNAME, input_username);
 
     if(is_hashed) {
-        amxd_trans_set_cstring_t(&trans, DM_HASHEDPASSWD_NAME, input_password);
+        amxd_trans_set_cstring_t(&trans, get_hashed_password_path(), input_password);
     } else {
         amxd_trans_set_cstring_t(&trans, DM_PASSWD_NAME, input_password);
     }
