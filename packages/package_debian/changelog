@@ -1,3 +1,9 @@
+tr181-usermanagement (0.15.3) unstable; urgency=medium
+
+  * - Fix missing hashed password prefix in CreateNewUser api
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 11 Jan 2024 13:49:40 +0000
+
 tr181-usermanagement (0.15.2) unstable; urgency=medium
 
   * [CI] Disable uncrustify

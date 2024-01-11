@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.15.3 - 2024-01-11(13:49:39 +0000)
+
+### Fixes
+
+- - Fix missing hashed password prefix in CreateNewUser api
+
 ## Release v0.15.2 - 2024-01-11(12:12:23 +0000)
 
 ### Other
