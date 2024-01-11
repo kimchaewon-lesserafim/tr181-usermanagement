@@ -1,3 +1,9 @@
+tr181-usermanagement (0.15.2) unstable; urgency=medium
+
+  * [CI] Disable uncrustify
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 11 Jan 2024 12:12:24 +0000
+
 tr181-usermanagement (0.15.1) unstable; urgency=medium
 
   * - X_PRPL-COM_HomeDirectory must be public in DM

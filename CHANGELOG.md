@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.15.2 - 2024-01-11(12:12:23 +0000)
+
+### Other
+
+- [CI] Disable uncrustify
+
 ## Release v0.15.1 - 2024-01-11(09:51:12 +0000)
 
 ### Fixes
