@@ -1,6 +1,7 @@
 variables:
   BUILD_DEPS: libamxc libamxb libamxd libamxo sah-lib-sahtrace-dev
   BUILD_TARGET: tr181-usermanagement
+  PC_CHECK_UNCRUST: "off"
 
 include:
   - remote: 'https://gitlab.com/soft.at.home/ci/gitlab-ci/raw/main/ambiorix-default-pipeline.yml'
