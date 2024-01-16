@@ -1,4 +1,10 @@
 {
+    "Device.Users.Group.": {
+        "Order": 1,
+        "Param": "r--n",
+        "Obj": "r--n",
+        "InstantiatedObj": "r--n"
+    },
     "Device.Users.User.[StaticUser==0].": {
         "Order": 2,
         "Param": "r--n",
