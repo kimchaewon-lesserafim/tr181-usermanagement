@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.15.4 - 2024-01-17(08:35:46 +0000)
+
+### Other
+
+- - [ACL] Admin can read Device.Users.Group.
+
 ## Release v0.15.3 - 2024-01-11(13:49:39 +0000)
 
 ### Fixes

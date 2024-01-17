@@ -1,3 +1,9 @@
+tr181-usermanagement (0.15.4) unstable; urgency=medium
+
+  * - [ACL] Admin can read Device.Users.Group.
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 17 Jan 2024 08:35:46 +0000
+
 tr181-usermanagement (0.15.3) unstable; urgency=medium
 
   * - Fix missing hashed password prefix in CreateNewUser api
