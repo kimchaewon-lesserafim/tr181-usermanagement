@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.15.5 - 2024-01-18(13:46:34 +0000)
+
+### Changes
+
+- Issue HOP-5447 - The users defined in the ODL take priority over those in the system
+
 ## Release v0.15.4 - 2024-01-17(08:35:46 +0000)
 
 ### Other
