@@ -131,12 +131,18 @@ int test_setup_dummy_backend(UNUSED void** state) {
 int test_setup_dummy_backend_clear_password_storage(UNUSED void** state) {
     config.is_hashed_password_storage_enable = false;
     *state = (void*) &config;
+    printf("********************************************\n");
+    printf("*  config hashed password storage disable  *\n");
+    printf("********************************************\n");
     test_setup_dummy_backend(state);
     return 0;
 }
 
 int test_setup_dummy_backend_hashed_password_storage(UNUSED void** state) {
     config.is_hashed_password_storage_enable = true;
+    printf("********************************************\n");
+    printf("*  config hashed password storage enable  *\n");
+    printf("********************************************\n");
     *state = (void*) &config;
     test_setup_dummy_backend(state);
     return 0;

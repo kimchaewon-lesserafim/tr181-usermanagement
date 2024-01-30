@@ -284,7 +284,7 @@ void test_change_user_empty_password(UNUSED void** state) {
     edit_data.user_id = TESTUSER_ONE_ID;
     edit_data.username = TESTUSER_ONE_NAME;
     edit_data.password = NULL;
-    edit_data.hashed_password = "";
+    edit_data.hashed_password = PASSWORD_EMPTY_STR;
     edit_data.primary_group_id = 0;
     edit_data.all_group_ids.size = 0;
     edit_data.all_group_ids.list = NULL;
@@ -323,7 +323,7 @@ void test_change_user_empty_password(UNUSED void** state) {
     int passwd_hash_start = strlen(expected_shadow_prefix);
     int passwd_hash_len = amxc_string_text_length(passwd_hash_str);
     assert_int_equal(strncmp(last_line, expected_shadow_prefix, strlen(expected_shadow_prefix)), 0);
-    assert_string_equal(passwd_hash, "");
+    assert_string_equal(passwd_hash, PASSWORD_EMPTY_STR);
     assert_string_equal(last_line + passwd_hash_start + passwd_hash_len, expected_shadow_postfix);
 
     assert_int_equal(memcmp(orig_snapshot.m_shadow_snapshot.mp_buffer,

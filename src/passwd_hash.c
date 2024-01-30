@@ -107,7 +107,7 @@ const char* generate_password_hash(const char* const username, const char* const
 
     salt[0] = '\0';
 
-    when_str_empty_status(password, exit, hash = "");
+    when_str_empty_status(password, exit, hash = PASSWORD_EMPTY_STR);
     when_true(strcmp(password, PASSWD_INVALID_STR) == 0, exit);
     when_false(generate_salt(salt), exit);
 

@@ -98,6 +98,8 @@ void test_add_user_with_default_clear_password(void** state);
 
 void test_edit_user_password(void** state);
 
+void test_edit_user_password_empty(void** state);
+
 void test_edit_user_hashed_password(void** state);
 
 void test_add_group(void** state);

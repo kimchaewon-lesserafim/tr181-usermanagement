@@ -63,6 +63,7 @@
 #include "test_environment.h"
 #include "usermanagement_util.h"
 #include "dm_usermanagement.h"
+#include "passwd_hash.h"
 
 #define TESTUSER_GROUPID DEFAULT_GROUP_ID
 
@@ -109,13 +110,13 @@ static const user_dm_object_t test_user_dm_object = {
     .m_password = PASSWORD,
     .m_hashed_password = NULL,
     .m_group_participation = DEFAULT_GROUP_PATH,
-    .m_role_participation = "",
+    .m_role_participation = PASSWORD_EMPTY_STR,
     .m_shell = DEFAULT_SHELL_PATH,
     .m_homedir = "/",
     .m_enable = true,
     .m_static_user = false,
     .m_remote_access_capable = true,
-    .m_language = "",
+    .m_language = PASSWORD_EMPTY_STR,
 };
 
 static void dm_check_password(const char* username, const char* password_expected, const char* hashed_password_expected) {
@@ -149,14 +150,14 @@ void test_add_user_with_default_hashed_password(UNUSED void** state) {
     userdata_t expected_del_user = empty_user;
     user_dm_object_t user_dm_object = test_user_dm_object;
 
-    expected_test_user.password = "";
+    expected_test_user.password = PASSWORD_EMPTY_STR;
     if(config->is_hashed_password_storage_enable) {
         expected_test_user.hashed_password = HASHED_PASSWORD;
     } else {
-        expected_test_user.hashed_password = "";
+        expected_test_user.hashed_password = PASSWORD_EMPTY_STR;
     }
 
-    user_dm_object.m_password = "";
+    user_dm_object.m_password = PASSWORD_EMPTY_STR;
     if(config->is_hashed_password_storage_enable) {
         user_dm_object.m_hashed_password = HASHED_PASSWORD;
     } else {
@@ -179,9 +180,9 @@ void test_add_user_with_default_hashed_password(UNUSED void** state) {
     _sync_user_to_system("dm:instance-added", p_event_variant, NULL);
 
     if(config->is_hashed_password_storage_enable) {
-        dm_check_password(test_user.username, "", HASHED_PASSWORD);
+        dm_check_password(test_user.username, PASSWORD_EMPTY_STR, HASHED_PASSWORD);
     } else {
-        dm_check_password(test_user.username, "", "");
+        dm_check_password(test_user.username, PASSWORD_EMPTY_STR, PASSWORD_EMPTY_STR);
     }
 
     will_return(__wrap_sysconf_del_user, &expected_del_user);
@@ -206,7 +207,7 @@ void test_add_user_with_default_clear_password(UNUSED void** state) {
     expected_del_user.user_id = test_user.user_id;
 
     user_dm_object.m_password = PASSWORD;
-    user_dm_object.m_hashed_password = "";
+    user_dm_object.m_hashed_password = PASSWORD_EMPTY_STR;
 
     setup_default_dm(get_test_datamodel());
 
@@ -226,9 +227,9 @@ void test_add_user_with_default_clear_password(UNUSED void** state) {
     _sync_user_to_system("dm:instance-added", p_event_variant, NULL);
 
     if(config->is_hashed_password_storage_enable) {
-        dm_check_password(test_user.username, "", HASHED_PASSWORD);
+        dm_check_password(test_user.username, PASSWORD_EMPTY_STR, HASHED_PASSWORD);
     } else {
-        dm_check_password(test_user.username, PASSWORD, "");
+        dm_check_password(test_user.username, PASSWORD, PASSWORD_EMPTY_STR);
     }
 
     will_return(__wrap_sysconf_del_user, &expected_del_user);
@@ -252,11 +253,11 @@ void test_edit_user_password(UNUSED void** state) {
     setup_default_dm(get_test_datamodel());
 
     if(config->is_hashed_password_storage_enable) {
-        edited_user_dm_object.m_password = "";
+        edited_user_dm_object.m_password = PASSWORD_EMPTY_STR;
         edited_user_dm_object.m_hashed_password = HASHED_PASSWORD;
     } else {
         edited_user_dm_object.m_password = PASSWORD;
-        edited_user_dm_object.m_hashed_password = "";
+        edited_user_dm_object.m_hashed_password = PASSWORD_EMPTY_STR;
     }
 
     edited_user.user_id = test_user.user_id;
@@ -290,9 +291,71 @@ void test_edit_user_password(UNUSED void** state) {
     _edit_user_on_system("dm:object-changed", p_event_variant, NULL);
 
     if(config->is_hashed_password_storage_enable) {
-        dm_check_password(test_user.username, "", NEW_HASHED_PASSWORD);
+        dm_check_password(test_user.username, PASSWORD_EMPTY_STR, NEW_HASHED_PASSWORD);
     } else {
-        dm_check_password(test_user.username, NEW_PASSWORD, "");
+        dm_check_password(test_user.username, NEW_PASSWORD, PASSWORD_EMPTY_STR);
+    }
+
+    amxc_var_delete(&p_event_variant);
+
+    amxd_object_delete(&p_user_dm_obj);
+
+    teardown_default_dm();
+}
+
+
+void test_edit_user_password_empty(UNUSED void** state) {
+    test_config_t* config = ((test_config_t*) (*state));
+    userdata_t edited_user;
+    userdata_t expected_user;
+    user_dm_object_t edited_user_dm_object = test_user_dm_object;
+    amxd_object_t* p_user_dm_obj = NULL;
+
+    setup_default_dm(get_test_datamodel());
+
+    if(config->is_hashed_password_storage_enable) {
+        edited_user_dm_object.m_password = PASSWORD_EMPTY_STR;
+        edited_user_dm_object.m_hashed_password = PASSWORD_EMPTY_STR;
+    } else {
+        edited_user_dm_object.m_password = PASSWORD_EMPTY_STR;
+        edited_user_dm_object.m_hashed_password = PASSWORD_EMPTY_STR;
+    }
+
+    edited_user.user_id = test_user.user_id;
+    edited_user.username = test_user.username;
+    edited_user.home_dir = NULL;
+    edited_user.shell_path = NULL;
+    edited_user.primary_group_id = 0;
+    edited_user.all_group_ids.size = 0;
+    edited_user.all_group_ids.list = NULL;
+
+    edited_user.hashed_password = NULL;
+    edited_user.password = PASSWORD_EMPTY_STR;
+
+    expected_user = edited_user;
+
+    if(config->is_hashed_password_storage_enable) {
+        expected_user.hashed_password = PASSWORD_LOCKED_STR;
+    } else {
+        expected_user.hashed_password = PASSWORD_EMPTY_STR;
+    }
+
+    add_user_to_dm(get_test_datamodel(), &edited_user_dm_object, &p_user_dm_obj);
+    amxc_var_t* p_event_variant = convert_user_to_amxc_var_edit_string(&test_user_dm_object,
+                                                                       "Password",
+                                                                       PASSWORD,
+                                                                       PASSWORD_EMPTY_STR);
+
+    will_return_always(__wrap_is_password_storage_hashed, config->is_hashed_password_storage_enable);
+    will_return(__wrap_sysconf_edit_user, &expected_user);
+    will_return(__wrap_sysconf_edit_user, 0);
+
+    _edit_user_on_system("dm:object-changed", p_event_variant, NULL);
+
+    if(config->is_hashed_password_storage_enable) {
+        dm_check_password(test_user.username, PASSWORD_EMPTY_STR, PASSWORD_LOCKED_STR);
+    } else {
+        dm_check_password(test_user.username, PASSWORD_EMPTY_STR, PASSWORD_EMPTY_STR);
     }
 
     amxc_var_delete(&p_event_variant);

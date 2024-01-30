@@ -116,13 +116,13 @@ static int32_t dm_update_user_password(const char* username, const char* input_c
         if(!STRING_EMPTY(current_password)) {
             SAH_TRACEZ_INFO(ME, "Clean stored password for user %s, password = \"\"", username);
             amxc_var_init(&password);
-            amxc_var_set(cstring_t, &password, "");
+            amxc_var_set(cstring_t, &password, PASSWORD_EMPTY_STR);
             amxd_param_set_value(password_param, &password);
             amxc_var_clean(&password);
         }
 
         if(!STRING_EMPTY(input_hashed_password) && (strcmp(input_clear_password, PASSWORD_LOCKED_STR) == 0)) {
-            password_hashed = "";
+            password_hashed = PASSWORD_EMPTY_STR;
         } else {
             password_hashed = input_hashed_password;
         }
@@ -364,14 +364,18 @@ static int32_t fill_userdata_edit(userdata_t* p_to_fill,
             p_to_fill->password = password;
             p_to_fill->hashed_password = generate_password_hash(p_to_fill->username, password);
         } else {
-            p_to_fill->password = "";
-            p_to_fill->hashed_password = PASSWORD_LOCKED_STR;
+            p_to_fill->password = PASSWORD_EMPTY_STR;
+            if(is_password_storage_hashed()) {
+                p_to_fill->hashed_password = PASSWORD_LOCKED_STR;
+            } else {
+                p_to_fill->hashed_password = PASSWORD_EMPTY_STR;
+            }
         }
         retval = 0;
     } else if(strcmp(field_name, get_hashed_password_path()) == 0) {
         when_false_trace(is_password_storage_hashed(), exit, ERROR, "Password can only be store clear in the data model in this config");
         p_to_fill->hashed_password = GET_CHAR(p_new_value_var, NULL);
-        p_to_fill->password = "";
+        p_to_fill->password = PASSWORD_EMPTY_STR;
         retval = 0;
     } else if(strcmp(field_name, "GroupParticipation") == 0) {
         retval = fill_userdata_groups(p_to_fill, p_new_value_var);

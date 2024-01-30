@@ -74,6 +74,7 @@ extern "C" {
 #define PASSWORD_HASH_ALGO_STR "6"
 #endif
 
+#define PASSWORD_EMPTY_STR ""
 #define PASSWORD_LOCKED_STR "*"
 #define PASSWD_INVALID_STR "\x7f"
 

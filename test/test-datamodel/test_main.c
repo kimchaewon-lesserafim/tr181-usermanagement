@@ -88,18 +88,18 @@ int main(void) {
         cmocka_unit_test(test_check_update_id)
     };
 
-
     const struct CMUnitTest tests_user[] = {
         cmocka_unit_test_setup_teardown(test_add_user_with_default_hashed_password, test_setup_plugin, test_teardown_plugin),
         cmocka_unit_test_setup_teardown(test_add_user_with_default_clear_password, test_setup_plugin, test_teardown_plugin),
         cmocka_unit_test_setup_teardown(test_edit_user_homedir, test_setup_plugin, test_teardown_plugin),
         cmocka_unit_test_setup_teardown(test_edit_user_shell, test_setup_plugin, test_teardown_plugin),
         cmocka_unit_test_setup_teardown(test_edit_user_password, test_setup_plugin, test_teardown_plugin),
+        cmocka_unit_test_setup_teardown(test_edit_user_password_empty, test_setup_plugin, test_teardown_plugin),
         cmocka_unit_test_setup_teardown(test_edit_user_hashed_password, test_setup_plugin, test_teardown_plugin),
     };
 
     status = cmocka_run_group_tests_name("test usermanagement", tests, test_setup_dummy_backend, test_teardown_dummy_backend);
-    status = cmocka_run_group_tests_name("test usermanagement group", tests_group, test_setup_dummy_backend, test_teardown_dummy_backend);
+    status += cmocka_run_group_tests_name("test usermanagement group", tests_group, test_setup_dummy_backend, test_teardown_dummy_backend);
     status += cmocka_run_group_tests_name("test usermanagement: clear password storage", tests_user, test_setup_dummy_backend_clear_password_storage, test_teardown_dummy_backend);
     status += cmocka_run_group_tests_name("test usermanagement: hashed password storage", tests_user, test_setup_dummy_backend_hashed_password_storage, test_teardown_dummy_backend);
 
