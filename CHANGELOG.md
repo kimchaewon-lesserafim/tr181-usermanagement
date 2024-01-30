@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.15.6 - 2024-01-30(13:13:55 +0000)
+
+### Fixes
+
+- - [tr181-usermanagement] Allow empty password when password isn't stored hashed in the data model
+
 ## Release v0.15.5 - 2024-01-18(13:46:34 +0000)
 
 ### Changes
