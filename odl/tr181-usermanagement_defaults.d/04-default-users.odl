@@ -72,17 +72,6 @@
             parameter StaticUser=true;
             parameter '${prefix_}HomeDirectory'="/home/lighttpd";
         }
-        instance add(0, "admin-user", Username="admin", UserID="${starting_uid}") {
-            parameter Enable=true;
-            parameter Password="${admin_pwd}" {
-                    userflags %usersetting;
-                }
-            parameter GroupParticipation="Users.Group.nogroup-group.";
-            parameter RoleParticipation="Users.Role.admin-role.";
-            parameter StaticUser=true;
-            parameter Shell="Users.SupportedShell.false-shell.";
-            parameter '${prefix_}HomeDirectory'="/var";
-        }
         instance add(0, "tr181_app-user", Username="tr181_app", UserID=10) {
             parameter Enable=true;
             parameter Password="";
