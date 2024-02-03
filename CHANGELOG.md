@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.15.7 - 2024-02-03(07:51:39 +0000)
+
+### Fixes
+
+- [TR181-Users] RemoteAccessCapable is deprecated
+
 ## Release v0.15.6 - 2024-01-30(13:13:55 +0000)
 
 ### Fixes
