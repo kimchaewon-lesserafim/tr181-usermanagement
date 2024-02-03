@@ -115,7 +115,6 @@ static const user_dm_object_t test_user_dm_object = {
     .m_homedir = "/",
     .m_enable = true,
     .m_static_user = false,
-    .m_remote_access_capable = true,
     .m_language = PASSWORD_EMPTY_STR,
 };
 

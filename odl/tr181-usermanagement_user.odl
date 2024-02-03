@@ -53,14 +53,6 @@
             %persistent uint32 UserID;
 
             /**
-             * Allows this user to remotely access the UserInterface via the
-             * mechanism defined in UserInterface.RemoteAccess
-             *
-             * @version 1.0
-             */
-            %persistent bool RemoteAccessCapable = false;
-
-            /**
              * Name of the current user. MUST NOT be an empty string for an enabled entry.
              *
              * @version 1.0

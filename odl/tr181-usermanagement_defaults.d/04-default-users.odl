@@ -2,7 +2,6 @@
     object Users.User {
         instance add(0, "root-user", Username="root", UserID=0) {
             parameter Enable=true;
-            parameter RemoteAccessCapable=true;
             parameter Password="sah";
             parameter GroupParticipation="Users.Group.root-group.";
             parameter RoleParticipation="Users.Role.admin-role.";
@@ -12,7 +11,6 @@
         }
         instance add(0, "daemon-user", Username="daemon", UserID=1) {
             parameter Enable=true;
-            parameter RemoteAccessCapable=false;
             parameter Password="";
             parameter GroupParticipation="Users.Group.daemon-group.";
             parameter StaticUser=true;
@@ -21,7 +19,6 @@
         }
         instance add(0, "ftp-user", Username="ftp", UserID=2) {
             parameter Enable=true;
-            parameter RemoteAccessCapable=false;
             parameter Password="";
             parameter GroupParticipation="Users.Group.ftp-group.";
             parameter StaticUser=true;
@@ -30,7 +27,6 @@
         }
         instance add(0, "network-user", Username="network", UserID=3) {
             parameter Enable=true;
-            parameter RemoteAccessCapable=false;
             parameter Password="";
             parameter GroupParticipation="Users.Group.network-group.";
             parameter StaticUser=true;
@@ -39,7 +35,6 @@
         }
         instance add(0, "nobody-user", Username="nobody", UserID=65534) {
             parameter Enable=true;
-            parameter RemoteAccessCapable=false;
             parameter Password="";
             parameter GroupParticipation="Users.Group.nogroup-group.";
             parameter StaticUser=true;
@@ -48,7 +43,6 @@
         }
         instance add(0, "chrony-user", Username="chrony", UserID=100) {
             parameter Enable=true;
-            parameter RemoteAccessCapable=false;
             parameter Password="";
             parameter GroupParticipation="Users.Group.chrony-group.";
             parameter StaticUser=true;
@@ -57,7 +51,6 @@
         }
         instance add(0, "dnsmasq-user", Username="dnsmasq", UserID=101) {
             parameter Enable=true;
-            parameter RemoteAccessCapable=false;
             parameter Password="";
             parameter GroupParticipation="Users.Group.dnsmasq-group.";
             parameter StaticUser=true;
@@ -66,7 +59,6 @@
         }
         instance add(0, "mosquitto-user", Username="mosquitto", UserID=102) {
             parameter Enable=true;
-            parameter RemoteAccessCapable=false;
             parameter Password="";
             parameter GroupParticipation="Users.Group.mosquitto-group.";
             parameter StaticUser=true;
@@ -75,7 +67,6 @@
         }
         instance add(0, "lighttpd-user", Username="lighttpd", UserID=103) {
             parameter Enable=true;
-            parameter RemoteAccessCapable=false;
             parameter Password="";
             parameter GroupParticipation="Users.Group.lighttpd-group.";
             parameter StaticUser=true;
@@ -83,7 +74,6 @@
         }
         instance add(0, "admin-user", Username="admin", UserID="${starting_uid}") {
             parameter Enable=true;
-            parameter RemoteAccessCapable=false;
             parameter Password="${admin_pwd}" {
                     userflags %usersetting;
                 }
@@ -95,7 +85,6 @@
         }
         instance add(0, "tr181_app-user", Username="tr181_app", UserID=10) {
             parameter Enable=true;
-            parameter RemoteAccessCapable=true;
             parameter Password="";
             parameter GroupParticipation="Users.Group.tr181_app-group.";
             parameter RoleParticipation="Users.Role.admin-role.";

@@ -83,7 +83,6 @@ typedef struct _user_dm_object_t {
     const char* m_alias;
     bool m_enable;
     uint32_t m_user_id;
-    bool m_remote_access_capable;
     const char* m_username;
     char* m_password;
     char* m_hashed_password;
