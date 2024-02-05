@@ -5,24 +5,25 @@
         "Obj": "r--n",
         "InstantiatedObj": "r--n"
     },
+    "Device.Users.User.": {
+        "Order": 1,
+        "Param": "-w-n",
+        "Obj": "-w-n"
+    },
     "Device.Users.User.[StaticUser==0].": {
         "Order": 2,
-        "Param": "r--n",
-        "Obj": "r--n",
-        "InstantiatedObj": "rw-n",
-        "CommandEvent": "----"
-    },
-    "Device.Users.User.[StaticUser==0].Password": {
-        "Order": 3,
         "Param": "rw-n",
-        "Obj": "r--n"
+        "Obj": "rw-n",
+        "InstantiatedObj": "rw-n"
+    },
+    "Device.Users.User.[StaticUser==1].": {
+        "Order": 2
     },
     "Device.Users.User.[Username=='admin'].": {
-        "Order": 2,
+        "Order": 3,
         "Param": "r--n",
         "Obj": "r--n",
-        "InstantiatedObj": "rw-n",
-        "CommandEvent": "----"
+        "InstantiatedObj": "rw-n"
     },
     "Device.Users.User.[Username=='admin'].Password": {
         "Order": 3,
