@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.16.0 - 2024-02-09(14:24:47 +0000)
+
+### New
+
+- - Split ODL defaults for users (system and logical)
+
 ## Release v0.15.7 - 2024-02-03(07:51:39 +0000)
 
 ### Fixes
