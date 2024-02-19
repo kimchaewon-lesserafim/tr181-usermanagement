@@ -69,5 +69,13 @@
             parameter Enable = true;
             parameter StaticGroup = true;
         }
+        instance add(0, "ssh-group", Groupname="ssh_lan", GroupID=104) {
+            parameter Enable = true;
+            parameter StaticGroup = true;
+        }
+        instance add(0, "ssh-group", Groupname="ssh_wan", GroupID=105) {
+            parameter Enable = true;
+            parameter StaticGroup = true;
+        }
     }
 }

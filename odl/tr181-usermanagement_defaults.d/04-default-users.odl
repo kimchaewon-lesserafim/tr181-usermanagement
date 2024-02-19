@@ -3,8 +3,8 @@
         instance add(0, "root-user", Username="root", UserID=0) {
             parameter Enable=true;
             parameter Password="sah";
-            parameter GroupParticipation="Users.Group.root-group.";
-            parameter RoleParticipation="Users.Role.admin-role.";
+            parameter GroupParticipation="Device.Users.Group.root-group.";
+            parameter RoleParticipation="Device.Users.Role.admin-role.";
             parameter StaticUser=true;
             parameter Shell="Users.SupportedShell.ash-shell.";
             parameter '${prefix_}HomeDirectory'="/root";
@@ -12,63 +12,63 @@
         instance add(0, "daemon-user", Username="daemon", UserID=1) {
             parameter Enable=true;
             parameter Password="";
-            parameter GroupParticipation="Users.Group.daemon-group.";
+            parameter GroupParticipation="Device.Users.Group.daemon-group.";
             parameter StaticUser=true;
-            parameter Shell="Users.SupportedShell.false-shell.";
+            parameter Shell="Device.Users.SupportedShell.false-shell.";
             parameter '${prefix_}HomeDirectory'="/var";
         }
         instance add(0, "ftp-user", Username="ftp", UserID=2) {
             parameter Enable=true;
             parameter Password="";
-            parameter GroupParticipation="Users.Group.ftp-group.";
+            parameter GroupParticipation="Device.Users.Group.ftp-group.";
             parameter StaticUser=true;
-            parameter Shell="Users.SupportedShell.false-shell.";
+            parameter Shell="Device.Users.SupportedShell.false-shell.";
             parameter '${prefix_}HomeDirectory'="/home/ftp";
         }
         instance add(0, "network-user", Username="network", UserID=3) {
             parameter Enable=true;
             parameter Password="";
-            parameter GroupParticipation="Users.Group.network-group.";
+            parameter GroupParticipation="Device.Users.Group.network-group.";
             parameter StaticUser=true;
-            parameter Shell="Users.SupportedShell.false-shell.";
+            parameter Shell="Device.Users.SupportedShell.false-shell.";
             parameter '${prefix_}HomeDirectory'="/var";
         }
         instance add(0, "nobody-user", Username="nobody", UserID=65534) {
             parameter Enable=true;
             parameter Password="";
-            parameter GroupParticipation="Users.Group.nogroup-group.";
+            parameter GroupParticipation="Device.Users.Group.nogroup-group.";
             parameter StaticUser=true;
-            parameter Shell="Users.SupportedShell.false-shell.";
+            parameter Shell="Device.Users.SupportedShell.false-shell.";
             parameter '${prefix_}HomeDirectory'="/var";
         }
         instance add(0, "chrony-user", Username="chrony", UserID=100) {
             parameter Enable=true;
             parameter Password="";
-            parameter GroupParticipation="Users.Group.chrony-group.";
+            parameter GroupParticipation="Device.Users.Group.chrony-group.";
             parameter StaticUser=true;
-            parameter Shell="Users.SupportedShell.false-shell.";
+            parameter Shell="Device.Users.SupportedShell.false-shell.";
             parameter '${prefix_}HomeDirectory'="/var/run/chrony";
         }
         instance add(0, "dnsmasq-user", Username="dnsmasq", UserID=101) {
             parameter Enable=true;
             parameter Password="";
-            parameter GroupParticipation="Users.Group.dnsmasq-group.";
+            parameter GroupParticipation="Device.Users.Group.dnsmasq-group.";
             parameter StaticUser=true;
-            parameter Shell="Users.SupportedShell.false-shell.";
+            parameter Shell="Device.Users.SupportedShell.false-shell.";
             parameter '${prefix_}HomeDirectory'="/var/run/dnsmasq";
         }
         instance add(0, "mosquitto-user", Username="mosquitto", UserID=102) {
             parameter Enable=true;
             parameter Password="";
-            parameter GroupParticipation="Users.Group.mosquitto-group.";
+            parameter GroupParticipation="Device.Users.Group.mosquitto-group.";
             parameter StaticUser=true;
-            parameter Shell="Users.SupportedShell.false-shell.";
+            parameter Shell="Device.Users.SupportedShell.false-shell.";
             parameter '${prefix_}HomeDirectory'="/var/run/mosquitto";
         }
         instance add(0, "lighttpd-user", Username="lighttpd", UserID=103) {
             parameter Enable=true;
             parameter Password="";
-            parameter GroupParticipation="Users.Group.lighttpd-group.";
+            parameter GroupParticipation="Device.Users.Group.lighttpd-group.";
             parameter StaticUser=true;
             parameter '${prefix_}HomeDirectory'="/home/lighttpd";
         }
@@ -76,10 +76,26 @@
             parameter Enable=true;
             parameter Password="";
             parameter GroupParticipation="Users.Group.tr181_app-group.";
-            parameter RoleParticipation="Users.Role.admin-role.";
+            parameter RoleParticipation="Device.Users.Role.admin-role.";
             parameter StaticUser=true;
-            parameter Shell="Users.SupportedShell.ash-shell.";
+            parameter Shell="Device.Users.SupportedShell.ash-shell.";
             parameter '${prefix_}HomeDirectory'="/var";
+        }
+        instance add(0, "ssh_lan-user", Username="ssh_lan", UserID=104) {
+            parameter Enable=true;
+            parameter Password="sah";
+            parameter GroupParticipation="Device.Users.Group.ssh_lan-group.";
+            parameter StaticUser=true;
+            parameter Shell="Device.Users.SupportedShell.ash-shell.";
+            parameter '${prefix_}HomeDirectory'="/home/ssh_lan";
+        }
+        instance add(0, "ssh_wan-user", Username="ssh_wan", UserID=105) {
+            parameter Enable=true;
+            parameter Password="sah";
+            parameter GroupParticipation="Device.Users.Group.ssh_wan-group.";
+            parameter StaticUser=true;
+            parameter Shell="Device.Users.SupportedShell.ash-shell.";
+            parameter '${prefix_}HomeDirectory'="/home/ssh_wan";
         }
     }
 }
