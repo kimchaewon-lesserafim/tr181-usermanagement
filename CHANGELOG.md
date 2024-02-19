@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.16.1 - 2024-02-19(07:46:47 +0000)
+
+### Other
+
+- [tr181-Users][SSH] Add internal API to change password for ssh user SSH on prpl the Router
+
 ## Release v0.16.0 - 2024-02-09(14:24:47 +0000)
 
 ### New

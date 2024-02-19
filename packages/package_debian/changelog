@@ -1,3 +1,9 @@
+tr181-usermanagement (0.16.1) unstable; urgency=medium
+
+  * [tr181-Users][SSH] Add internal API to change password for ssh user SSH on prpl the Router
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 19 Feb 2024 07:46:47 +0000
+
 tr181-usermanagement (0.16.0) unstable; urgency=medium
 
   * - Split ODL defaults for users (system and logical)
