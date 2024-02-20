@@ -69,11 +69,11 @@
             parameter Enable = true;
             parameter StaticGroup = true;
         }
-        instance add(0, "ssh-group", Groupname="ssh_lan", GroupID=104) {
+        instance add(0, "ssh_lan-group", Groupname="ssh_lan", GroupID=200) {
             parameter Enable = true;
             parameter StaticGroup = true;
         }
-        instance add(0, "ssh-group", Groupname="ssh_wan", GroupID=105) {
+        instance add(0, "ssh_wan-group", Groupname="ssh_wan", GroupID=201) {
             parameter Enable = true;
             parameter StaticGroup = true;
         }
