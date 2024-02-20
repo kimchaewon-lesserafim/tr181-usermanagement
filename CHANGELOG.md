@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.17.0 - 2024-02-20(10:27:31 +0000)
+
+### New
+
+- - Create ssh_wan/lan groups and users in default odl
+
 ## Release v0.16.1 - 2024-02-19(07:46:47 +0000)
 
 ### Other
