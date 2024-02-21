@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.17.1 - 2024-02-21(11:34:09 +0000)
+
+### Fixes
+
+- - [ACL] Rework admin acl logic / admin should be able to create non static users
+
 ## Release v0.17.0 - 2024-02-20(10:27:31 +0000)
 
 ### New

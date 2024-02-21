@@ -1,3 +1,9 @@
+tr181-usermanagement (0.17.1) unstable; urgency=medium
+
+  * - [ACL] Rework admin acl logic / admin should be able to create non static users
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 21 Feb 2024 11:34:09 +0000
+
 tr181-usermanagement (0.17.0) unstable; urgency=medium
 
   * - Create ssh_wan/lan groups and users in default odl
