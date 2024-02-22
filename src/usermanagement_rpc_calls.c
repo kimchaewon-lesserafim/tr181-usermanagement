@@ -338,7 +338,8 @@ amxd_status_t _CreateNewUser(UNUSED amxd_object_t* object, UNUSED amxd_function_
 
     amxd_trans_set_cstring_t(&trans, "RoleParticipation", "Users.Role.guest-role."); // webui-role as placeholder
     amxd_trans_set_bool(&trans, "StaticUser", false);
-    amxd_trans_set_cstring_t(&trans, "Shell", "Users.SupportedShell.false-shell.");
+    amxd_trans_set_cstring_t(&trans, "GroupParticipation", DM_USER_GROUP_PARTICIPATION_DEFAULT);
+    amxd_trans_set_cstring_t(&trans, "Shell", DM_USER_SUPPORTED_SHELL_DEFAULT);
     ret_status = amxd_trans_apply(&trans, usermanagement_get_dm());
     SAH_TRACEZ_NOTICE(ME, "CreateNewUser: ret status: %d", ret_status);
     ret_status = (ret_status == amxd_status_ok) ? amxd_status_ok : amxd_status_unknown_error; // hide error rv for security purpose

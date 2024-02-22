@@ -86,11 +86,92 @@
                        expected, \
                        got);
 
-static int32_t dm_update_user_password(const char* username, const char* input_clear_password, const char* input_hashed_password) {
-    SAH_TRACE_IN();
 
+static amxd_object_t* dm_get_user_instance(const char* username) {
     amxd_object_t* users = NULL;
     amxd_object_t* user = NULL;
+
+    when_null(username, exit);
+    users = amxd_dm_findf(usermanagement_get_dm(), "Users.User.");
+    when_null_trace(users, exit, INFO, "Users object is NULL");
+    user = amxd_object_findf(users, "[" "Username" " == '%s']", username);
+    when_null_trace(user, exit, INFO, "Failed to find user with Username = %s", username);
+exit:
+    return user;
+}
+
+static amxd_object_t* dm_get_group_instance(const char* groupname) {
+    amxd_object_t* groups = NULL;
+    amxd_object_t* group = NULL;
+
+    when_null(groupname, exit);
+    groups = amxd_dm_findf(usermanagement_get_dm(), "Users.Group.");
+    when_null_trace(groups, exit, INFO, "Group object is NULL");
+    group = amxd_object_findf(groups, "[" "Groupname" " == '%s']", groupname);
+    when_null_trace(group, exit, INFO, "Failed to find user with Groupname = %s", groupname);
+exit:
+    return group;
+}
+
+static uint32_t get_group_gid(const char* group_path, amxd_status_t* status) {
+    const char* path = STRING_EMPTY(group_path) ? DM_USER_GROUP_PARTICIPATION_DEFAULT:group_path;
+    amxd_object_t* group_object = amxd_object_findf(usermanagement_get_root(), "%s", path);
+    uint32_t id = amxd_object_get_value(uint32_t, group_object, "GroupID", status);
+    return id;
+}
+
+static void dm_overload_group_empty_fields(amxd_object_t* p_object, UNUSED const char* name) {
+    SAH_TRACE_IN();
+    amxd_param_t* groups_param = NULL;
+    amxc_var_t group;
+
+    amxc_var_init(&group);
+    groups_param = amxd_object_get_param_def(p_object, DM_GROUP_PARTICIPATION_NAME);
+    when_null_trace(groups_param, exit, ERROR, "User %s group pariticpation is NULL", name);
+    SAH_TRACEZ_INFO(ME, "Overload group with %s for %s.", DM_USER_GROUP_PARTICIPATION_DEFAULT, name);
+    amxc_var_set(csv_string_t, &group, DM_USER_GROUP_PARTICIPATION_DEFAULT);
+    amxd_param_set_value(groups_param, &group);
+exit:
+    amxc_var_clean(&group);
+    SAH_TRACE_OUT();
+}
+
+static void dm_overload_role_empty_fields(amxd_object_t* p_object, UNUSED const char* name) {
+    SAH_TRACE_IN();
+    amxc_var_t role;
+    amxc_var_init(&role);
+    amxd_param_t* roles_param = amxd_object_get_param_def(p_object, DM_ROLE_PARTICIPATION_NAME);
+
+    when_null_trace(roles_param, exit, ERROR, "User %s role pariticpation is NULL", name);
+    SAH_TRACEZ_INFO(ME, "Overload role with %s for %s.", DM_USER_ROLE_PARTICIPATION_DEFAULT, name);
+    amxc_var_set(csv_string_t, &role, DM_USER_ROLE_PARTICIPATION_DEFAULT);
+    amxd_param_set_value(roles_param, &role);
+exit:
+    amxc_var_clean(&role);
+    SAH_TRACE_OUT();
+}
+
+static void dm_overload_group_fields_if_needed(amxd_object_t* p_group_object, const groupdata_t* goupdata) {
+    if(STRING_EMPTY(goupdata->role_paths)) {
+        dm_overload_role_empty_fields(p_group_object, goupdata->groupname);
+    }
+}
+
+static void dm_overload_user_fields_if_needed(amxd_object_t* p_user_object, const userdata_t* userdata) {
+    amxd_status_t status = amxd_status_ok;
+    uint32_t gid = get_group_gid(DM_USER_GROUP_PARTICIPATION_DEFAULT, &status);
+
+    if((status == amxd_status_ok) && (userdata->all_group_ids.size == 1) && (userdata->all_group_ids.list[0] == gid)) {
+        dm_overload_group_empty_fields(p_user_object, userdata->username);
+    }
+
+    if(STRING_EMPTY(userdata->role_paths)) {
+        dm_overload_role_empty_fields(p_user_object, userdata->username);
+    }
+}
+
+static int32_t dm_update_user_password(const amxd_object_t* p_user_object, UNUSED const char* username, const char* input_clear_password, const char* input_hashed_password) {
+    SAH_TRACE_IN();
     amxc_var_t password;
     amxc_var_t hashed_password;
     const char* password_hashed = NULL;
@@ -99,17 +180,10 @@ static int32_t dm_update_user_password(const char* username, const char* input_c
     const char* current_password = NULL;
     int32_t retval = -1;
 
-    users = amxd_dm_findf(usermanagement_get_dm(), "Users.User.");
-    when_null_trace(users, exit, INFO, "Users object is NULL");
-
-    user = amxd_object_findf(users, "[" "Username" " == '%s']", username);
-    when_null_trace(user, exit_silently, INFO, "Failed to find user with Username = %s", username);
-
-    password_param = amxd_object_get_param_def(user, DM_PASSWD_NAME);
+    password_param = amxd_object_get_param_def(p_user_object, DM_PASSWD_NAME);
     when_null_trace(password_param, exit, ERROR, "User %s Password is NULL", username);
     current_password = amxc_var_get_const_cstring_t(&password_param->value);
-
-    hashed_password_param = amxd_object_get_param_def(user, get_hashed_password_path());
+    hashed_password_param = amxd_object_get_param_def(p_user_object, get_hashed_password_path());
     when_null_trace(hashed_password_param, exit, ERROR, "User %s %s is NULL", get_hashed_password_path(), username);
 
     if(is_password_storage_hashed()) {
@@ -140,8 +214,6 @@ static int32_t dm_update_user_password(const char* username, const char* input_c
         amxc_var_clean(&password);
     }
 
-exit_silently:
-    // this use case appears when default user in /etc/passwd and shadow isn't defined in default user odl
     retval = 0;
 exit:
     SAH_TRACE_OUT();
@@ -187,49 +259,51 @@ exit:
 static int32_t fill_userdata_groups(userdata_t* const p_to_fill,
                                     const amxc_var_t* const group_path_csvlist) {
     SAH_TRACE_IN();
-    int32_t retval = -1;
-    amxd_object_t* p_root_object = usermanagement_get_root();
-    amxc_llist_t* p_user_groups = amxc_var_dyncast(amxc_llist_t, group_path_csvlist);
     size_t i = 0;
+    uint32_t gid;
+    int32_t retval = -1;
+    amxd_status_t status = amxd_status_ok;
+    amxc_var_t* no_group_variant = NULL;
+    amxc_llist_t* p_user_groups = amxc_var_dyncast(amxc_llist_t, group_path_csvlist);
 
     when_null_trace(p_to_fill, exit, ERROR, "No userdata provided");
 
     free(p_to_fill->all_group_ids.list);
+    p_to_fill->all_group_ids.list = NULL;
+
+    if(amxc_llist_is_empty(p_user_groups)) {
+        SAH_TRACEZ_INFO(ME, "GroupParticipation of User contains no valid Groups, force nogroup-group");
+        when_failed(amxc_var_new(&no_group_variant), exit);
+        when_failed(amxc_var_set_type(no_group_variant, AMXC_VAR_ID_CSTRING), exit);
+        when_failed(amxc_var_set(cstring_t, no_group_variant, DM_USER_GROUP_PARTICIPATION_DEFAULT), exit);
+        when_failed(amxc_llist_append(p_user_groups, &no_group_variant->lit), exit);
+    }
+
     p_to_fill->all_group_ids.list = (gid_t*) calloc(amxc_llist_size(p_user_groups), sizeof(gid_t));
+    when_null_oom(p_to_fill->all_group_ids.list, exit, "all_group_ids.list");
 
     amxc_llist_iterate(it, p_user_groups) {
-        amxd_status_t status = amxd_status_ok;
         const amxc_var_t* const group_path_variant = amxc_var_from_llist_it(it);
-        amxd_object_t* const group_object = amxd_object_findf(p_root_object,
-                                                              "%s",
-                                                              GET_CHAR(group_path_variant,
-                                                                       NULL));
-        uint32_t new_gid = amxd_object_get_value(uint32_t,
-                                                 group_object,
-                                                 "GroupID",
-                                                 &status);
-
+        gid = get_group_gid(GET_CHAR(group_path_variant, NULL), &status);
         if(status != amxd_status_ok) {
             SAH_TRACEZ_WARNING(ME, "Failed to fetch ID of Group from datamodel");
             continue;
         }
-
-        p_to_fill->all_group_ids.list[i] = new_gid;
-
+        p_to_fill->all_group_ids.list[i] = gid;
         i++;
     }
-
-    when_true_trace(i == 0, exit, ERROR, "GroupParticipation of User contains no valid Groups");
 
     p_to_fill->all_group_ids.size = i;
     p_to_fill->primary_group_id = p_to_fill->all_group_ids.list[0];
     retval = 0;
-
 exit:
     amxc_llist_delete(&p_user_groups, &delete_variant_from_llist_it);
     if(retval != 0) {
-        free(p_to_fill->all_group_ids.list);
-        p_to_fill->all_group_ids.list = NULL;
+        amxc_var_delete(&no_group_variant);
+        if(p_to_fill->all_group_ids.list != NULL) {
+            free(p_to_fill->all_group_ids.list);
+            p_to_fill->all_group_ids.list = NULL;
+        }
     }
     SAH_TRACE_OUT();
     return retval;
@@ -269,6 +343,22 @@ exit:
     return retval;
 }
 
+static int32_t fill_userdata_role_paths(userdata_t* p_to_fill, const amxc_var_t* const p_role_paths) {
+    SAH_TRACE_IN();
+    int retval = -1;
+
+    when_null_trace(p_to_fill, exit, ERROR, "No userdata provided");
+    when_null_trace(p_role_paths, exit, ERROR, "No path to role paths provided");
+
+    p_to_fill->role_paths = GET_CHAR(p_role_paths, NULL);
+    retval = 0;
+
+exit:
+    SAH_TRACE_OUT();
+    return retval;
+}
+
+
 static int32_t fill_userdata_id(userdata_t* const p_to_fill,
                                 const amxc_var_t* const p_id_params) {
     SAH_TRACE_IN();
@@ -301,6 +391,7 @@ static int32_t fill_userdata(userdata_t* const to_fill,
     const amxc_var_t* p_shell_path = NULL;
     const amxc_var_t* p_home_dir = NULL;
     const amxc_var_t* user_group_csvlist = NULL;
+    const amxc_var_t* user_role_csvlist = NULL;
     const char* name = GET_CHAR(data, "name");
 
     when_null_trace(to_fill, exit, ERROR, "No userdata to fill provided");
@@ -335,6 +426,12 @@ static int32_t fill_userdata(userdata_t* const to_fill,
                                           AMXC_VAR_FLAG_DEFAULT);
     retval = fill_userdata_groups(to_fill, user_group_csvlist);
     when_failed_trace(retval, exit, ERROR, "Failed to fill Groups of User");
+
+    user_role_csvlist = amxc_var_get_key(user_parameters,
+                                         "RoleParticipation",
+                                         AMXC_VAR_FLAG_DEFAULT);
+    retval = fill_userdata_role_paths(to_fill, user_role_csvlist);
+    when_failed_trace(retval, exit, ERROR, "Failed to fill Roles of User");
 
 exit:
     free(buf);
@@ -383,6 +480,8 @@ static int32_t fill_userdata_edit(userdata_t* p_to_fill,
         retval = fill_userdata_shell(p_to_fill, p_new_value_var);
     } else if(strcmp(field_name, get_home_directory_path()) == 0) {
         retval = fill_userdata_homedir(p_to_fill, p_new_value_var);
+    } else if(strcmp(field_name, "RoleParticipation") == 0) {
+        retval = fill_userdata_role_paths(p_to_fill, p_new_value_var);
     }
 
 exit:
@@ -401,6 +500,18 @@ exit:
     return;
 }
 
+static void init_groupdata(groupdata_t* const to_init) {
+    SAH_TRACE_IN();
+    when_null_trace(to_init, exit, ERROR, "No groupdata to initialize provided");
+
+    to_init->group_id = 0;
+    to_init->groupname = NULL;
+    to_init->role_paths = NULL;
+
+exit:
+    SAH_TRACE_OUT();
+}
+
 static void init_userdata(userdata_t* const to_init) {
     SAH_TRACE_IN();
 
@@ -412,6 +523,7 @@ static void init_userdata(userdata_t* const to_init) {
     to_init->password = NULL;
     to_init->home_dir = NULL;
     to_init->shell_path = NULL;
+    to_init->role_paths = NULL;
     to_init->primary_group_id = 0;
     to_init->all_group_ids.size = 0;
     to_init->all_group_ids.list = NULL;
@@ -431,6 +543,7 @@ static int32_t fill_groupdata(groupdata_t* const to_fill,
 
     to_fill->groupname = GET_CHAR(parameters, "Groupname");
     to_fill->group_id = GET_UINT32(parameters, "GroupID");
+    to_fill->role_paths = GET_CHAR(parameters, "RoleParticipation");
     rv = 0;
 exit:
     SAH_TRACE_OUT();
@@ -442,6 +555,7 @@ void _sync_user_to_system(const char* const event_name,
                           UNUSED void* const priv) {
     SAH_TRACE_IN();
     userdata_t userdata;
+    amxd_object_t* p_user_object = NULL;
     int rv = 0;
     TRACE_I_EVENT("sync_user_to_system", event_name);
 
@@ -464,10 +578,18 @@ void _sync_user_to_system(const char* const event_name,
         SAH_TRACEZ_ERROR(ME, "Failed to add User to system.");
     }
 
-    SAH_TRACEZ_ERROR(ME, "Update password in data model for %s.", userdata.username);
-    if(dm_update_user_password(userdata.username, userdata.password, userdata.hashed_password) != 0) {
-        SAH_TRACEZ_ERROR(ME, "Failed to update the data model.");
+    p_user_object = dm_get_user_instance(userdata.username);
+    when_null_trace(p_user_object, exit, INFO, "Failed to find user with Username = %s", userdata.username);
+
+    SAH_TRACEZ_INFO(ME, "Update password in data model for %s.", userdata.username);
+    if(dm_update_user_password(p_user_object,
+                               userdata.username,
+                               userdata.password,
+                               userdata.hashed_password) != 0) {
+        SAH_TRACEZ_ERROR(ME, "Failed to update password in data model.");
     }
+
+    dm_overload_user_fields_if_needed(p_user_object, &userdata);
 
     clean_userdata(&userdata);
 
@@ -481,6 +603,7 @@ void _sync_group_to_system(const char* const event_name,
                            UNUSED void* const priv) {
     SAH_TRACE_IN();
     groupdata_t group_data;
+    amxd_object_t* p_group_object = NULL;
     int rv = 0;
 
     TRACE_I_EVENT("sync_group_to_system", event_name);
@@ -490,6 +613,7 @@ void _sync_group_to_system(const char* const event_name,
         goto exit;
     }
 
+    init_groupdata(&group_data);
     fill_groupdata(&group_data, event_data);
 
     rv = sysconf_add_group(&group_data);
@@ -498,6 +622,12 @@ void _sync_group_to_system(const char* const event_name,
     } else if(rv != 0) {
         SAH_TRACEZ_ERROR(ME, "Failed to add Group to system");
     }
+
+    p_group_object = dm_get_group_instance(group_data.groupname);
+    when_null(p_group_object, exit);
+
+    dm_overload_group_fields_if_needed(p_group_object, &group_data);
+
 exit:
     SAH_TRACE_OUT();
 }
@@ -507,6 +637,7 @@ static inline bool userdata_is_empty(const userdata_t user_data) {
     bool rv = user_data.hashed_password == NULL &&
         user_data.home_dir == NULL &&
         user_data.shell_path == NULL &&
+        user_data.role_paths == NULL &&
         user_data.all_group_ids.list == NULL;
     SAH_TRACE_OUT();
     return rv;
@@ -552,8 +683,10 @@ void _edit_user_on_system(const char* const event_name,
     when_false_trace(sysconf_edit_user(&userdata) == 0, exit, ERROR, "Failed to edit User on system");
 
     SAH_TRACEZ_INFO(ME, "Update data model for %s.", userdata.username);
-    when_false_trace(dm_update_user_password(userdata.username, userdata.password, userdata.hashed_password) == 0,
-                     exit, ERROR, "Failed to update the data model");
+    when_failed_trace(dm_update_user_password(p_user_object, userdata.username, userdata.password, userdata.hashed_password),
+                      exit, ERROR, "Failed to update password in data model");
+
+    dm_overload_user_fields_if_needed(p_user_object, &userdata);
 
 exit:
     clean_userdata(&userdata);

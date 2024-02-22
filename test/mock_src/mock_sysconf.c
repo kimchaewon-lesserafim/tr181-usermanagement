@@ -105,6 +105,7 @@ static void assert_groupdata_equals(const groupdata_t* p_expected, const groupda
     }
     assert_int_equal(p_expected->group_id, p_actual->group_id);
     assert_string_equal_null(p_expected->groupname, p_actual->groupname);
+    assert_string_equal_null(p_expected->role_paths, p_actual->role_paths);
 }
 
 

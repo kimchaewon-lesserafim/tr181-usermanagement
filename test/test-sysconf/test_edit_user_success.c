@@ -83,6 +83,7 @@ void test_change_user_shell(UNUSED void** state) {
     edit_data.all_group_ids.list = NULL;
     edit_data.home_dir = NULL;
     edit_data.shell_path = "/bin/false";
+    edit_data.role_paths = NULL;
 
     assert_int_equal(sysconf_edit_user(&edit_data), 0);
 
@@ -122,6 +123,7 @@ void test_change_user_homedir(UNUSED void** state) {
     edit_data.all_group_ids.list = NULL;
     edit_data.home_dir = "/root";
     edit_data.shell_path = NULL;
+    edit_data.role_paths = NULL;
 
     assert_int_equal(sysconf_edit_user(&edit_data), 0);
 
@@ -163,6 +165,7 @@ void test_change_user_groups(UNUSED void** state) {
     edit_data.all_group_ids.list = &new_group_id;
     edit_data.home_dir = NULL;
     edit_data.shell_path = NULL;
+    edit_data.role_paths = NULL;
 
     assert_int_equal(sysconf_edit_user(&edit_data), 0);
 
@@ -211,6 +214,7 @@ void test_change_user_password(UNUSED void** state) {
     edit_data.all_group_ids.list = NULL;
     edit_data.home_dir = NULL;
     edit_data.shell_path = NULL;
+    edit_data.role_paths = NULL;
 
     assert_int_equal(sysconf_edit_user(&edit_data), 0);
 
@@ -290,6 +294,7 @@ void test_change_user_empty_password(UNUSED void** state) {
     edit_data.all_group_ids.list = NULL;
     edit_data.home_dir = NULL;
     edit_data.shell_path = NULL;
+    edit_data.role_paths = NULL;
 
     assert_int_equal(sysconf_edit_user(&edit_data), 0);
 

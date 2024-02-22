@@ -8,5 +8,13 @@
             parameter StaticRole = true;
             parameter Enable = true;
         }
+        instance add(0, "acl-role", RoleName="acl", RoleID=3) {
+            parameter StaticRole = true;
+            parameter Enable = true;
+        }
+        instance add(0, "untrusted-role", RoleName="untrusted", RoleID=4) {
+            parameter StaticRole = true;
+            parameter Enable = true;
+        }
     }
 }

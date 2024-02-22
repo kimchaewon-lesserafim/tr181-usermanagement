@@ -97,10 +97,12 @@
              *
              * @version 1.0
              */
-            %persistent csv_string GroupParticipation = "Users.Group.nogroup-group."{
+            %persistent csv_string GroupParticipation {
                 on action validate call check_maximum_length 1024;
-                on action validate call matches_regexp
-                    "(^$)|(^(Users\.Group\.[^,\.]+\.?,)*Users.Group.[^,\.]+\.?$)";
+                on action validate call csv_values_matches_regexp "^(Device\.)?(Users\.Group\..+)$";
+                on action validate call check_is_object_ref { "'Device.Users.'" = "Users." };
+                on action write call set_object_ref;
+                on action destroy call destroy_object_ref;
             }
 
             /*
@@ -113,7 +115,7 @@
             %persistent csv_string RoleParticipation {
                 on action validate call check_maximum_length 1024;
                 on action validate call csv_values_matches_regexp "^(Device\.)?(Users\.Role\..+)$";
-                on action validate call check_is_object_ref;
+                on action validate call check_is_object_ref { "'Device.Users.'" = "Users." };
                 on action write call set_object_ref;
                 on action destroy call destroy_object_ref;
             }

@@ -76,6 +76,7 @@ extern "C" {
 #define DEFAULT_GROUPNAME "testgroup"
 #define DEFAULT_GROUP_ALIAS "test-grp"
 #define DEFAULT_GROUP_PATH "Users.Group.test-grp."
+#define DEFAULT_ROLE_PATH "Users.Role.test-role."
 
 #define DEFAULT_SHELL_NAME "/bin/bash"
 #define DEFAULT_SHELL_ALIAS "bash"

@@ -72,12 +72,17 @@ extern "C" {
 #include <amxp/amxp.h>
 #include <amxd/amxd_dm.h>
 
-
 #define DM_USERID "UserID"
 #define DM_USERNAME "Username"
 #define DM_PASSWD_NAME "Password"
 #define DM_HASHEDPASSWD_NAME "HashedPassword"
 #define DM_HOME_DIRECTORY_NAME "HomeDirectory"
+#define DM_GROUP_PARTICIPATION_NAME "GroupParticipation"
+#define DM_ROLE_PARTICIPATION_NAME "RoleParticipation"
+
+#define DM_USER_GROUP_PARTICIPATION_DEFAULT "Users.Group.nogroup-group."
+#define DM_USER_ROLE_PARTICIPATION_DEFAULT "Users.Role.untrusted-role."
+#define DM_USER_SUPPORTED_SHELL_DEFAULT "Users.SupportedShell.false-shell."
 
 amxd_status_t _add_instance(amxd_object_t* object,
                             amxd_param_t* param,

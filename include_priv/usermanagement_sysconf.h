@@ -89,11 +89,13 @@ typedef struct _userdata_t {
     gid_list_t all_group_ids;
     const char* home_dir;
     const char* shell_path;
+    const char* role_paths;
 } userdata_t;
 
 typedef struct _groupdata_t {
     const char* groupname;
     gid_t group_id;
+    const char* role_paths;
 } groupdata_t;
 
 

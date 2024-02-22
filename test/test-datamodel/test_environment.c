@@ -78,6 +78,16 @@ static const group_dm_object_t default_group = {
     .m_role_participation = "",
 };
 
+static const group_dm_object_t no_group = {
+    .m_index = 26,
+    .m_alias = "nogroup-group",
+    .m_group_id = 65534,
+    .m_group_name = "nogroup",
+    .m_enable = true,
+    .m_static_group = false,
+    .m_role_participation = "",
+};
+
 static const shell_dm_object_t default_shell = {
     .m_index = 0,
     .m_alias = DEFAULT_SHELL_ALIAS,
@@ -131,14 +141,17 @@ void add_shell_to_dm(amxd_dm_t* p_dm, const shell_dm_object_t* p_shell, amxd_obj
 }
 
 static amxd_object_t* p_default_group_obj = NULL;
+static amxd_object_t* p_no_group_obj = NULL;
 static amxd_object_t* p_default_shell_obj = NULL;
 
 void setup_default_dm(amxd_dm_t* p_dm) {
     add_group_to_dm(p_dm, &default_group, &p_default_group_obj);
+    add_group_to_dm(p_dm, &no_group, &p_no_group_obj);
     add_shell_to_dm(p_dm, &default_shell, &p_default_shell_obj);
 }
 
 void teardown_default_dm() {
     amxd_object_delete(&p_default_group_obj);
+    amxd_object_delete(&p_no_group_obj);
     amxd_object_delete(&p_default_shell_obj);
 }

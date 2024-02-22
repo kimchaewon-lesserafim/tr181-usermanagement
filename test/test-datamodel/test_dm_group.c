@@ -63,13 +63,66 @@
 #include "test_environment.h"
 #include "dm_usermanagement.h"
 
+static amxd_object_t* dm_get_group_instance(const char* groupname) {
+    amxd_object_t* groups = NULL;
+    amxd_object_t* group = NULL;
+
+    when_null(groupname, exit);
+    groups = amxd_dm_findf(get_test_datamodel(), "Users.Group.");
+    when_null_trace(groups, exit, INFO, "Group object is NULL");
+    group = amxd_object_findf(groups, "[" "Groupname" " == '%s']", groupname);
+    when_null_trace(group, exit, INFO, "Failed to find user with Groupname = %s", groupname);
+exit:
+    return group;
+}
+
 void test_add_group(UNUSED void** state) {
     groupdata_t group_data;
     group_dm_object_t group_dm_object;
     amxd_object_t* p_group_dm_obj = NULL;
+    amxd_object_t* group = NULL;
 
     group_data.group_id = 987;
     group_data.groupname = "test-group";
+    group_data.role_paths = "Users.Role.test-role.";
+
+    group_dm_object.m_alias = "testgrp";
+    group_dm_object.m_index = 5;
+    group_dm_object.m_group_id = group_data.group_id;
+    group_dm_object.m_group_name = group_data.groupname;
+    group_dm_object.m_enable = true;
+    group_dm_object.m_static_group = false;
+    group_dm_object.m_role_participation = "Users.Role.test-role.";
+
+    add_group_to_dm(get_test_datamodel(), &group_dm_object, &p_group_dm_obj);
+    amxc_var_t* p_event_variant = convert_group_to_amxc_var(&group_dm_object, true);
+
+    will_return(__wrap_sysconf_add_group, &group_data);
+    will_return(__wrap_sysconf_add_group, 0);
+
+    _sync_group_to_system("dm:instance-added", p_event_variant, NULL);
+
+    will_return(__wrap_sysconf_del_group, &group_data);
+    will_return(__wrap_sysconf_del_group, 0);
+
+    group = dm_get_group_instance("test-group");
+
+    assert_string_equal("Users.Role.test-role.", GET_CHAR(amxd_object_get_param_value(group, DM_ROLE_PARTICIPATION_NAME), NULL));
+
+    amxd_object_delete(&p_group_dm_obj);
+    _del_group_from_system("dm:instance-removed", p_event_variant, NULL);
+    amxc_var_delete(&p_event_variant);
+}
+
+void test_add_group_with_empty_role(UNUSED void** state) {
+    groupdata_t group_data;
+    group_dm_object_t group_dm_object;
+    amxd_object_t* p_group_dm_obj = NULL;
+    amxd_object_t* group = NULL;
+
+    group_data.group_id = 987;
+    group_data.groupname = "test-group";
+    group_data.role_paths = "";
 
     group_dm_object.m_alias = "testgrp";
     group_dm_object.m_index = 5;
@@ -90,9 +143,11 @@ void test_add_group(UNUSED void** state) {
     will_return(__wrap_sysconf_del_group, &group_data);
     will_return(__wrap_sysconf_del_group, 0);
 
+    group = dm_get_group_instance("test-group");
+
+    assert_string_equal("Users.Role.untrusted-role.", GET_CHAR(amxd_object_get_param_value(group, DM_ROLE_PARTICIPATION_NAME), NULL));
+
     amxd_object_delete(&p_group_dm_obj);
-
     _del_group_from_system("dm:instance-removed", p_event_variant, NULL);
-
     amxc_var_delete(&p_event_variant);
 }
