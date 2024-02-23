@@ -67,6 +67,8 @@
 #include <string.h>
 #include <amxd/amxd_object.h>
 
+#define DM_HASHEDPASSWD_NAME "HashedPassword"
+#define DM_HOME_DIRECTORY_NAME "HomeDirectory"
 
 char* hashed_password_path = NULL;
 char* home_directory_path = NULL;

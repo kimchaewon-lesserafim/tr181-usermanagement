@@ -359,10 +359,10 @@ void test_edit_user_password(UNUSED void** state) {
     setup_default_dm(get_test_datamodel());
 
     if(config->is_hashed_password_storage_enable) {
-        edited_user_dm_object.m_password = PASSWORD_EMPTY_STR;
+        edited_user_dm_object.m_password = NEW_PASSWORD;
         edited_user_dm_object.m_hashed_password = HASHED_PASSWORD;
     } else {
-        edited_user_dm_object.m_password = PASSWORD;
+        edited_user_dm_object.m_password = NEW_PASSWORD;
         edited_user_dm_object.m_hashed_password = PASSWORD_EMPTY_STR;
     }
 
@@ -495,7 +495,7 @@ void test_edit_user_hashed_password(UNUSED void** state) {
 
     if(config->is_hashed_password_storage_enable) {
         edited_user_dm_object.m_password = "";
-        edited_user_dm_object.m_hashed_password = HASHED_PASSWORD;
+        edited_user_dm_object.m_hashed_password = NEW_HASHED_PASSWORD;
     } else {
         edited_user_dm_object.m_password = PASSWORD;
         edited_user_dm_object.m_hashed_password = "";
@@ -536,7 +536,6 @@ void test_edit_user_hashed_password(UNUSED void** state) {
 }
 
 void test_edit_user_homedir(UNUSED void** state) {
-    test_config_t* config = ((test_config_t*) (*state));
     userdata_t edited_user;
     user_dm_object_t edited_user_dm_object = test_user_dm_object;
     amxd_object_t* p_user_dm_obj = NULL;
@@ -561,8 +560,6 @@ void test_edit_user_homedir(UNUSED void** state) {
                                                                        "X_PRPL-COM_HomeDirectory",
                                                                        "/",
                                                                        "/root");
-
-    will_return_always(__wrap_is_password_storage_hashed, config->is_hashed_password_storage_enable);
     will_return(__wrap_sysconf_edit_user, &edited_user);
     will_return(__wrap_sysconf_edit_user, 0);
 
@@ -576,7 +573,6 @@ void test_edit_user_homedir(UNUSED void** state) {
 }
 
 void test_edit_user_shell(UNUSED void** state) {
-    test_config_t* config = ((test_config_t*) (*state));
     userdata_t edited_user;
     user_dm_object_t edited_user_dm_object = test_user_dm_object;
     shell_dm_object_t new_shell_dm_object = {
@@ -612,7 +608,6 @@ void test_edit_user_shell(UNUSED void** state) {
                                                                        DEFAULT_SHELL_PATH,
                                                                        NEW_SHELL_PATH);
 
-    will_return_always(__wrap_is_password_storage_hashed, config->is_hashed_password_storage_enable);
     will_return(__wrap_sysconf_edit_user, &edited_user);
     will_return(__wrap_sysconf_edit_user, 0);
 

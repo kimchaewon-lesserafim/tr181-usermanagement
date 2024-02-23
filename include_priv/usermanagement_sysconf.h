@@ -84,6 +84,7 @@ typedef struct _userdata_t {
     const char* username;
     const char* password;
     const char* hashed_password;
+    bool update_dm_is_needed;
     uid_t user_id;
     gid_t primary_group_id;
     gid_list_t all_group_ids;

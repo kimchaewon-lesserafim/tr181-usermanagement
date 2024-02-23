@@ -169,6 +169,12 @@
                 on action validate call check_maximum_length 64;
                 on action validate call matches_regexp "^(\/[[:alnum:]_.\-]*)*$";
             }
+
+            /**
+            * Internal parameter used by the plugin itself to identify if an update has been initiated internally.
+            * @version 1.0
+            */
+            %private bool IsInternalUpdateTrigger = false;
         }
     }
 }
