@@ -1,3 +1,9 @@
+tr181-usermanagement (0.17.2) unstable; urgency=medium
+
+  * - Remove group and role associations from user instances when deleting them
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 26 Feb 2024 09:05:06 +0000
+
 tr181-usermanagement (0.17.1) unstable; urgency=medium
 
   * - [ACL] Rework admin acl logic / admin should be able to create non static users

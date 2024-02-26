@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.17.2 - 2024-02-26(09:05:06 +0000)
+
+### Fixes
+
+- - Remove group and role associations from user instances when deleting them
+
 ## Release v0.17.1 - 2024-02-21(11:34:09 +0000)
 
 ### Fixes
