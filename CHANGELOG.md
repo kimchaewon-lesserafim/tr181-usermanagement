@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.17.3 - 2024-02-28(13:48:19 +0000)
+
+### Fixes
+
+- - When computing hashed password, use transaction api since it's mandatory for pcm mgr
+
 ## Release v0.17.2 - 2024-02-26(09:05:06 +0000)
 
 ### Fixes

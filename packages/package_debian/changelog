@@ -1,3 +1,9 @@
+tr181-usermanagement (0.17.3) unstable; urgency=medium
+
+  * - When computing hashed password, use transaction api since it's mandatory for pcm mgr
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 28 Feb 2024 13:48:19 +0000
+
 tr181-usermanagement (0.17.2) unstable; urgency=medium
 
   * - Remove group and role associations from user instances when deleting them
