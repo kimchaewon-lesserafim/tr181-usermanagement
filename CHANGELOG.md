@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.18.0 - 2024-03-04(09:01:31 +0000)
+
+### New
+
+- - Allow users to have the same UID
+
 ## Release v0.17.3 - 2024-02-28(13:48:19 +0000)
 
 ### Fixes
