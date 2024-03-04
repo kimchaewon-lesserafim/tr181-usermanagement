@@ -771,44 +771,37 @@ int32_t sysconf_add_user(const userdata_t* const user) {
     pw = getpwnam(user->username);
 
     if(errno != 0) {
-        SAH_TRACEZ_ERROR(ME, "Error while checking if user %s already exists: %s", user->username, strerror(errno));
+        SAH_TRACEZ_ERROR(ME, "Error while retrieving user pwnam %s : %s", user->username, strerror(errno));
         rv = errno;
         goto exit;
     }
 
     if(pw != NULL) {
-        if(pw->pw_uid != user->user_id) {
-            amxp_subproc_t* usermod = NULL;
-            amxc_string_t uid_str;
+        // Existing user in sysconf. If sysconf is out of sync with dm, dm will take precedence.
+        s_pw = getspnam(user->username);
 
-            amxp_subproc_new(&usermod);
-            amxc_string_init(&uid_str, 0);
-            amxc_string_setf(&uid_str, "%u", user->user_id);
-            amxp_subproc_start_wait(usermod, 1000, (char*) "usermod", "-u", amxc_string_get(&uid_str, 0), user->username, NULL);
-            pw = getpwnam(user->username);
-            SAH_TRACEZ_NOTICE(ME, "User %s after subproc usermod uid (%u/%u)", user->username, pw->pw_uid, user->user_id);
-            amxc_string_clean(&uid_str);
-            amxp_subproc_delete(&usermod);
+        if(errno != 0) {
+            SAH_TRACEZ_ERROR(ME, "Error while retrieving user spnam %s : %s", user->username, strerror(errno));
+            rv = errno;
+            goto exit;
         }
-        if(pw->pw_uid == user->user_id) {
-            s_pw = getspnam(user->username);
-            when_null_trace(s_pw, exit, ERROR, "User %s exists but it has no entry in %s", user->username, SHADOW_FILENAME);
+
+        if(s_pw == NULL) {
+            // It should not appear, it means that /etc/shadow has not been edited through data model
+            SAH_TRACEZ_INFO(ME, "Sync User %s exists (no entry found in %s)", user->username, SHADOW_FILENAME);
+            rv = sysconf_action_user(user, CREATE);
+        } else {
             SAH_TRACEZ_INFO(ME, "Edit User %s exists, editing entry", user->username);
             rv = sysconf_action_user(user, EDIT);
-        } else {
-            SAH_TRACEZ_ERROR(ME, "User %s exists but has a different uid (%u/%u)", user->username, pw->pw_uid, user->user_id);
-            goto exit;
         }
     } else {
+        // User doesn't exist in sysconf.
         pw = getpwuid(user->user_id);
-
         if(pw != NULL) {
-            SAH_TRACEZ_ERROR(ME, "Existing user %s exists with the same uid %u as user %s", pw->pw_name, pw->pw_uid, user->username);
-            goto exit;
-        } else {
-            SAH_TRACEZ_INFO(ME, "User %s doesn't exist yet, creating entry", user->username);
-            rv = sysconf_action_user(user, CREATE);
+            SAH_TRACEZ_WARNING(ME, "Existing user %s exists with the same uid %u as user %s", pw->pw_name, pw->pw_uid, user->username);
         }
+        SAH_TRACEZ_INFO(ME, "Create User %s, creating entry", user->username);
+        rv = sysconf_action_user(user, CREATE);
     }
 
 exit:

@@ -91,6 +91,10 @@ void test_add_user_shadow(UNUSED void** state);
 
 void test_add_user_invalid_passwd_shadow(UNUSED void** state);
 
+void test_add_user_same_id(UNUSED void** state);
+
+void test_add_user_same_id_and_name(UNUSED void** state);
+
 void test_add_user_group(UNUSED void** state);
 
 void test_change_user_homedir(UNUSED void** state);
@@ -108,8 +112,6 @@ void test_add_user_nonexistent_shell(UNUSED void** state);
 void test_add_user_nonexistent_group(UNUSED void** state);
 
 void test_add_user_primary_group_not_in_grouplist(UNUSED void** state);
-
-void test_add_user_duplicate_id_and_name(UNUSED void** state);
 
 void test_change_user_nonexistent_shell(UNUSED void** state);
 

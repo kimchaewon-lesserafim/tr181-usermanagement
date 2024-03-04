@@ -131,6 +131,17 @@ exit:
     return id;
 }
 
+static bool is_duplicate_uid_allowed(const amxd_object_t* object) {
+    bool allowed = false;
+    char* path = amxd_object_get_path(object, AMXD_OBJECT_NAMED);
+
+    when_null(path, exit);
+    allowed = (strcmp(path, "Users.User") == 0);
+    free(path);
+exit:
+    return allowed;
+}
+
 amxd_status_t _add_instance(amxd_object_t* object,
                             amxd_param_t* param,
                             amxd_action_t reason,
@@ -142,7 +153,7 @@ amxd_status_t _add_instance(amxd_object_t* object,
     amxd_status_t status = amxd_status_unknown_error;
     amxc_var_t* params = NULL;
     amxd_object_t* instance = NULL;
-    uint32_t user_id = 0;
+    uint32_t uid = 0;
     const char* parameter_name = NULL;
 
     when_null(object, exit);
@@ -152,29 +163,26 @@ amxd_status_t _add_instance(amxd_object_t* object,
     when_false(reason == action_object_add_inst, exit);
 
     parameter_name = amxc_var_constcast(cstring_t, (amxc_var_t*) priv);
-
     instance = amxd_action_add_inst_is_created(object, retval);
-
     params = GET_ARG(args, "parameters");
 
     if(instance != NULL) {
-        user_id = find_available_id_if_in_object(object, params, parameter_name, &status);
+        uid = find_available_id_if_in_object(object, params, parameter_name, &status);
         when_failed(status, exit);
-        amxd_param_t* puser_id = amxd_object_get_param_def(instance, parameter_name);
-        amxc_var_set(uint32_t, &puser_id->value, user_id);
+        amxd_param_t* p_uid = amxd_object_get_param_def(instance, parameter_name);
+        amxc_var_set(uint32_t, &p_uid->value, uid);
         status = amxd_status_ok;
     } else {
         if(GET_ARG(params, parameter_name) == NULL) {
-            user_id = find_available_id(object, parameter_name, &status);
+            uid = find_available_id(object, parameter_name, &status);
             when_failed(status, exit);
-            amxc_var_add_key(uint32_t, params, parameter_name, user_id);
-        } else {
+            amxc_var_add_key(uint32_t, params, parameter_name, uid);
+        } else if(!is_duplicate_uid_allowed(object)) {
             if(amxd_object_findf(object, "[%s==%d]", parameter_name, GET_UINT32(params, parameter_name)) != NULL) {
                 status = amxd_status_duplicate;
                 goto exit;
             }
         }
-
         status = amxd_action_object_add_inst(object, param, reason, args, retval, priv);
     }
 

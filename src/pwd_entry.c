@@ -137,16 +137,12 @@ static bool pwd_entry_entry_matches(const db_entry_t* p_this, const amxc_var_t* 
     SAH_TRACE_IN();
     bool rv = false;
     pwd_entry_t* pwd_entry = (pwd_entry_t*) p_this;
-    uint32_t user_id = GET_UINT32(p_data, USERID_NAME);
     const char* const user_name = GET_CHAR(p_data, USERNAME_NAME);
 
     when_null_trace(pwd_entry, exit, ERROR, "No password entry found");
     when_null_trace(pwd_entry->mp_pwent, exit, ERROR, "No password structure found");
-    if(pwd_entry->mp_pwent->pw_uid == user_id) {
-        rv = true;
-        goto exit;
-    }
     when_null_trace(pwd_entry->mp_pwent->pw_name, exit, ERROR, "No password name found");
+
     if((user_name != NULL) && (strcmp(pwd_entry->mp_pwent->pw_name, user_name) == 0)) {
         rv = true;
         goto exit;

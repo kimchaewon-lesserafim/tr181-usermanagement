@@ -187,3 +187,46 @@ void test_add_user_invalid_passwd_shadow(UNUSED void** state) {
     filebuffer_clean(&orig_shadow_file);
     filebuffer_clean(&new_shadow_file);
 }
+
+void test_add_user_same_id_and_name(UNUSED void** state) {
+
+    // this use case appears when sysconf is out of sync with data model
+
+    userdata_t same_user;
+    snapshot_t snapshot;
+
+    assert_int_equal(sysconf_add_group(get_testgroup_one()), 0);
+    assert_int_equal(sysconf_add_group(get_testgroup_two()), 0);
+    assert_int_equal(sysconf_add_user(get_testuser_one()), 0);
+    assert_int_equal(sysconf_add_user(get_testuser_two()), 0);
+
+    snapshot_init(&snapshot);
+
+    same_user = *get_testuser_one();
+    same_user.user_id = TESTUSER_TWO_ID;
+
+    assert_int_equal(sysconf_add_user(&same_user), 0);
+
+    assert_true(snapshot_state_changed(&snapshot));
+    snapshot_clean(&snapshot);
+}
+
+void test_add_user_same_id(UNUSED void** state) {
+
+    userdata_t user_with_same_id;
+    snapshot_t snapshot;
+
+    assert_int_equal(sysconf_add_group(get_testgroup_one()), 0);
+    assert_int_equal(sysconf_add_group(get_testgroup_two()), 0);
+    assert_int_equal(sysconf_add_user(get_testuser_one()), 0);
+
+    snapshot_init(&snapshot);
+
+    user_with_same_id = *get_testuser_two();
+    user_with_same_id.user_id = TESTUSER_ONE_ID;
+
+    assert_int_equal(sysconf_add_user(&user_with_same_id), 0);
+
+    assert_true(snapshot_state_changed(&snapshot));
+    snapshot_clean(&snapshot);
+}

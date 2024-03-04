@@ -111,19 +111,13 @@ const char* generate_password_hash(const char* const username, const char* const
     when_true(strcmp(password, PASSWD_INVALID_STR) == 0, exit);
     when_false(generate_salt(salt), exit);
 
-    SAH_TRACEZ_INFO(ME, "salt generated: %s", salt);
-
     if(strlen(salt) != 0) {
         snprintf(option, HASH_ALGORITHM_LENGTH + SALT_LENGTH, "$%.2s$%s", PASSWORD_HASH_ALGO_STR, salt);
     }
 
-    SAH_TRACEZ_INFO(ME, "salt option: %s", option);
-
     errno = 0;
     hash = crypt(password, option);
     when_null_trace(hash, exit, ERROR, "Failed (%d) to hash password of %s. Locking password!", errno, username);
-
-    SAH_TRACEZ_INFO(ME, "hash generated: %s", hash);
 
 exit:
     if(hash == NULL) {
