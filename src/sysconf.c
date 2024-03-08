@@ -59,7 +59,7 @@
 ** POSSIBILITY OF SUCH DAMAGE.
 **
 ****************************************************************************/
-#include "usermanagement_sysconf.h"
+#include "sysconf.h"
 
 #include "dm_usermanagement.h"
 #include "usermanagement_util.h"
@@ -86,8 +86,6 @@
 #define BACKUP_PASSWD_FILENAME "/etc/passwd.backup"
 #define BACKUP_SHADOW_FILENAME "/etc/shadow.backup"
 #define BACKUP_GROUP_FILENAME "/etc/group.backup"
-
-#define STRING_EMPTY(TEXT) ((TEXT == NULL) || (*TEXT == 0))
 
 typedef enum _operation_t {
     EDIT,
@@ -914,13 +912,18 @@ int32_t sysconf_add_group(const groupdata_t* const group) {
         if((gr->gr_gid != group->group_id) && (getgrgid(group->group_id) == NULL)) {
             amxp_subproc_t* groupmod = NULL;
             amxc_string_t gid_str;
+            struct group* new_gr = NULL;
 
             amxp_subproc_new(&groupmod);
             amxc_string_init(&gid_str, 0);
             amxc_string_setf(&gid_str, "%u", group->group_id);
             amxp_subproc_start_wait(groupmod, 1000, (char*) "groupmod", "-g", amxc_string_get(&gid_str, 0), group->groupname, NULL);
-            gr = getgrnam(group->groupname);
-            SAH_TRACEZ_NOTICE(ME, "Group %s after subproc groupmod gid (%u/%u)", group->groupname, gr->gr_gid, group->group_id);
+            new_gr = getgrnam(group->groupname);
+            if(new_gr == NULL) {
+                SAH_TRACEZ_ERROR(ME, "Group %s after subproc groupmod gid (%u) failed", group->groupname, group->group_id);
+            } else {
+                SAH_TRACEZ_NOTICE(ME, "Group %s after subproc groupmod gid (%u/%u)", group->groupname, new_gr->gr_gid, group->group_id);
+            }
             amxc_string_clean(&gid_str);
             amxp_subproc_delete(&groupmod);
         }

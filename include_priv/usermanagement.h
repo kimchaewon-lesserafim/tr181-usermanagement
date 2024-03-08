@@ -81,14 +81,12 @@ extern "C" {
 #define TRACE_E_OOM(name) SAH_TRACEZ_ERROR(ME, "Failed to allocate '%s': Out Of Memory", name)
 #define when_null_oom(expression, l, varname) when_null_status(expression, l, TRACE_E_OOM(varname))
 
+#define ENTRY_EXISTS -7
+
 amxd_dm_t* usermanagement_get_dm(void);
-
 amxo_parser_t* usermanagement_get_parser(void);
-
 amxc_var_t* usermanagement_get_config(void);
-
 const cstring_t usermanagement_get_prefix(void);
-
 int _usermanagement_main(int reason, amxd_dm_t* dm, amxo_parser_t* parser);
 
 #ifdef __cplusplus

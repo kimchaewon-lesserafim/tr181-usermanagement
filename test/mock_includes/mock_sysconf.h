@@ -66,7 +66,7 @@
 extern "C" {
 #endif
 
-#include "usermanagement_sysconf.h"
+#include "sysconf.h"
 
 bool __wrap_sysconf_check_userdata_new(const userdata_t* const user_to_check);
 bool __wrap_sysconf_check_userdata_edit(const userdata_t* const user_to_check);

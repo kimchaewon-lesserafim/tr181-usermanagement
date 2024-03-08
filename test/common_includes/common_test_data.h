@@ -66,7 +66,7 @@
 extern "C" {
 #endif
 
-#include "usermanagement_sysconf.h"
+#include "sysconf.h"
 
 #define PASSWD_FILENAME "/etc/passwd"
 #define SHADOW_FILENAME "/etc/shadow"

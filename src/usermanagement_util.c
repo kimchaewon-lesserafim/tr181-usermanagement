@@ -64,17 +64,40 @@
 #include "usermanagement.h"
 #include "dm_usermanagement.h"
 
+#include <stdio.h>
 #include <string.h>
+
 #include <amxd/amxd_object.h>
+#include <amxc/amxc_llist.h>
 
 #define DM_HASHEDPASSWD_NAME "HashedPassword"
 #define DM_HOME_DIRECTORY_NAME "HomeDirectory"
 
+typedef struct _data {
+    const char* parameter_name;
+    amxc_llist_it_t ll_it;
+} data_t;
+
 char* hashed_password_path = NULL;
 char* home_directory_path = NULL;
+amxc_llist_t* parameters_with_dedicated_handling = NULL;
+
+static void delete_data(amxc_llist_it_t* lit) {
+    data_t* d = amxc_container_of(lit, data_t, ll_it);
+    free(d);
+}
+
+static void add_parameter_name(amxc_llist_t* list, const char* parameter_name) {
+    data_t* d = (data_t*) calloc(1, sizeof(data_t));
+    when_null(d, exit);
+    d->parameter_name = parameter_name;
+    amxc_llist_append(list, &d->ll_it);
+exit:
+    return;
+}
 
 void utils_init(void) {
-    // nothing todo
+    // Nothing to do here
 }
 
 void utils_cleanup(void) {
@@ -87,7 +110,10 @@ void utils_cleanup(void) {
         free(home_directory_path);
         home_directory_path = NULL;
     }
+
+    amxc_llist_delete(&parameters_with_dedicated_handling, delete_data);
 }
+
 
 const cstring_t get_home_directory_path(void) {
 
@@ -114,8 +140,32 @@ const cstring_t get_hashed_password_path(void) {
 }
 
 void delete_variant_from_llist_it(amxc_llist_it_t* it) {
-    SAH_TRACE_IN();
     amxc_var_t* variant = amxc_var_from_llist_it(it);
     amxc_var_delete(&variant);
-    SAH_TRACE_OUT();
+}
+
+bool check_if_parameters_have_dedicated_handling(const amxc_htable_t* p_parameters) {
+
+    bool has_dedicated_handling = false;
+    size_t count = 0;
+    when_null(p_parameters, exit);
+
+    if(parameters_with_dedicated_handling == NULL) {
+        amxc_llist_new(&parameters_with_dedicated_handling);
+        amxc_llist_init(parameters_with_dedicated_handling);
+        add_parameter_name(parameters_with_dedicated_handling, DM_GROUP_PARTICIPATION_NAME);
+        add_parameter_name(parameters_with_dedicated_handling, DM_ROLE_PARTICIPATION_NAME);
+        add_parameter_name(parameters_with_dedicated_handling, get_home_directory_path());
+    }
+
+    amxc_llist_for_each(lit, parameters_with_dedicated_handling) {
+        data_t* d = amxc_container_of(lit, data_t, ll_it);
+        if(amxc_htable_contains(p_parameters, d->parameter_name)) {
+            count++;
+        }
+    }
+
+    has_dedicated_handling = (amxc_htable_size(p_parameters) == count);
+exit:
+    return has_dedicated_handling;
 }

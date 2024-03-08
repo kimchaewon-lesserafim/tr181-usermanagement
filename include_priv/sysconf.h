@@ -66,39 +66,13 @@
 extern "C" {
 #endif
 
+#include "userdata.h"
+#include "groupdata.h"
+
 #include "usermanagement.h"
 
 #include <stdint.h>
 #include <stdbool.h>
-#include <pwd.h>
-#include <grp.h>
-
-#define ENTRY_EXISTS -7
-
-typedef struct _gid_list_t {
-    gid_t* list;
-    size_t size;
-} gid_list_t;
-
-typedef struct _userdata_t {
-    const char* username;
-    const char* password;
-    const char* hashed_password;
-    bool update_dm_is_needed;
-    uid_t user_id;
-    gid_t primary_group_id;
-    gid_list_t all_group_ids;
-    const char* home_dir;
-    const char* shell_path;
-    const char* role_paths;
-} userdata_t;
-
-typedef struct _groupdata_t {
-    const char* groupname;
-    gid_t group_id;
-    const char* role_paths;
-} groupdata_t;
-
 
 bool sysconf_check_userdata_new(const userdata_t* const user_to_check);
 bool sysconf_check_userdata_edit(const userdata_t* const user_to_check);

@@ -118,6 +118,10 @@ void _edit_user_group_participation_on_system(const char* const event_name,
                                               const amxc_var_t* event_data,
                                               void* const priv);
 
+void _edit_user_home_directory_on_system(const char* const event_name,
+                                         const amxc_var_t* event_data,
+                                         void* const priv);
+
 void _del_user_from_system(const char* const event_name,
                            const amxc_var_t* event_data,
                            void* const priv);
@@ -133,6 +137,12 @@ amxd_status_t _check_hashed_password(amxd_object_t* object,
                                      amxc_var_t* const retval,
                                      void* priv);
 
+amxd_status_t _check_home_directory_permission(amxd_object_t* object,
+                                               amxd_param_t* param,
+                                               amxd_action_t reason,
+                                               const amxc_var_t* const args,
+                                               amxc_var_t* const retval,
+                                               void* priv);
 #ifdef __cplusplus
 }
 #endif

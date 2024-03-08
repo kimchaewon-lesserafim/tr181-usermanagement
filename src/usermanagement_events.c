@@ -62,9 +62,10 @@
 #include "dm_usermanagement.h"
 
 #include "usermanagement.h"
-#include "usermanagement_sysconf.h"
 #include "usermanagement_util.h"
 #include "passwd_hash.h"
+#include "sysconf.h"
+#include "file_system.h"
 
 #include <amxd/amxd_object.h>
 #include <amxd/amxd_transaction.h>
@@ -115,13 +116,6 @@ exit:
     return group;
 }
 
-static uint32_t get_group_gid(const char* group_path, amxd_status_t* status) {
-    const char* path = STRING_EMPTY(group_path) ? DM_USER_GROUP_PARTICIPATION_DEFAULT:group_path;
-    amxd_object_t* group_object = amxd_dm_findf(usermanagement_get_dm(), "%s", path);
-    uint32_t id = amxd_object_get_value(uint32_t, group_object, "GroupID", status);
-    return id;
-}
-
 static bool is_internal_dm_update(const amxd_object_t* p_user_object, const amxc_var_t* edit_event_data) {
 
     // The purpose of this function is to prevent an infinite loopback of events.
@@ -149,7 +143,7 @@ static void mark_as_internal_dm_update(amxd_trans_t* trans) {
 }
 
 static void dm_overload_group_empty_fields(amxd_object_t* p_object, UNUSED const char* name) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     amxd_trans_t trans;
     amxd_param_t* groups_param = NULL;
 
@@ -167,11 +161,11 @@ static void dm_overload_group_empty_fields(amxd_object_t* p_object, UNUSED const
 
 exit:
     amxd_trans_clean(&trans);
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
 }
 
 static void dm_overload_role_empty_fields(amxd_object_t* p_object, UNUSED const char* name) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     amxd_trans_t trans;
     amxd_param_t* roles_param = amxd_object_get_param_def(p_object, DM_ROLE_PARTICIPATION_NAME);
 
@@ -188,7 +182,7 @@ static void dm_overload_role_empty_fields(amxd_object_t* p_object, UNUSED const 
 
 exit:
     amxd_trans_clean(&trans);
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
 }
 
 static void dm_overload_group_fields_if_needed(amxd_object_t* p_group_object, const groupdata_t* goupdata) {
@@ -211,7 +205,7 @@ static void dm_overload_user_fields_if_needed(amxd_object_t* p_user_object, cons
 }
 
 static int32_t dm_update_user_password(const amxd_object_t* p_user_object, UNUSED const char* username, const char* input_clear_password, const char* input_hashed_password) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     const char* password_hashed = NULL;
     amxd_param_t* password_param = NULL;
     amxd_param_t* hashed_password_param = NULL;
@@ -249,7 +243,7 @@ static int32_t dm_update_user_password(const amxd_object_t* p_user_object, UNUSE
     retval = 0;
 exit:
     amxd_trans_clean(&trans);
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return retval;
 }
 
@@ -291,81 +285,8 @@ exit:
     return retval;
 }
 
-static int32_t fill_userdata_groups(userdata_t* const p_to_fill,
-                                    const amxc_var_t* const group_path_csvlist) {
-    SAH_TRACE_IN();
-    size_t i = 0;
-    uint32_t gid;
-    int32_t retval = -1;
-    amxd_status_t status = amxd_status_ok;
-    amxc_var_t* no_group_variant = NULL;
-    amxc_llist_t* p_user_groups = amxc_var_dyncast(amxc_llist_t, group_path_csvlist);
-    when_null_trace(p_to_fill, exit, ERROR, "No userdata provided");
-
-    free(p_to_fill->all_group_ids.list);
-    p_to_fill->all_group_ids.list = NULL;
-
-    if(amxc_llist_is_empty(p_user_groups)) {
-        SAH_TRACEZ_INFO(ME, "GroupParticipation of User contains no valid Groups, force nogroup-group");
-        if(p_user_groups == NULL) {
-            when_failed_trace(amxc_llist_new(&p_user_groups), exit, ERROR, "Failed to allocate p_user_groups");
-            when_failed_trace(amxc_llist_init(p_user_groups), exit, ERROR, "Failed to init p_user_groups");
-        }
-        when_failed_trace(amxc_var_new(&no_group_variant), exit, ERROR, "Failed to allocate no_group_variant");
-        when_failed_trace(amxc_var_set_type(no_group_variant, AMXC_VAR_ID_CSTRING), exit, ERROR, "Failed to set no_group_variant type");
-        when_failed_trace(amxc_var_set(cstring_t, no_group_variant, DM_USER_GROUP_PARTICIPATION_DEFAULT), exit, ERROR, "Failed to set no_group_variant");
-        when_failed_trace(amxc_llist_append(p_user_groups, &no_group_variant->lit), exit, ERROR, "Failed to append p_user_groups");
-    }
-
-    p_to_fill->all_group_ids.list = (gid_t*) calloc(amxc_llist_size(p_user_groups), sizeof(gid_t));
-    when_null_oom(p_to_fill->all_group_ids.list, exit, "all_group_ids.list");
-
-    amxc_llist_iterate(it, p_user_groups) {
-        const amxc_var_t* const group_path_variant = amxc_var_from_llist_it(it);
-        gid = get_group_gid(GET_CHAR(group_path_variant, NULL), &status);
-        if(status != amxd_status_ok) {
-            SAH_TRACEZ_WARNING(ME, "Failed to fetch ID of Group from datamodel");
-            continue;
-        }
-        p_to_fill->all_group_ids.list[i] = gid;
-        i++;
-    }
-
-    p_to_fill->all_group_ids.size = i;
-    p_to_fill->primary_group_id = p_to_fill->all_group_ids.list[0];
-    retval = 0;
-exit:
-    amxc_llist_delete(&p_user_groups, &delete_variant_from_llist_it);
-    if(retval != 0) {
-        amxc_var_delete(&no_group_variant);
-        if(p_to_fill->all_group_ids.list != NULL) {
-            free(p_to_fill->all_group_ids.list);
-            p_to_fill->all_group_ids.list = NULL;
-        }
-    }
-    SAH_TRACE_OUT();
-    return retval;
-}
-
-static int32_t fill_userdata_shell(userdata_t* p_to_fill, const amxc_var_t* const p_shell_path) {
-    SAH_TRACE_IN();
-    int32_t rv = -1;
-    amxd_object_t* p_shell_object = NULL;
-
-    when_null_trace(p_to_fill, exit, ERROR, "No userdata provided");
-    when_null_trace(p_shell_path, exit, ERROR, "No shell path provided");
-
-    p_shell_object = amxd_dm_findf(usermanagement_get_dm(), "%s", GET_CHAR(p_shell_path, NULL));
-    p_to_fill->shell_path = GET_CHAR(amxd_object_get_param_value(p_shell_object, "Name"), NULL);
-    rv = 0;
-
-exit:
-    SAH_TRACE_OUT();
-    return rv;
-}
-
 static int32_t fill_userdata_homedir(userdata_t* p_to_fill, const amxc_var_t* const p_home_dir) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     int retval = -1;
 
     when_null_trace(p_to_fill, exit, ERROR, "No userdata provided");
@@ -375,12 +296,12 @@ static int32_t fill_userdata_homedir(userdata_t* p_to_fill, const amxc_var_t* co
     retval = 0;
 
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return retval;
 }
 
 static int32_t fill_userdata_role_paths(userdata_t* p_to_fill, const amxc_var_t* const p_role_paths) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     int retval = -1;
 
     when_null_trace(p_to_fill, exit, ERROR, "No userdata provided");
@@ -390,13 +311,13 @@ static int32_t fill_userdata_role_paths(userdata_t* p_to_fill, const amxc_var_t*
     retval = 0;
 
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return retval;
 }
 
 static int32_t fill_userdata_id(userdata_t* const p_to_fill,
                                 const amxc_var_t* const p_id_params) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     int32_t retval = -1;
 
     when_null_trace(p_to_fill, exit, ERROR, "No userdata provided");
@@ -408,13 +329,13 @@ static int32_t fill_userdata_id(userdata_t* const p_to_fill,
     retval = 0;
 
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return retval;
 }
 
 static int32_t fill_userdata(userdata_t* const to_fill,
                              const amxc_var_t* const data) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     int32_t retval = -1;
     const amxc_var_t* const user_parameters = amxc_var_get_path(data,
                                                                 "parameters",
@@ -433,6 +354,7 @@ static int32_t fill_userdata(userdata_t* const to_fill,
     when_null_trace(user_path, exit, ERROR, "No user path found");
     if(strcmp(user_path, USER_PATH_PREFIX) == 0) {
         buf = (char*) calloc(USER_PATH_PREFIX_LEN + strlen(name) + 1, sizeof(char));
+        when_null_oom(buf, exit, "user_path");
         sprintf(buf, "Users.User.%s", name);
         user_path = buf;
     }
@@ -471,14 +393,14 @@ static int32_t fill_userdata(userdata_t* const to_fill,
 exit:
     free(buf);
     buf = NULL;
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return retval;
 }
 
 static int32_t fill_userdata_edit(userdata_t* p_to_fill,
                                   const char* const field_name,
                                   const amxc_var_t* const p_value) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     int32_t retval = -1;
     const amxc_var_t* p_new_value_var;
 
@@ -522,77 +444,15 @@ static int32_t fill_userdata_edit(userdata_t* p_to_fill,
     }
 
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return retval;
-}
-
-static void clean_userdata(userdata_t* const to_clean) {
-    SAH_TRACE_IN();
-    when_null(to_clean, exit);
-
-    free(to_clean->all_group_ids.list);
-
-exit:
-    SAH_TRACE_OUT();
-    return;
-}
-
-static void init_groupdata(groupdata_t* const to_init) {
-    SAH_TRACE_IN();
-    when_null_trace(to_init, exit, ERROR, "No groupdata to initialize provided");
-
-    to_init->group_id = 0;
-    to_init->groupname = NULL;
-    to_init->role_paths = NULL;
-
-exit:
-    SAH_TRACE_OUT();
-}
-
-static void init_userdata(userdata_t* const to_init) {
-    SAH_TRACE_IN();
-
-    when_null_trace(to_init, exit, ERROR, "No userdata to initialize provided");
-
-    to_init->user_id = 0;
-    to_init->username = NULL;
-    to_init->hashed_password = NULL;
-    to_init->update_dm_is_needed = false;
-    to_init->password = NULL;
-    to_init->home_dir = NULL;
-    to_init->shell_path = NULL;
-    to_init->role_paths = NULL;
-    to_init->primary_group_id = 0;
-    to_init->all_group_ids.size = 0;
-    to_init->all_group_ids.list = NULL;
-
-exit:
-    SAH_TRACE_OUT();
-}
-
-static int32_t fill_groupdata(groupdata_t* const to_fill,
-                              const amxc_var_t* const data) {
-    SAH_TRACE_IN();
-    int32_t rv = -1;
-    const amxc_var_t* const parameters = amxc_var_get_path(data,
-                                                           "parameters",
-                                                           AMXC_VAR_FLAG_DEFAULT);
-    when_null_trace(to_fill, exit, ERROR, "No group data to fill provided");
-
-    to_fill->groupname = GET_CHAR(parameters, "Groupname");
-    to_fill->group_id = GET_UINT32(parameters, "GroupID");
-    to_fill->role_paths = GET_CHAR(parameters, "RoleParticipation");
-    rv = 0;
-exit:
-    SAH_TRACE_OUT();
-    return rv;
 }
 
 void _sync_user_to_system(const char* const event_name,
                           const amxc_var_t* event_data,
                           UNUSED void* const priv) {
-    SAH_TRACE_IN();
-    userdata_t userdata;
+    SAH_TRACEZ_IN(ME);
+    userdata_t userdata = {0};
     amxd_object_t* p_user_object = NULL;
     int rv = 0;
     TRACE_I_EVENT("sync_user_to_system", event_name);
@@ -611,9 +471,23 @@ void _sync_user_to_system(const char* const event_name,
 
     rv = sysconf_add_user(&userdata);
     if(rv == ENTRY_EXISTS) {
-        SAH_TRACEZ_INFO(ME, "User already exists in the system.");
+        SAH_TRACEZ_INFO(ME, "User %s already exists in the system.", userdata.username);
     } else if(rv != 0) {
-        SAH_TRACEZ_ERROR(ME, "Failed to add User to system.");
+        SAH_TRACEZ_ERROR(ME, "Failed to add %s user to system.", userdata.username);
+    }
+
+    if(fs_is_directory_exist(userdata.home_dir) == false) {
+        rv = fs_create_directory(userdata.home_dir, &userdata);
+        if(rv != 0) {
+            SAH_TRACEZ_ERROR(ME, "Failed to create home dir [%s] for %s", userdata.home_dir, userdata.username);
+        } else {
+            rv = fs_chown_directory(userdata.home_dir, &userdata);
+            if(rv != 0) {
+                SAH_TRACEZ_ERROR(ME, "Failed to chown home dir [%s] for %s", userdata.home_dir, userdata.username);
+            }
+        }
+    } else {
+        SAH_TRACEZ_INFO(ME, "home dir [%s] already exist for %s", userdata.home_dir, userdata.username);
     }
 
     p_user_object = dm_get_user_instance(userdata.username);
@@ -634,26 +508,27 @@ void _sync_user_to_system(const char* const event_name,
     clean_userdata(&userdata);
 
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return;
 }
 
 void _sync_group_to_system(const char* const event_name,
                            const amxc_var_t* event_data,
                            UNUSED void* const priv) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     groupdata_t group_data;
     amxd_object_t* p_group_object = NULL;
     int rv = 0;
 
     TRACE_I_EVENT("sync_group_to_system", event_name);
 
+    init_groupdata(&group_data);
+
     if(strcmp(event_name, INSTANCE_ADDED_EVENT_NAME) != 0) {
         TRACE_W_WKOE(INSTANCE_ADDED_EVENT_NAME, event_name);
         goto exit;
     }
 
-    init_groupdata(&group_data);
     fill_groupdata(&group_data, event_data);
 
     rv = sysconf_add_group(&group_data);
@@ -669,43 +544,27 @@ void _sync_group_to_system(const char* const event_name,
     dm_overload_group_fields_if_needed(p_group_object, &group_data);
 
 exit:
-    SAH_TRACE_OUT();
+
+    clean_groupdata(&group_data);
+    SAH_TRACEZ_OUT(ME);
 }
 
 static inline bool userdata_is_empty(const userdata_t user_data) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     bool rv = user_data.hashed_password == NULL &&
         user_data.home_dir == NULL &&
         user_data.shell_path == NULL &&
         user_data.role_paths == NULL &&
         user_data.all_group_ids.list == NULL;
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return rv;
-}
-
-static void fill_user_data_from_dm(userdata_t* userdata, amxd_object_t* p_user_object) {
-
-    when_null(userdata, exit);
-    when_null(p_user_object, exit);
-
-    userdata->user_id = GET_UINT32(amxd_object_get_param_value(p_user_object, DM_USERID), NULL);
-    userdata->username = GET_CHAR(amxd_object_get_param_value(p_user_object, DM_USERNAME), NULL);
-    userdata->password = GET_CHAR(amxd_object_get_param_value(p_user_object, DM_PASSWD_NAME), NULL);
-    userdata->hashed_password = GET_CHAR(amxd_object_get_param_value(p_user_object, get_hashed_password_path()), NULL);
-    userdata->update_dm_is_needed = false;
-    userdata->home_dir = GET_CHAR(amxd_object_get_param_value(p_user_object, get_home_directory_path()), NULL);
-    userdata->role_paths = GET_CHAR(amxd_object_get_param_value(p_user_object, DM_ROLE_PARTICIPATION_NAME), NULL);
-    fill_userdata_shell(userdata, amxd_object_get_param_value(p_user_object, DM_SHELL_NAME));
-    fill_userdata_groups(userdata, amxd_object_get_param_value(p_user_object, DM_GROUP_PARTICIPATION_NAME));
-exit:
-    return;
 }
 
 void _edit_user_role_participation_on_system(const char* const event_name,
                                              const amxc_var_t* event_data,
                                              UNUSED void* const priv) {
-    SAH_TRACE_IN();
-    userdata_t userdata;
+    SAH_TRACEZ_IN(ME);
+    userdata_t userdata = {0};
     amxd_object_t* p_user_object = NULL;
 
     TRACE_I_EVENT("edit_user_role_participation", event_name);
@@ -733,14 +592,14 @@ void _edit_user_role_participation_on_system(const char* const event_name,
 
 exit:
     clean_userdata(&userdata);
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
 }
 
 void _edit_user_group_participation_on_system(const char* const event_name,
                                               const amxc_var_t* event_data,
                                               UNUSED void* const priv) {
-    SAH_TRACE_IN();
-    userdata_t userdata;
+    SAH_TRACEZ_IN(ME);
+    userdata_t userdata = {0};
     amxd_object_t* p_user_object = NULL;
     amxd_status_t status = amxd_status_ok;
     uint32_t gid = 0;
@@ -771,18 +630,26 @@ void _edit_user_group_participation_on_system(const char* const event_name,
 
 exit:
     clean_userdata(&userdata);
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
 }
 
-void _edit_user_on_system(const char* const event_name,
-                          const amxc_var_t* event_data,
-                          UNUSED void* const priv) {
-    SAH_TRACE_IN();
-    userdata_t userdata;
-    amxd_object_t* p_user_object = NULL;
-    const amxc_htable_t* p_parameters = NULL;
+void _edit_user_home_directory_on_system(UNUSED const char* const event_name,
+                                         UNUSED const amxc_var_t* event_data,
+                                         UNUSED void* const priv) {
 
-    TRACE_I_EVENT("edit_user_on_system", event_name);
+    SAH_TRACEZ_IN(ME);
+    userdata_t userdata = {0};
+    amxd_object_t* p_user_object = NULL;
+    const amxc_var_t* home_directory_var = NULL;
+    const char* from = NULL;
+    const char* to = NULL;
+    int32_t rv = -1;
+    amxc_string_t home_directory_path;
+
+    TRACE_I_EVENT("edit_user_home_directory_on_system", event_name);
+
+    amxc_string_init(&home_directory_path, 0);
+    amxc_string_setf(&home_directory_path, "parameters.%s", (char*) get_home_directory_path());
 
     init_userdata(&userdata);
 
@@ -797,7 +664,69 @@ void _edit_user_on_system(const char* const event_name,
 
     fill_user_data_from_dm(&userdata, p_user_object);
 
+    home_directory_var = GETP_ARG(event_data, amxc_string_get(&home_directory_path, 0));
+    from = GET_CHAR(home_directory_var, "from");
+    to = GET_CHAR(home_directory_var, "to");
+
+    if(!STRING_EMPTY(from) && fs_check_directory_permissions(from, &userdata)) {
+        fs_remove_directory(from, &userdata);
+    }
+
+    if(!STRING_EMPTY(to) && fs_check_directory_permissions(to, &userdata)) {
+        rv = fs_create_directory(to, &userdata);
+        if(rv == ENTRY_EXISTS) {
+            SAH_TRACEZ_INFO(ME, "home dir [%s] already exist for %s", userdata.home_dir, userdata.username);
+        } else if(rv != 0) {
+            SAH_TRACEZ_ERROR(ME, "Failed to create home dir [%s] for %s", userdata.home_dir, userdata.username);
+            goto exit;
+        } else {
+            rv = fs_chown_directory(userdata.home_dir, &userdata);
+            if(rv != 0) {
+                SAH_TRACEZ_ERROR(ME, "Failed to chown home dir [%s] for %s", userdata.home_dir, userdata.username);
+            }
+        }
+    }
+
+    userdata.home_dir = to;
+    SAH_TRACEZ_INFO(ME, "Update sysconf for %s.", userdata.username);
+    when_false_trace(sysconf_edit_user(&userdata) == 0, exit, ERROR, "Failed to edit User on system");
+
+exit:
+    amxc_string_clean(&home_directory_path);
+    clean_userdata(&userdata);
+    SAH_TRACEZ_OUT(ME);
+}
+
+void _edit_user_on_system(const char* const event_name,
+                          const amxc_var_t* event_data,
+                          UNUSED void* const priv) {
+    SAH_TRACEZ_IN(ME);
+    userdata_t userdata = {0};
+    amxd_object_t* p_user_object = NULL;
+    const amxc_htable_t* p_parameters = NULL;
+
+    TRACE_I_EVENT("edit_user_on_system", event_name);
+
+    init_userdata(&userdata);
+
+    if(strcmp(event_name, OBJECT_CHANGED_EVENT_NAME) != 0) {
+        TRACE_W_WKOE(OBJECT_CHANGED_EVENT_NAME, event_name);
+        goto exit;
+    }
+
+    p_user_object = amxd_dm_findf(usermanagement_get_dm(), "%s", GET_CHAR(event_data, "path"));
+    when_true_trace(is_internal_dm_update(p_user_object, event_data), exit, INFO, "internal update, nothing to do");
+
     p_parameters = amxc_var_constcast(amxc_htable_t, GETP_ARG(event_data, "parameters"));
+
+    // check if there is only parameters processed by specific callbacks, nothing to do here, exit
+    when_true_trace(check_if_parameters_have_dedicated_handling(p_parameters),
+                    exit, INFO, "parameters handle in specific callback, skip processing.");
+
+    // fill user data based on current data model state
+    fill_user_data_from_dm(&userdata, p_user_object);
+
+    // overload user data with parameters we get as input
     amxc_htable_for_each(hit, p_parameters) {
         const amxc_var_t* p_parameter_value = amxc_var_from_htable_it(hit);
         const char* const parameter_name = amxc_htable_it_get_key(hit);
@@ -820,15 +749,17 @@ void _edit_user_on_system(const char* const event_name,
 
 exit:
     clean_userdata(&userdata);
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return;
 }
 
 void _del_user_from_system(const char* const event_name,
                            const amxc_var_t* event_data,
                            UNUSED void* const priv) {
-    SAH_TRACE_IN();
-    userdata_t userdata;
+    SAH_TRACEZ_IN(ME);
+    userdata_t userdata = {0};
+    const amxc_var_t* instance_to_delete = NULL;
+    const amxc_var_t* p_home_dir = NULL;
 
     TRACE_I_EVENT("del_user_from_system", event_name);
 
@@ -838,7 +769,8 @@ void _del_user_from_system(const char* const event_name,
     }
 
     init_userdata(&userdata);
-    if(fill_userdata_id(&userdata, GET_ARG(event_data, "parameters")) != 0) {
+    instance_to_delete = GET_ARG(event_data, "parameters");
+    if(fill_userdata_id(&userdata, instance_to_delete) != 0) {
         SAH_TRACEZ_ERROR(ME, "Failed to fill user data");
         goto exit;
     }
@@ -847,15 +779,22 @@ void _del_user_from_system(const char* const event_name,
         SAH_TRACEZ_ERROR(ME, "Failed to delete User from system");
     }
 
+    p_home_dir = GET_ARG(instance_to_delete, get_home_directory_path());
+    fill_userdata_homedir(&userdata, p_home_dir);
+
+    if(!STRING_EMPTY(userdata.home_dir) && fs_check_directory_permissions(userdata.home_dir, &userdata)) {
+        fs_remove_directory(userdata.home_dir, &userdata);
+    }
+
     clean_userdata(&userdata);
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
 }
 
 void _del_group_from_system(const char* const event_name,
                             const amxc_var_t* event_data,
                             UNUSED void* const priv) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     groupdata_t groupdata;
 
     TRACE_I_EVENT("del_group_from_system", event_name);
@@ -871,5 +810,5 @@ void _del_group_from_system(const char* const event_name,
         SAH_TRACEZ_ERROR(ME, "Failed to delete Group from system");
     }
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
 }

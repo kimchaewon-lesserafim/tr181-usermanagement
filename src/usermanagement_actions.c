@@ -62,10 +62,14 @@
 #include "usermanagement.h"
 #include "dm_usermanagement.h"
 #include "passwd_hash.h"
+#include "file_system.h"
 
 #include <string.h>
 #include <amxd/amxd_object.h>
 #include <amxd/amxd_action.h>
+
+#define TRACE_I_ACTION(f_name, e_name) \
+    SAH_TRACEZ_INFO(ME ".action", "Called action handler '%s'", f_name)
 
 static amxd_object_t* amxd_action_add_inst_is_created(amxd_object_t* const object,
                                                       amxc_var_t* data) {
@@ -149,6 +153,7 @@ amxd_status_t _add_instance(amxd_object_t* object,
                             amxc_var_t* const retval,
                             void* priv) {
     SAH_TRACE_IN();
+    TRACE_I_ACTION("_add_instance", event_name);
 
     amxd_status_t status = amxd_status_unknown_error;
     amxc_var_t* params = NULL;
@@ -198,6 +203,7 @@ amxd_status_t _delete_instance_if_false(amxd_object_t* object,
                                         UNUSED amxc_var_t* const retval,
                                         void* priv) {
     SAH_TRACE_IN();
+    TRACE_I_ACTION("_delete_instance_if_false", event_name);
 
     amxd_status_t status = amxd_status_unknown_error;
     const char* parameter_name = NULL;
@@ -232,6 +238,7 @@ amxd_status_t _check_hashed_password(UNUSED amxd_object_t* object,
                                      UNUSED amxc_var_t* const retval,
                                      UNUSED void* priv) {
     SAH_TRACE_IN();
+    TRACE_I_ACTION("_check_hashed_password", event_name);
 
     cstring_t input_hashed_password = NULL;
     amxd_status_t status = amxd_status_function_not_implemented;
@@ -253,6 +260,47 @@ exit:
         free(input_hashed_password);
     }
 
+    SAH_TRACE_OUT();
+    return status;
+}
+
+amxd_status_t _check_home_directory_permission(amxd_object_t* object,
+                                               UNUSED amxd_param_t* param,
+                                               amxd_action_t reason,
+                                               UNUSED const amxc_var_t* const args,
+                                               UNUSED amxc_var_t* const retval,
+                                               UNUSED void* priv) {
+    SAH_TRACE_IN();
+    TRACE_I_ACTION("_check_home_directory_permission", event_name);
+
+    userdata_t userdata = {0};
+    amxc_var_t params;
+    amxd_status_t status = amxd_status_invalid_arg;
+
+    amxc_var_init(&params);
+    init_userdata(&userdata);
+
+    when_false_status(reason == action_object_validate, exit, status = amxd_status_function_not_implemented);
+    amxd_object_get_params(object, &params, amxd_dm_access_protected);
+    when_str_empty_status(GET_CHAR(&params, "Alias"), exit, status = amxd_status_ok);
+
+    fill_user_data_from_dm(&userdata, object);
+
+    when_true_status(STRING_EMPTY(userdata.home_dir), exit, status = amxd_status_ok);
+    when_true_status(userdata.home_dir != NULL && strcmp(userdata.home_dir, "/") == 0, exit, status = amxd_status_invalid_path);
+    when_true_status(userdata.home_dir != NULL && strcmp(userdata.home_dir, "/home") == 0, exit, status = amxd_status_invalid_path);
+    when_true_status(userdata.home_dir != NULL && strcmp(userdata.home_dir, "/var") == 0, exit, status = amxd_status_ok);
+    when_true_status(userdata.home_dir != NULL && strcmp(userdata.home_dir, "/tmp") == 0, exit, status = amxd_status_ok);
+    when_false_trace(fs_check_directory_permissions(userdata.home_dir, &userdata), exit, ERROR, "Failed set home dir(%s), permission denied", userdata.home_dir);
+
+    status = amxd_status_ok;
+
+exit:
+    if(status == amxd_status_invalid_path) {
+        SAH_TRACEZ_ERROR(ME, "User %s can't use protected directory: %s", userdata.username, userdata.home_dir);
+    }
+    amxc_var_clean(&params);
+    clean_userdata(&userdata);
     SAH_TRACE_OUT();
     return status;
 }

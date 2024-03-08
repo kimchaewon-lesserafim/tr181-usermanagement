@@ -46,7 +46,9 @@
         type = "syslog",
         level = "${default_log_level}"
     };
-    trace-zones = { usermngment = "${default_trace_zone_level}" };
+    trace-zones = { "usermngment" = "${default_trace_zone_level}",
+                    "usermngment.action" = "${default_trace_zone_level}"
+     };
 
     admin_pwd = "$(DEFAULT_ADMIN_PASSWORD)";
     starting_uid = 1000;

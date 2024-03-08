@@ -68,7 +68,7 @@
 
 #include <stdio.h>
 
-#include "usermanagement_sysconf.h"
+#include "sysconf.h"
 
 bool __wrap_is_password_storage_hashed(void) {
     bool retval = (bool) mock();
