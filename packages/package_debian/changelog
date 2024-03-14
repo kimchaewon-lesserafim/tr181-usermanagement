@@ -1,3 +1,9 @@
+tr181-usermanagement (0.18.1) unstable; urgency=medium
+
+  * - Fix restoration of user data model unsaved fields after an upgrade
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 14 Mar 2024 18:53:38 +0000
+
 tr181-usermanagement (0.18.0) unstable; urgency=medium
 
   * - Allow users to have the same UID

@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.18.1 - 2024-03-14(18:53:37 +0000)
+
+### Fixes
+
+- - Fix restoration of user data model unsaved fields after an upgrade
+
 ## Release v0.18.0 - 2024-03-04(09:01:31 +0000)
 
 ### New
