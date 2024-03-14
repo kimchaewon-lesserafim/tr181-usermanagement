@@ -88,10 +88,6 @@ amxc_var_t* usermanagement_get_config(void) {
     return config;
 }
 
-amxd_object_t* usermanagement_get_root(void) {
-    return amxd_dm_get_root(app.datamodel);
-}
-
 const cstring_t usermanagement_get_prefix(void) {
     amxc_var_t* setting = amxo_parser_get_config(usermanagement_get_parser(), "prefix_");
     return amxc_var_constcast(cstring_t, setting);

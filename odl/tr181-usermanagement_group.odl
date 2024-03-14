@@ -74,6 +74,12 @@
              * @version 1.0
              */
             %persistent bool StaticGroup = false;
+
+            /**
+            * Internal parameter used by the plugin itself to identify if an update has been initiated internally.
+            * @version 1.0
+            */
+            %private bool IsInternalUpdateTrigger = false;
         }
     }
 }

@@ -96,7 +96,7 @@ void test_add_user_with_default_hashed_password(void** state);
 
 void test_add_user_with_default_clear_password(void** state);
 
-void test_add_user_with_group_and_role(UNUSED void** state);
+void test_add_user_with_group_and_role(void** state);
 
 void test_add_user_with_empty_group_and_role(void** state);
 
@@ -114,15 +114,19 @@ void test_edit_user_homedir(void** state);
 
 void test_edit_user_shell(void** state);
 
+void test_edit_user_role_participation(void** state);
+
+void test_edit_user_group_participation(void** state);
+
 void test_check_delete_group(void** state);
 
 void test_check_update_id(void** state);
 
-int test_setup_dummy_backend(UNUSED void** state);
+int test_setup_dummy_backend(void** state);
 
-int test_setup_dummy_backend_clear_password_storage(UNUSED void** state);
+int test_setup_dummy_backend_clear_password_storage(void** state);
 
-int test_setup_dummy_backend_hashed_password_storage(UNUSED void** state);
+int test_setup_dummy_backend_hashed_password_storage(void** state);
 
 int test_teardown_dummy_backend(void** state);
 

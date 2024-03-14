@@ -99,6 +99,8 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_edit_user_password, test_setup_plugin, test_teardown_plugin),
         cmocka_unit_test_setup_teardown(test_edit_user_password_empty, test_setup_plugin, test_teardown_plugin),
         cmocka_unit_test_setup_teardown(test_edit_user_hashed_password, test_setup_plugin, test_teardown_plugin),
+        cmocka_unit_test_setup_teardown(test_edit_user_role_participation, test_setup_plugin, test_teardown_plugin),
+        cmocka_unit_test_setup_teardown(test_edit_user_group_participation, test_setup_plugin, test_teardown_plugin),
     };
 
     status = cmocka_run_group_tests_name("test usermanagement", tests, test_setup_dummy_backend, test_teardown_dummy_backend);

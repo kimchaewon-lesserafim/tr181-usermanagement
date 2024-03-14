@@ -72,6 +72,8 @@
 #define NEW_SHELL_PATH "Users.SupportedShell."NEW_SHELL_ALIAS "."
 #define NEW_SHELL_NAME "/bin/true"
 
+#define NEW_ROLE_PATH  "Users.Role.new-role."
+
 #define PASSWORD "password"
 #define NEW_PASSWORD "new_password"
 #define HASHED_PASSWORD "$algo$salt$hash"
@@ -98,7 +100,7 @@ static const userdata_t test_user = {
     .password = PASSWORD,
     .hashed_password = NULL,
     .home_dir = "/",
-    .role_paths = NULL,
+    .role_paths = DEFAULT_ROLE_PATH,
     .shell_path = "/bin/bash",
     .primary_group_id = TESTUSER_GROUPID,
     .all_group_ids.size = 1,
@@ -328,6 +330,7 @@ void test_add_user_with_empty_group_and_role(UNUSED void** state) {
     expected_test_user.primary_group_id = 65534;
     expected_test_user.all_group_ids.size = 1;
     expected_test_user.all_group_ids.list = (gid_t*) &nogroup_gid_list;
+    expected_test_user.role_paths = "";
 
     will_return_always(__wrap_is_password_storage_hashed, config->is_hashed_password_storage_enable);
     will_return(__wrap_sysconf_add_user, &expected_test_user);
@@ -351,7 +354,7 @@ void test_add_user_with_empty_group_and_role(UNUSED void** state) {
 
 void test_edit_user_password(UNUSED void** state) {
     test_config_t* config = ((test_config_t*) (*state));
-    userdata_t edited_user;
+    userdata_t edited_user = test_user;
     userdata_t expected_user;
     user_dm_object_t edited_user_dm_object = test_user_dm_object;
     amxd_object_t* p_user_dm_obj = NULL;
@@ -365,15 +368,6 @@ void test_edit_user_password(UNUSED void** state) {
         edited_user_dm_object.m_password = NEW_PASSWORD;
         edited_user_dm_object.m_hashed_password = PASSWORD_EMPTY_STR;
     }
-
-    edited_user.user_id = test_user.user_id;
-    edited_user.username = test_user.username;
-    edited_user.home_dir = NULL;
-    edited_user.shell_path = NULL;
-    edited_user.role_paths = NULL;
-    edited_user.primary_group_id = 0;
-    edited_user.all_group_ids.size = 0;
-    edited_user.all_group_ids.list = NULL;
 
     edited_user.password = NEW_PASSWORD;
     edited_user.hashed_password = NULL;
@@ -413,7 +407,7 @@ void test_edit_user_password(UNUSED void** state) {
 
 void test_edit_user_password_empty(UNUSED void** state) {
     test_config_t* config = ((test_config_t*) (*state));
-    userdata_t edited_user;
+    userdata_t edited_user = test_user;
     userdata_t expected_user;
     user_dm_object_t edited_user_dm_object = test_user_dm_object;
     amxd_object_t* p_user_dm_obj = NULL;
@@ -427,15 +421,6 @@ void test_edit_user_password_empty(UNUSED void** state) {
         edited_user_dm_object.m_password = PASSWORD_EMPTY_STR;
         edited_user_dm_object.m_hashed_password = PASSWORD_EMPTY_STR;
     }
-
-    edited_user.user_id = test_user.user_id;
-    edited_user.username = test_user.username;
-    edited_user.home_dir = NULL;
-    edited_user.shell_path = NULL;
-    edited_user.role_paths = NULL;
-    edited_user.primary_group_id = 0;
-    edited_user.all_group_ids.size = 0;
-    edited_user.all_group_ids.list = NULL;
 
     edited_user.hashed_password = NULL;
     edited_user.password = PASSWORD_EMPTY_STR;
@@ -475,22 +460,13 @@ void test_edit_user_password_empty(UNUSED void** state) {
 
 void test_edit_user_hashed_password(UNUSED void** state) {
     test_config_t* config = ((test_config_t*) (*state));
-    userdata_t edited_user;
+    userdata_t edited_user = test_user;
     userdata_t expected_user;
     user_dm_object_t edited_user_dm_object = test_user_dm_object;
     amxd_object_t* p_user_dm_obj = NULL;
 
     setup_default_dm(get_test_datamodel());
 
-    edited_user.user_id = test_user.user_id;
-    edited_user.username = test_user.username;
-    edited_user.home_dir = NULL;
-    edited_user.shell_path = NULL;
-    edited_user.role_paths = NULL;
-    edited_user.primary_group_id = 0;
-    edited_user.all_group_ids.size = 0;
-    edited_user.all_group_ids.list = NULL;
-    edited_user.password = NULL;
     edited_user.hashed_password = NEW_HASHED_PASSWORD;
 
     if(config->is_hashed_password_storage_enable) {
@@ -536,23 +512,14 @@ void test_edit_user_hashed_password(UNUSED void** state) {
 }
 
 void test_edit_user_homedir(UNUSED void** state) {
-    userdata_t edited_user;
+    userdata_t edited_user = test_user;
     user_dm_object_t edited_user_dm_object = test_user_dm_object;
     amxd_object_t* p_user_dm_obj = NULL;
 
     setup_default_dm(get_test_datamodel());
 
-    edited_user.user_id = test_user.user_id;
-    edited_user.username = test_user.username;
-    edited_user.password = NULL;
-    edited_user.hashed_password = NULL;
-    edited_user.shell_path = NULL;
-    edited_user.role_paths = NULL;
+    edited_user.hashed_password = "";
     edited_user.home_dir = "/root";
-    edited_user.primary_group_id = 0;
-    edited_user.all_group_ids.size = 0;
-    edited_user.all_group_ids.list = NULL;
-
     edited_user_dm_object.m_homedir = "/root";
 
     add_user_to_dm(get_test_datamodel(), &edited_user_dm_object, &p_user_dm_obj);
@@ -573,7 +540,7 @@ void test_edit_user_homedir(UNUSED void** state) {
 }
 
 void test_edit_user_shell(UNUSED void** state) {
-    userdata_t edited_user;
+    userdata_t edited_user = test_user;
     user_dm_object_t edited_user_dm_object = test_user_dm_object;
     shell_dm_object_t new_shell_dm_object = {
         .m_index = 0,
@@ -589,16 +556,8 @@ void test_edit_user_shell(UNUSED void** state) {
 
     add_shell_to_dm(get_test_datamodel(), &new_shell_dm_object, &p_shell_dm_obj);
 
-    edited_user.user_id = test_user.user_id;
-    edited_user.username = test_user.username;
-    edited_user.home_dir = NULL;
+    edited_user.hashed_password = "";
     edited_user.shell_path = NEW_SHELL_NAME;
-    edited_user.role_paths = NULL;
-    edited_user.password = NULL;
-    edited_user.hashed_password = NULL;
-    edited_user.primary_group_id = 0;
-    edited_user.all_group_ids.size = 0;
-    edited_user.all_group_ids.list = NULL;
 
     edited_user_dm_object.m_shell = NEW_SHELL_PATH;
 
@@ -617,6 +576,85 @@ void test_edit_user_shell(UNUSED void** state) {
 
     amxd_object_delete(&p_user_dm_obj);
     amxd_object_delete(&p_shell_dm_obj);
+
+    teardown_default_dm();
+}
+
+void test_edit_user_role_participation(UNUSED void** state) {
+    userdata_t edited_user = test_user;
+    user_dm_object_t edited_user_dm_object = test_user_dm_object;
+    amxd_object_t* p_user_dm_obj = NULL;
+
+    setup_default_dm(get_test_datamodel());
+
+    edited_user.hashed_password = "";
+    edited_user.role_paths = NEW_ROLE_PATH;
+
+    edited_user_dm_object.m_role_participation = NEW_ROLE_PATH;
+
+    add_user_to_dm(get_test_datamodel(), &edited_user_dm_object, &p_user_dm_obj);
+    amxc_var_t* p_event_variant = convert_user_to_amxc_var_edit_string(&test_user_dm_object,
+                                                                       "RoleParticipation",
+                                                                       DEFAULT_ROLE_PATH,
+                                                                       NEW_ROLE_PATH);
+    will_return(__wrap_sysconf_edit_user, &edited_user);
+    will_return(__wrap_sysconf_edit_user, 0);
+
+    _edit_user_role_participation_on_system("dm:object-changed", p_event_variant, NULL);
+
+    amxc_var_delete(&p_event_variant);
+
+    amxd_object_delete(&p_user_dm_obj);
+
+    teardown_default_dm();
+}
+
+void test_edit_user_group_participation(UNUSED void** state) {
+    userdata_t edited_user = test_user;
+    user_dm_object_t edited_user_dm_object = test_user_dm_object;
+    amxd_object_t* p_user_dm_obj = NULL;
+
+    groupdata_t group_data;
+    group_dm_object_t group_dm_object;
+    amxd_object_t* p_group_dm_obj = NULL;
+    gid_t gid = 1234;
+
+    setup_default_dm(get_test_datamodel());
+
+    group_data.group_id = 1234;
+    group_data.groupname = "newgroup";
+
+    group_dm_object.m_alias = "new-group";
+    group_dm_object.m_index = 38;
+    group_dm_object.m_group_id = group_data.group_id;
+    group_dm_object.m_group_name = group_data.groupname;
+    group_dm_object.m_enable = true;
+    group_dm_object.m_static_group = true;
+    group_dm_object.m_role_participation = "";
+
+    add_group_to_dm(get_test_datamodel(), &group_dm_object, &p_group_dm_obj);
+
+    edited_user.hashed_password = "";
+    edited_user.primary_group_id = 1234;
+    edited_user.all_group_ids.size = 1;
+    edited_user.all_group_ids.list = &gid;
+
+    edited_user_dm_object.m_group_participation = DEFAULT_GROUP_PATH;
+
+    add_user_to_dm(get_test_datamodel(), &edited_user_dm_object, &p_user_dm_obj);
+
+    amxc_var_t* p_event_variant = convert_user_to_amxc_var_edit_string(&test_user_dm_object,
+                                                                       "GroupParticipation",
+                                                                       DEFAULT_GROUP_PATH,
+                                                                       "Users.Group.new-group.");
+    will_return(__wrap_sysconf_edit_user, &edited_user);
+    will_return(__wrap_sysconf_edit_user, 0);
+
+    _edit_user_group_participation_on_system("dm:object-changed", p_event_variant, NULL);
+
+    amxc_var_delete(&p_event_variant);
+
+    amxd_object_delete(&p_user_dm_obj);
 
     teardown_default_dm();
 }

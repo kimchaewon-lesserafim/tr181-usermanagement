@@ -472,6 +472,7 @@ static int32_t sysconf_check_user_attributes(const userdata_t* const user_data,
     when_null_trace(user_data, exit, ERROR, "No userdata provided");
 
     if((user_data->shell_path != NULL) && (access(user_data->shell_path, F_OK) != 0)) {
+        SAH_TRACEZ_WARNING(ME, "Shell path  %s isn't accessible (user %s)", user_data->shell_path, user_data->username);
         goto exit_success;
     }
 
@@ -481,17 +482,18 @@ static int32_t sysconf_check_user_attributes(const userdata_t* const user_data,
     }
 
     if(!sysconf_contains_gid(user_data->primary_group_id, user_data->all_group_ids)) {
+        SAH_TRACEZ_WARNING(ME, "gid %u isn't found on system for user %s", user_data->primary_group_id, user_data->username);
         goto exit_success;
     }
 
     amxc_var_set_type(&gid_htable, AMXC_VAR_ID_HTABLE);
 
     p_group_entry = grp_entry_new(NULL);
-    when_null_trace(p_group_entry, exit, ERROR, "Failed to create new group entry");
+    when_null_trace(p_group_entry, exit, ERROR, "Failed to create new group entry for user %s", user_data->username);
     p_db_entry = (db_entry_t*) p_group_entry;
 
     retval = db_entry_stream_open(p_db_entry);
-    when_failed_trace(retval, exit, ERROR, "Failed to open Group entry stream");
+    when_failed_trace(retval, exit, ERROR, "Failed to open Group entry stream for user %s", user_data->username);
 
     for(size_t i = 0; i < user_data->all_group_ids.size; i++) {
         amxc_var_t* to_del = NULL;
@@ -500,7 +502,7 @@ static int32_t sysconf_check_user_attributes(const userdata_t* const user_data,
         amxc_var_add_key(uint32_t, &gid_htable, GROUPID_NAME, current_gid);
 
         retval = db_entry_matches_any_entry(p_db_entry, &gid_htable, &group_found);
-        when_failed_trace(retval, exit, ERROR, "Failed to loop through Group entries");
+        when_failed_trace(retval, exit, ERROR, "Failed to loop through Group entries for user %s", user_data->username);
 
         when_false(group_found, exit_success);
 

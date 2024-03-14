@@ -117,39 +117,77 @@ exit:
 
 static uint32_t get_group_gid(const char* group_path, amxd_status_t* status) {
     const char* path = STRING_EMPTY(group_path) ? DM_USER_GROUP_PARTICIPATION_DEFAULT:group_path;
-    amxd_object_t* group_object = amxd_object_findf(usermanagement_get_root(), "%s", path);
+    amxd_object_t* group_object = amxd_dm_findf(usermanagement_get_dm(), "%s", path);
     uint32_t id = amxd_object_get_value(uint32_t, group_object, "GroupID", status);
     return id;
 }
 
+static bool is_internal_dm_update(const amxd_object_t* p_user_object, const amxc_var_t* edit_event_data) {
+
+    // The purpose of this function is to prevent an infinite loopback of events.
+    // The plugin modifies itself as it computes hashed passwords based on the clear password given.
+    // Therefore, when the hashed password is computed and data model updated, we need to detect that.
+
+    amxd_param_t* internal_update_param = NULL;
+    amxc_var_t internal_update;
+    amxc_var_init(&internal_update);
+    bool is_internal = GETP_BOOL(edit_event_data, "parameters.IsInternalUpdateTrigger.to");
+
+    when_false(is_internal, exit);
+    internal_update_param = amxd_object_get_param_def(p_user_object, "IsInternalUpdateTrigger");
+    when_null_trace(internal_update_param, exit, ERROR, "User IsInternalUpdateTrigger is NULL");
+    amxc_var_set(bool, &internal_update, false);
+    amxd_param_set_value(internal_update_param, &internal_update);
+
+exit:
+    amxc_var_clean(&internal_update);
+    return is_internal;
+}
+
+static void mark_as_internal_dm_update(amxd_trans_t* trans) {
+    amxd_trans_set_bool(trans, "IsInternalUpdateTrigger", true);
+}
+
 static void dm_overload_group_empty_fields(amxd_object_t* p_object, UNUSED const char* name) {
     SAH_TRACE_IN();
+    amxd_trans_t trans;
     amxd_param_t* groups_param = NULL;
-    amxc_var_t group;
 
-    amxc_var_init(&group);
+    amxd_trans_init(&trans);
+    amxd_trans_set_attr(&trans, amxd_tattr_change_priv, true);
+
     groups_param = amxd_object_get_param_def(p_object, DM_GROUP_PARTICIPATION_NAME);
     when_null_trace(groups_param, exit, ERROR, "User %s group pariticpation is NULL", name);
     SAH_TRACEZ_INFO(ME, "Overload group with %s for %s.", DM_USER_GROUP_PARTICIPATION_DEFAULT, name);
-    amxc_var_set(csv_string_t, &group, DM_USER_GROUP_PARTICIPATION_DEFAULT);
-    amxd_param_set_value(groups_param, &group);
+
+    amxd_trans_select_object(&trans, p_object);
+    amxd_trans_set_cstring_t(&trans, DM_GROUP_PARTICIPATION_NAME, DM_USER_GROUP_PARTICIPATION_DEFAULT);
+    mark_as_internal_dm_update(&trans);
+    when_failed_trace(amxd_trans_apply(&trans, usermanagement_get_dm()), exit, ERROR, "update transaction failed for user %s", name);
+
 exit:
-    amxc_var_clean(&group);
+    amxd_trans_clean(&trans);
     SAH_TRACE_OUT();
 }
 
 static void dm_overload_role_empty_fields(amxd_object_t* p_object, UNUSED const char* name) {
     SAH_TRACE_IN();
-    amxc_var_t role;
-    amxc_var_init(&role);
+    amxd_trans_t trans;
     amxd_param_t* roles_param = amxd_object_get_param_def(p_object, DM_ROLE_PARTICIPATION_NAME);
+
+    amxd_trans_init(&trans);
+    amxd_trans_set_attr(&trans, amxd_tattr_change_priv, true);
 
     when_null_trace(roles_param, exit, ERROR, "User %s role pariticpation is NULL", name);
     SAH_TRACEZ_INFO(ME, "Overload role with %s for %s.", DM_USER_ROLE_PARTICIPATION_DEFAULT, name);
-    amxc_var_set(csv_string_t, &role, DM_USER_ROLE_PARTICIPATION_DEFAULT);
-    amxd_param_set_value(roles_param, &role);
+
+    amxd_trans_select_object(&trans, p_object);
+    amxd_trans_set_cstring_t(&trans, DM_ROLE_PARTICIPATION_NAME, DM_USER_ROLE_PARTICIPATION_DEFAULT);
+    mark_as_internal_dm_update(&trans);
+    when_failed_trace(amxd_trans_apply(&trans, usermanagement_get_dm()), exit, ERROR, "update transaction failed for user %s", name);
+
 exit:
-    amxc_var_clean(&role);
+    amxd_trans_clean(&trans);
     SAH_TRACE_OUT();
 }
 
@@ -205,7 +243,7 @@ static int32_t dm_update_user_password(const amxd_object_t* p_user_object, UNUSE
 
     SAH_TRACEZ_INFO(ME, "Update stored hashed password for user %s", username);
     amxd_trans_set_cstring_t(&trans, get_hashed_password_path(), password_hashed);
-    amxd_trans_set_bool(&trans, "IsInternalUpdateTrigger", true);
+    mark_as_internal_dm_update(&trans);
     when_failed_trace(amxd_trans_apply(&trans, usermanagement_get_dm()), exit, ERROR, "update transaction failed for user %s", username);
 
     retval = 0;
@@ -262,7 +300,6 @@ static int32_t fill_userdata_groups(userdata_t* const p_to_fill,
     amxd_status_t status = amxd_status_ok;
     amxc_var_t* no_group_variant = NULL;
     amxc_llist_t* p_user_groups = amxc_var_dyncast(amxc_llist_t, group_path_csvlist);
-
     when_null_trace(p_to_fill, exit, ERROR, "No userdata provided");
 
     free(p_to_fill->all_group_ids.list);
@@ -270,10 +307,14 @@ static int32_t fill_userdata_groups(userdata_t* const p_to_fill,
 
     if(amxc_llist_is_empty(p_user_groups)) {
         SAH_TRACEZ_INFO(ME, "GroupParticipation of User contains no valid Groups, force nogroup-group");
-        when_failed(amxc_var_new(&no_group_variant), exit);
-        when_failed(amxc_var_set_type(no_group_variant, AMXC_VAR_ID_CSTRING), exit);
-        when_failed(amxc_var_set(cstring_t, no_group_variant, DM_USER_GROUP_PARTICIPATION_DEFAULT), exit);
-        when_failed(amxc_llist_append(p_user_groups, &no_group_variant->lit), exit);
+        if(p_user_groups == NULL) {
+            when_failed_trace(amxc_llist_new(&p_user_groups), exit, ERROR, "Failed to allocate p_user_groups");
+            when_failed_trace(amxc_llist_init(p_user_groups), exit, ERROR, "Failed to init p_user_groups");
+        }
+        when_failed_trace(amxc_var_new(&no_group_variant), exit, ERROR, "Failed to allocate no_group_variant");
+        when_failed_trace(amxc_var_set_type(no_group_variant, AMXC_VAR_ID_CSTRING), exit, ERROR, "Failed to set no_group_variant type");
+        when_failed_trace(amxc_var_set(cstring_t, no_group_variant, DM_USER_GROUP_PARTICIPATION_DEFAULT), exit, ERROR, "Failed to set no_group_variant");
+        when_failed_trace(amxc_llist_append(p_user_groups, &no_group_variant->lit), exit, ERROR, "Failed to append p_user_groups");
     }
 
     p_to_fill->all_group_ids.list = (gid_t*) calloc(amxc_llist_size(p_user_groups), sizeof(gid_t));
@@ -314,9 +355,7 @@ static int32_t fill_userdata_shell(userdata_t* p_to_fill, const amxc_var_t* cons
     when_null_trace(p_to_fill, exit, ERROR, "No userdata provided");
     when_null_trace(p_shell_path, exit, ERROR, "No shell path provided");
 
-    p_shell_object = amxd_object_findf(usermanagement_get_root(),
-                                       "%s",
-                                       GET_CHAR(p_shell_path, NULL));
+    p_shell_object = amxd_dm_findf(usermanagement_get_dm(), "%s", GET_CHAR(p_shell_path, NULL));
     p_to_fill->shell_path = GET_CHAR(amxd_object_get_param_value(p_shell_object, "Name"), NULL);
     rv = 0;
 
@@ -644,26 +683,95 @@ static inline bool userdata_is_empty(const userdata_t user_data) {
     return rv;
 }
 
-static bool is_internal_update(const amxd_object_t* p_user_object, const amxc_var_t* edit_event_data) {
+static void fill_user_data_from_dm(userdata_t* userdata, amxd_object_t* p_user_object) {
 
-    // The purpose of this function is to prevent an infinite loopback of events.
-    // The plugin modifies itself as it computes hashed passwords based on the clear password given.
-    // Therefore, when the hashed password is computed and data model updated, we need to detect that.
+    when_null(userdata, exit);
+    when_null(p_user_object, exit);
 
-    amxd_param_t* internal_update_param = NULL;
-    amxc_var_t internal_update;
-    amxc_var_init(&internal_update);
-    bool is_internal = GETP_BOOL(edit_event_data, "parameters.IsInternalUpdateTrigger.to");
+    userdata->user_id = GET_UINT32(amxd_object_get_param_value(p_user_object, DM_USERID), NULL);
+    userdata->username = GET_CHAR(amxd_object_get_param_value(p_user_object, DM_USERNAME), NULL);
+    userdata->password = GET_CHAR(amxd_object_get_param_value(p_user_object, DM_PASSWD_NAME), NULL);
+    userdata->hashed_password = GET_CHAR(amxd_object_get_param_value(p_user_object, get_hashed_password_path()), NULL);
+    userdata->update_dm_is_needed = false;
+    userdata->home_dir = GET_CHAR(amxd_object_get_param_value(p_user_object, get_home_directory_path()), NULL);
+    userdata->role_paths = GET_CHAR(amxd_object_get_param_value(p_user_object, DM_ROLE_PARTICIPATION_NAME), NULL);
+    fill_userdata_shell(userdata, amxd_object_get_param_value(p_user_object, DM_SHELL_NAME));
+    fill_userdata_groups(userdata, amxd_object_get_param_value(p_user_object, DM_GROUP_PARTICIPATION_NAME));
+exit:
+    return;
+}
 
-    when_false(is_internal, exit);
-    internal_update_param = amxd_object_get_param_def(p_user_object, "IsInternalUpdateTrigger");
-    when_null_trace(internal_update_param, exit, ERROR, "User IsInternalUpdateTrigger is NULL");
-    amxc_var_set(bool, &internal_update, false);
-    amxd_param_set_value(internal_update_param, &internal_update);
+void _edit_user_role_participation_on_system(const char* const event_name,
+                                             const amxc_var_t* event_data,
+                                             UNUSED void* const priv) {
+    SAH_TRACE_IN();
+    userdata_t userdata;
+    amxd_object_t* p_user_object = NULL;
+
+    TRACE_I_EVENT("edit_user_role_participation", event_name);
+    init_userdata(&userdata);
+
+    if(strcmp(event_name, OBJECT_CHANGED_EVENT_NAME) != 0) {
+        TRACE_W_WKOE(OBJECT_CHANGED_EVENT_NAME, event_name);
+        goto exit;
+    }
+
+    p_user_object = amxd_dm_findf(usermanagement_get_dm(), "%s", GET_CHAR(event_data, "path"));
+
+    when_true_trace(is_internal_dm_update(p_user_object, event_data), exit, INFO, "internal update, nothing to do");
+
+    fill_user_data_from_dm(&userdata, p_user_object);
+    fill_userdata_role_paths(&userdata, GET_ARG(event_data, "parameters.RoleParticipation.to"));
+
+    when_true_trace(userdata_is_empty(userdata), exit, ERROR, "User data is empty");
+    SAH_TRACEZ_INFO(ME, "Update sysconf for %s.", userdata.username);
+    when_false_trace(sysconf_edit_user(&userdata) == 0, exit, ERROR, "Failed to edit User on system");
+
+    if(STRING_EMPTY(userdata.role_paths)) {
+        dm_overload_role_empty_fields(p_user_object, userdata.username);
+    }
 
 exit:
-    amxc_var_clean(&internal_update);
-    return is_internal;
+    clean_userdata(&userdata);
+    SAH_TRACE_OUT();
+}
+
+void _edit_user_group_participation_on_system(const char* const event_name,
+                                              const amxc_var_t* event_data,
+                                              UNUSED void* const priv) {
+    SAH_TRACE_IN();
+    userdata_t userdata;
+    amxd_object_t* p_user_object = NULL;
+    amxd_status_t status = amxd_status_ok;
+    uint32_t gid = 0;
+
+    TRACE_I_EVENT("edit_user_group_participation", event_name);
+    init_userdata(&userdata);
+
+    if(strcmp(event_name, OBJECT_CHANGED_EVENT_NAME) != 0) {
+        TRACE_W_WKOE(OBJECT_CHANGED_EVENT_NAME, event_name);
+        goto exit;
+    }
+
+    p_user_object = amxd_dm_findf(usermanagement_get_dm(), "%s", GET_CHAR(event_data, "path"));
+
+    when_true_trace(is_internal_dm_update(p_user_object, event_data), exit, INFO, "internal update, nothing to do");
+
+    fill_user_data_from_dm(&userdata, p_user_object);
+    fill_userdata_groups(&userdata, GETP_ARG(event_data, "parameters.GroupParticipation.to"));
+
+    when_true_trace(userdata_is_empty(userdata), exit, ERROR, "User data is empty");
+    SAH_TRACEZ_INFO(ME, "Update sysconf for %s.", userdata.username);
+    when_false_trace(sysconf_edit_user(&userdata) == 0, exit, ERROR, "Failed to edit User on system");
+
+    gid = get_group_gid(DM_USER_GROUP_PARTICIPATION_DEFAULT, &status);
+    if((status == amxd_status_ok) && (userdata.all_group_ids.size == 1) && (userdata.all_group_ids.list[0] == gid)) {
+        dm_overload_group_empty_fields(p_user_object, userdata.username);
+    }
+
+exit:
+    clean_userdata(&userdata);
+    SAH_TRACE_OUT();
 }
 
 void _edit_user_on_system(const char* const event_name,
@@ -683,14 +791,11 @@ void _edit_user_on_system(const char* const event_name,
         goto exit;
     }
 
-    p_user_object = amxd_object_findf(amxd_dm_get_root(usermanagement_get_dm()),
-                                      "%s",
-                                      GET_CHAR(event_data, "path"));
+    p_user_object = amxd_dm_findf(usermanagement_get_dm(), "%s", GET_CHAR(event_data, "path"));
 
-    when_true_trace(is_internal_update(p_user_object, event_data), exit, INFO, "internal update, nothing to do");
+    when_true_trace(is_internal_dm_update(p_user_object, event_data), exit, INFO, "internal update, nothing to do");
 
-    userdata.user_id = GET_UINT32(amxd_object_get_param_value(p_user_object, DM_USERID), NULL);
-    userdata.username = GET_CHAR(amxd_object_get_param_value(p_user_object, DM_USERNAME), NULL);
+    fill_user_data_from_dm(&userdata, p_user_object);
 
     p_parameters = amxc_var_constcast(amxc_htable_t, GETP_ARG(event_data, "parameters"));
     amxc_htable_for_each(hit, p_parameters) {
@@ -712,8 +817,6 @@ void _edit_user_on_system(const char* const event_name,
         when_failed_trace(dm_update_user_password(p_user_object, userdata.username, userdata.password, userdata.hashed_password),
                           exit, ERROR, "Failed to update password in data model");
     }
-
-    dm_overload_user_fields_if_needed(p_user_object, &userdata);
 
 exit:
     clean_userdata(&userdata);
