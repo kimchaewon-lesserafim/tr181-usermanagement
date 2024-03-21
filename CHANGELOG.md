@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.18.2 - 2024-03-21(09:06:56 +0000)
+
+### Fixes
+
+- After reboot all hosts are disconnected (AKA amb timeouts)
+
 ## Release v0.18.1 - 2024-03-14(18:53:37 +0000)
 
 ### Fixes
