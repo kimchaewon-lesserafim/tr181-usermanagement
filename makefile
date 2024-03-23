@@ -28,6 +28,7 @@ clean:
 
 install: all
 	$(INSTALL) -D -p -m 0644 odl/tr181-usermanagement_definition.odl $(DEST)/etc/amx/tr181-usermanagement/tr181-usermanagement_definition.odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_mapping.odl $(DEST)/etc/amx/tr181-device/extensions/01_device-usermanagement_mapping.odl
 	$(INSTALL) -D -p -m 0644 odl/tr181-usermanagement_user.odl $(DEST)/etc/amx/tr181-usermanagement/tr181-usermanagement_user.odl
 	$(INSTALL) -D -p -m 0644 odl/tr181-usermanagement_group.odl $(DEST)/etc/amx/tr181-usermanagement/tr181-usermanagement_group.odl
 	$(INSTALL) -D -p -m 0644 odl/tr181-usermanagement_role.odl $(DEST)/etc/amx/tr181-usermanagement/tr181-usermanagement_role.odl
@@ -43,6 +44,7 @@ install: all
 
 package: all
 	$(INSTALL) -D -p -m 0644 odl/tr181-usermanagement_definition.odl $(PKGDIR)/etc/amx/tr181-usermanagement/tr181-usermanagement_definition.odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_mapping.odl $(PKGDIR)/etc/amx/tr181-device/extensions/01_device-usermanagement_mapping.odl
 	$(INSTALL) -D -p -m 0644 odl/tr181-usermanagement_user.odl $(PKGDIR)/etc/amx/tr181-usermanagement/tr181-usermanagement_user.odl
 	$(INSTALL) -D -p -m 0644 odl/tr181-usermanagement_group.odl $(PKGDIR)/etc/amx/tr181-usermanagement/tr181-usermanagement_group.odl
 	$(INSTALL) -D -p -m 0644 odl/tr181-usermanagement_role.odl $(PKGDIR)/etc/amx/tr181-usermanagement/tr181-usermanagement_role.odl
@@ -65,6 +67,7 @@ changelog:
 
 doc:
 	$(eval ODLFILES += odl/tr181-usermanagement_definition.odl)
+	$(eval ODLFILES += odl/$(COMPONENT)_mapping.odl)
 	$(eval ODLFILES += odl/tr181-usermanagement_user.odl)
 	$(eval ODLFILES += odl/tr181-usermanagement_group.odl)
 	$(eval ODLFILES += odl/tr181-usermanagement_role.odl)
