@@ -17,7 +17,7 @@
             parameter Shell="Users.SupportedShell.false-shell.";
             parameter '${prefix_}HomeDirectory'="/var";
         }
-        instance add(0, "ftp-user", Username="ftp", UserID=2) {
+        instance add(0, "ftp-user", Username="ftp", UserID=55) {
             parameter Enable=true;
             parameter Password="";
             parameter GroupParticipation="Users.Group.ftp-group.";
@@ -25,7 +25,7 @@
             parameter Shell="Users.SupportedShell.false-shell.";
             parameter '${prefix_}HomeDirectory'="/home/ftp";
         }
-        instance add(0, "network-user", Username="network", UserID=3) {
+        instance add(0, "network-user", Username="network", UserID=101) {
             parameter Enable=true;
             parameter Password="";
             parameter GroupParticipation="Users.Group.network-group.";
@@ -41,7 +41,7 @@
             parameter Shell="Users.SupportedShell.false-shell.";
             parameter '${prefix_}HomeDirectory'="/var";
         }
-        instance add(0, "chrony-user", Username="chrony", UserID=100) {
+        instance add(0, "chrony-user", Username="chrony", UserID=323) {
             parameter Enable=true;
             parameter Password="";
             parameter GroupParticipation="Users.Group.chrony-group.";
@@ -49,7 +49,7 @@
             parameter Shell="Users.SupportedShell.false-shell.";
             parameter '${prefix_}HomeDirectory'="/var/run/chrony";
         }
-        instance add(0, "dnsmasq-user", Username="dnsmasq", UserID=101) {
+        instance add(0, "dnsmasq-user", Username="dnsmasq", UserID=453) {
             parameter Enable=true;
             parameter Password="";
             parameter GroupParticipation="Users.Group.dnsmasq-group.";
@@ -57,55 +57,13 @@
             parameter Shell="Users.SupportedShell.false-shell.";
             parameter '${prefix_}HomeDirectory'="/var/run/dnsmasq";
         }
-        instance add(0, "mosquitto-user", Username="mosquitto", UserID=102) {
+        instance add(0, "mosquitto-user", Username="mosquitto", UserID=200) {
             parameter Enable=true;
             parameter Password="";
             parameter GroupParticipation="Users.Group.mosquitto-group.";
             parameter StaticUser=true;
             parameter Shell="Users.SupportedShell.false-shell.";
             parameter '${prefix_}HomeDirectory'="/var/run/mosquitto";
-        }
-        instance add(0, "lighttpd-user", Username="lighttpd", UserID=103) {
-            parameter Enable=true;
-            parameter Password="";
-            parameter GroupParticipation="Users.Group.lighttpd-group.";
-            parameter StaticUser=true;
-            parameter '${prefix_}HomeDirectory'="/home/lighttpd";
-        }
-        instance add(0, "tr181_app-user", Username="tr181_app", UserID=10) {
-            parameter Enable=true;
-            parameter Password="";
-            parameter GroupParticipation="Users.Group.tr181_app-group.";
-            parameter RoleParticipation="Users.Role.admin-role.";
-            parameter StaticUser=true;
-            parameter Shell="Users.SupportedShell.ash-shell.";
-            parameter '${prefix_}HomeDirectory'="/var";
-        }
-        instance add(0, "ssh_lan-user", Username="ssh_lan", UserID=200) {
-            parameter Enable=true;
-            parameter Password="sah" {
-                userflags %usersetting;
-            }
-            parameter '${prefix_}HashedPassword' {
-                userflags %usersetting;
-            }
-            parameter GroupParticipation="Users.Group.ssh_lan-group.";
-            parameter StaticUser=true;
-            parameter Shell="Users.SupportedShell.ash-shell.";
-            parameter '${prefix_}HomeDirectory'="/home/ssh_lan";
-        }
-        instance add(0, "ssh_wan-user", Username="ssh_wan", UserID=201) {
-            parameter Enable=true;
-            parameter Password="sah" {
-                userflags %usersetting;
-            }
-            parameter '${prefix_}HashedPassword' {
-                userflags %usersetting;
-            }
-            parameter GroupParticipation="Users.Group.ssh_wan-group.";
-            parameter StaticUser=true;
-            parameter Shell="Users.SupportedShell.ash-shell.";
-            parameter '${prefix_}HomeDirectory'="/home/ssh_wan";
         }
     }
 }

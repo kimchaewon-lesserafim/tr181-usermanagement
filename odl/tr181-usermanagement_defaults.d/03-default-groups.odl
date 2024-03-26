@@ -1,0 +1,25 @@
+%populate {
+    object Users.Group {
+         instance add(0, "lighttpd-group", Groupname="lighttpd", GroupID=103) {
+            parameter Enable = true;
+            parameter StaticGroup=true;
+        }
+        instance add(0, "acl-group", Groupname="acl", GroupID=300) {
+            parameter Enable = true;
+            parameter StaticGroup = true;
+            parameter RoleParticipation = "Users.Role.acl-role.";
+        }
+        instance add(0, "tr181_app-group", Groupname="tr181_app", GroupID=10) {
+            parameter Enable = true;
+            parameter StaticGroup = true;
+        }
+        instance add(0, "ssh_lan-group", Groupname="ssh_lan", GroupID=500) {
+            parameter Enable = true;
+            parameter StaticGroup = true;
+        }
+        instance add(0, "ssh_wan-group", Groupname="ssh_wan", GroupID=501) {
+            parameter Enable = true;
+            parameter StaticGroup = true;
+        }
+    }
+}

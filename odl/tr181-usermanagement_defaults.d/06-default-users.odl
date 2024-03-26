@@ -1,0 +1,46 @@
+%populate {
+    object Users.User {
+        instance add(0, "lighttpd-user", Username="lighttpd", UserID=103) {
+            parameter Enable=true;
+            parameter Password="";
+            parameter GroupParticipation="Users.Group.lighttpd-group.";
+            parameter StaticUser=true;
+            parameter '${prefix_}HomeDirectory'="/home/lighttpd";
+        }
+        instance add(0, "tr181_app-user", Username="tr181_app", UserID=10) {
+            parameter Enable=true;
+            parameter Password="";
+            parameter GroupParticipation="Users.Group.tr181_app-group.";
+            parameter RoleParticipation="Users.Role.admin-role.";
+            parameter StaticUser=true;
+            parameter Shell="Users.SupportedShell.ash-shell.";
+            parameter '${prefix_}HomeDirectory'="/var";
+        }
+        instance add(0, "ssh_lan-user", Username="ssh_lan", UserID=500) {
+            parameter Enable=true;
+            parameter Password="sah" {
+                userflags %usersetting;
+            }
+            parameter '${prefix_}HashedPassword' {
+                userflags %usersetting;
+            }
+            parameter GroupParticipation="Users.Group.ssh_lan-group.";
+            parameter StaticUser=true;
+            parameter Shell="Users.SupportedShell.ash-shell.";
+            parameter '${prefix_}HomeDirectory'="/home/ssh_lan";
+        }
+        instance add(0, "ssh_wan-user", Username="ssh_wan", UserID=501) {
+            parameter Enable=true;
+            parameter Password="sah" {
+                userflags %usersetting;
+            }
+            parameter '${prefix_}HashedPassword' {
+                userflags %usersetting;
+            }
+            parameter GroupParticipation="Users.Group.ssh_wan-group.";
+            parameter StaticUser=true;
+            parameter Shell="Users.SupportedShell.ash-shell.";
+            parameter '${prefix_}HomeDirectory'="/home/ssh_wan";
+        }
+    }
+}

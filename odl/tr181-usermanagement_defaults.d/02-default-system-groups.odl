@@ -28,15 +28,15 @@
             parameter Enable = true;
             parameter StaticGroup=true;
         }
-        instance add(0, "ftp-group", Groupname="ftp", GroupID=2) {
+        instance add(0, "ftp-group", Groupname="ftp", GroupID=55) {
             parameter Enable = true;
             parameter StaticGroup=true;
         }
-        instance add(0, "users-group", Groupname="users", GroupID=1001) {
+        instance add(0, "users-group", Groupname="users", GroupID=100) {
             parameter Enable = true;
             parameter StaticGroup=true;
         }
-        instance add(0, "network-group", Groupname="network", GroupID=3) {
+        instance add(0, "network-group", Groupname="network", GroupID=101) {
             parameter Enable = true;
             parameter StaticGroup=true;
         }
@@ -44,38 +44,17 @@
             parameter Enable = true;
             parameter StaticGroup=true;
         }
-        instance add(0, "chrony-group", Groupname="chrony", GroupID=100) {
+        instance add(0, "chrony-group", Groupname="chrony", GroupID=323) {
             parameter Enable = true;
             parameter StaticGroup=true;
         }
-        instance add(0, "dnsmasq-group", Groupname="dnsmasq", GroupID=101) {
+        instance add(0, "dnsmasq-group", Groupname="dnsmasq", GroupID=453) {
             parameter Enable = true;
             parameter StaticGroup=true;
         }
-        instance add(0, "mosquitto-group", Groupname="mosquitto", GroupID=102) {
+        instance add(0, "mosquitto-group", Groupname="mosquitto", GroupID=200) {
             parameter Enable = true;
             parameter StaticGroup=true;
-        }
-        instance add(0, "lighttpd-group", Groupname="lighttpd", GroupID=103) {
-            parameter Enable = true;
-            parameter StaticGroup=true;
-        }
-        instance add(0, "acl-group", Groupname="acl", GroupID=300) {
-            parameter Enable = true;
-            parameter StaticGroup = true;
-            parameter RoleParticipation = "Users.Role.acl-role.";
-        }
-        instance add(0, "tr181_app-group", Groupname="tr181_app", GroupID=10) {
-            parameter Enable = true;
-            parameter StaticGroup = true;
-        }
-        instance add(0, "ssh_lan-group", Groupname="ssh_lan", GroupID=200) {
-            parameter Enable = true;
-            parameter StaticGroup = true;
-        }
-        instance add(0, "ssh_wan-group", Groupname="ssh_wan", GroupID=201) {
-            parameter Enable = true;
-            parameter StaticGroup = true;
         }
     }
 }
