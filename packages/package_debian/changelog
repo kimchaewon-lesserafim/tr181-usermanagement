@@ -1,3 +1,9 @@
+tr181-usermanagement (0.19.2) unstable; urgency=medium
+
+  * Make amxb timeouts configurable
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 10 Apr 2024 07:12:51 +0000
+
 tr181-usermanagement (0.19.1) unstable; urgency=medium
 
   * - Synchronize UID and GID to align with openwrt system
