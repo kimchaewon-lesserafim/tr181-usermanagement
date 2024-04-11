@@ -85,6 +85,7 @@
 /**********************************************************
 * Macro definitions
 **********************************************************/
+#define ME "rpc"
 
 /**********************************************************
 * Type definitions
@@ -123,7 +124,7 @@ const char* string_check_credentials_status[check_credentials_num_of_status] = {
    Password in string format.
  */
 static cstring_t get_password_from_user(amxd_object_t* p_user_object, amxd_status_t* ret_status) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     const char* parameter = is_password_storage_hashed() ? get_hashed_password_path():DM_PASSWD_NAME;
     const cstring_t user_password = GET_CHAR(amxd_object_get_param_value(p_user_object, parameter), NULL);
     if(user_password == NULL) {
@@ -133,7 +134,7 @@ static cstring_t get_password_from_user(amxd_object_t* p_user_object, amxd_statu
     }
 
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return (cstring_t) user_password;
 }
 
@@ -147,7 +148,7 @@ exit:
    true if it's a valid username input.
  */
 static bool validate_str_username(const cstring_t username) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     bool valid_str = false;
 
     when_null_trace(username, exit, ERROR, "Username argument is NULL.");
@@ -155,7 +156,7 @@ static bool validate_str_username(const cstring_t username) {
     when_true(strlen(username) > 64, exit);
     valid_str = true;
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return valid_str;
 }
 
@@ -170,19 +171,19 @@ exit:
    true if it's a valid password input.
  */
 static bool validate_str_password(const cstring_t password, bool is_hashed) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     bool valid_str = false;
 
     when_null_trace(password, exit, ERROR, "Password argument is NULL.");
     when_true(!is_hashed && strlen(password) > 64, exit);
     valid_str = true;
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return valid_str;
 }
 
 static const cstring_t compute_password(bool is_hashed, const cstring_t input_password, cstring_t user_password_expected, amxc_var_t* args) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     password_descriptor_t* password_descriptor = NULL;
     const cstring_t password_formatted = NULL;
     char option[HASH_ALGORITHM_LENGTH + SALT_LENGTH];
@@ -224,12 +225,12 @@ exit:
         password_descriptor_delete(password_descriptor);
     }
 
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return password_formatted;
 }
 
 amxd_status_t _CheckCredentialsDiagnostics(UNUSED amxd_object_t* object, UNUSED amxd_function_t* func, amxc_var_t* args, UNUSED amxc_var_t* ret) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     amxd_status_t ret_status = amxd_status_ok;
     amxd_object_t* p_user_object = NULL;
     amxd_object_t* users = NULL;
@@ -292,7 +293,7 @@ amxd_status_t _CheckCredentialsDiagnostics(UNUSED amxd_object_t* object, UNUSED 
 
     amxc_var_add_key(cstring_t, args, STATUS_KEY, CREDENTIAL_STATUS(credentials_good));
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return ret_status;
 }
 
@@ -348,6 +349,6 @@ amxd_status_t _CreateNewUser(UNUSED amxd_object_t* object, UNUSED amxd_function_
 exit:
     amxd_trans_clean(&trans);
     amxc_string_clean(&alias);
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return ret_status;
 }

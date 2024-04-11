@@ -63,6 +63,8 @@
 #include "test_environment.h"
 #include "dm_usermanagement.h"
 
+#define ME "dm"
+
 static amxd_object_t* dm_get_group_instance(const char* groupname) {
     amxd_object_t* groups = NULL;
     amxd_object_t* group = NULL;

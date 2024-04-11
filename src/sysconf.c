@@ -77,6 +77,8 @@
 #include <time.h>
 #include <errno.h>
 
+#define ME "sysconf"
+
 #define PASSWD_FILENAME "/etc/passwd"
 #define SHADOW_FILENAME "/etc/shadow"
 #define GROUP_FILENAME "/etc/group"
@@ -100,7 +102,7 @@ typedef struct group group_sys_t;
 static int32_t iterate_through_db(db_entry_t* p_db_entry,
                                   const amxc_var_t* p_update_data,
                                   operation_t op) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     int32_t retval = -1;
     bool entry_available;
     bool matching_entry_found = false;
@@ -138,12 +140,12 @@ static int32_t iterate_through_db(db_entry_t* p_db_entry,
 
 exit:
     db_entry_stream_close(p_db_entry);
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return retval;
 }
 
 static bool sysconf_contains_gid(gid_t tocheck, gid_list_t gid_list) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     bool rv = false;
 
     when_null(gid_list.list, exit);
@@ -155,12 +157,12 @@ static bool sysconf_contains_gid(gid_t tocheck, gid_list_t gid_list) {
     }
 
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 static int32_t copy_file(const char* src_path, const char* dest_path) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     int32_t retval = -1;
     struct stat file_stats;
     FILE* src_file = NULL;
@@ -208,14 +210,14 @@ exit:
         fclose(dest_file);
         dest_file = NULL;
     }
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return retval;
 }
 
 static bool sysconf_grp_memlist_contains_user(const amxc_llist_t* p_member_list,
                                               const userdata_t* p_user_data,
                                               amxc_llist_it_t** pp_found_llist_it) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     bool rv = false;
     *pp_found_llist_it = NULL;
 
@@ -235,14 +237,14 @@ static bool sysconf_grp_memlist_contains_user(const amxc_llist_t* p_member_list,
     }
 
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 static bool sysconf_db_entry_matches_any(const db_entry_t* p_db_entry,
                                          const amxc_llist_t* p_param_list,
                                          amxc_llist_it_t** pp_found_matching_llist_it) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     bool rv = false;
 
     when_null_trace(p_db_entry, exit, ERROR, "No database entry provided");
@@ -260,14 +262,14 @@ static bool sysconf_db_entry_matches_any(const db_entry_t* p_db_entry,
     }
 
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 static int32_t sysconf_grp_entry_set_memlist(grp_entry_t* p_group_entry,
                                              const amxc_llist_t* p_new_memlist,
                                              amxc_var_t* p_data_skeleton) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     int32_t retval = -1;
     char* group_name = NULL;
 
@@ -282,14 +284,14 @@ static int32_t sysconf_grp_entry_set_memlist(grp_entry_t* p_group_entry,
     retval = db_entry_entry_update((db_entry_t*) p_group_entry, p_data_skeleton);
 
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return retval;
 }
 
 static int32_t sysconf_update_group_entry(grp_entry_t* p_group_entry,
                                           const userdata_t* p_userdata,
                                           amxc_llist_t* p_skeleton_list) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     int32_t retval = -1;
     db_entry_t* p_db_entry = (db_entry_t*) p_group_entry;
     amxc_llist_t* p_group_memlist = NULL;
@@ -343,14 +345,14 @@ static int32_t sysconf_update_group_entry(grp_entry_t* p_group_entry,
 exit:
     amxc_var_delete(&p_data_var);
     amxc_llist_delete(&p_group_memlist, &delete_variant_from_llist_it);
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return retval;
 }
 
 static int32_t sysconf_update_user_groups(const userdata_t* p_userdata,
                                           const char* filename,
                                           operation_t op) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     int32_t retval = -1;
     amxc_llist_t* datalist = NULL;
     grp_entry_t* p_group_entry = NULL;
@@ -400,13 +402,13 @@ static int32_t sysconf_update_user_groups(const userdata_t* p_userdata,
 exit:
     db_entry_delete(p_db_entry);
     amxc_llist_delete(&datalist, &delete_variant_from_llist_it);
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return retval;
 }
 
 static void sysconf_fill_userdata_variant(const userdata_t* p_user_data,
                                           amxc_var_t* const p_data) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     if((p_user_data == NULL) || (p_data == NULL)) {
         goto exit;
     }
@@ -426,12 +428,12 @@ static void sysconf_fill_userdata_variant(const userdata_t* p_user_data,
     }
 
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
 }
 
 static int32_t sysconf_count_user_matches(const userdata_t* p_user_data,
                                           uint32_t* const p_count) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     int32_t retval = -1;
     amxc_var_t data_variant;
     pwd_entry_t* p_passwd_entry = NULL;
@@ -452,13 +454,13 @@ static int32_t sysconf_count_user_matches(const userdata_t* p_user_data,
 exit:
     db_entry_delete(p_db_entry);
     amxc_var_clean(&data_variant);
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return retval;
 }
 
 static int32_t sysconf_check_user_attributes(const userdata_t* const user_data,
                                              bool* const attrs_valid) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     int32_t retval = -1;
     grp_entry_t* p_group_entry = NULL;
     db_entry_t* p_db_entry = NULL;
@@ -515,12 +517,12 @@ exit_success:
 exit:
     db_entry_delete(p_db_entry);
     amxc_var_clean(&gid_htable);
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return retval;
 }
 
 static bool sysconf_check_userdata(const userdata_t* const user_data, operation_t op) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     bool retval = false;
     int32_t rv = -1;
     uint32_t user_match_count = 0;
@@ -541,13 +543,13 @@ static bool sysconf_check_userdata(const userdata_t* const user_data, operation_
     retval = true;
 
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return retval;
 }
 
 static int32_t sysconf_count_group_matches(const groupdata_t* const p_group_data,
                                            uint32_t* const p_count) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     int32_t retval = -1;
     amxc_var_t group_data;
     grp_entry_t* p_group_entry = NULL;
@@ -576,14 +578,14 @@ static int32_t sysconf_count_group_matches(const groupdata_t* const p_group_data
 
     retval = 0;
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     db_entry_delete(p_db_entry);
     amxc_var_clean(&group_data);
     return retval;
 }
 
 bool sysconf_check_groupdata_new(const groupdata_t* const group_data) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     bool retval = false;
     uint32_t group_match_count;
 
@@ -595,12 +597,12 @@ bool sysconf_check_groupdata_new(const groupdata_t* const group_data) {
     retval = group_match_count < 2; // Add is allowed if group does not exist
 
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return retval;
 }
 
 bool sysconf_check_groupdata_del(const groupdata_t* const group_to_delete) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     bool ok_to_delete = false;
     struct passwd* pwd_entry = NULL;
 
@@ -620,12 +622,12 @@ bool sysconf_check_groupdata_del(const groupdata_t* const group_to_delete) {
 
 exit:
     endpwent();
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return ok_to_delete;
 }
 
 static bool sysconf_check_groupdata(const groupdata_t* const group_data, operation_t op) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     bool retval = false;
     switch(op) {
     case CREATE:
@@ -637,12 +639,12 @@ static bool sysconf_check_groupdata(const groupdata_t* const group_data, operati
     default:
         break;
     }
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return retval;
 }
 
 static int32_t sysconf_user_file_transaction(void) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     int32_t retval = -1;
     int32_t success = 0;
     bool dirty = false;
@@ -680,12 +682,12 @@ exit:
     remove(BACKUP_SHADOW_FILENAME);
     remove(BACKUP_GROUP_FILENAME);
 
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return retval;
 }
 
 static int32_t sysconf_action_user_passwd(const amxc_var_t* const p_user_variant, operation_t op) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     int32_t retval = -1;
     pwd_entry_t* p_pwd_entry = NULL;
 
@@ -700,12 +702,12 @@ static int32_t sysconf_action_user_passwd(const amxc_var_t* const p_user_variant
 
 exit:
     db_entry_delete((db_entry_t*) p_pwd_entry);
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return retval;
 }
 
 static int32_t sysconf_action_user_shadow(const amxc_var_t* p_user_variant, operation_t op) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     int32_t retval = 1;
     sdw_entry_t* p_shadow_entry = NULL;
 
@@ -720,12 +722,12 @@ static int32_t sysconf_action_user_shadow(const amxc_var_t* p_user_variant, oper
 
 exit:
     db_entry_delete((db_entry_t*) p_shadow_entry);
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return retval;
 }
 
 static int32_t sysconf_action_user(const userdata_t* const user, operation_t op) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     int32_t retval = -1;
     bool files_locked = false;
     amxc_var_t* p_user_data_variant = NULL;
@@ -756,12 +758,12 @@ exit:
     if(files_locked) {
         ulckpwdf();
     }
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return retval;
 }
 
 int32_t sysconf_add_user(const userdata_t* const user) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     int32_t rv = ENTRY_EXISTS;
     struct passwd* pw = NULL;
     struct spwd* s_pw = NULL;
@@ -805,21 +807,21 @@ int32_t sysconf_add_user(const userdata_t* const user) {
     }
 
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 int32_t sysconf_edit_user(const userdata_t* const user) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     SAH_TRACEZ_INFO(ME, "Edit User %s exists, editing entry", user->username);
     int32_t rv = sysconf_action_user(user, EDIT);
 
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 int32_t sysconf_del_user(const userdata_t* const user_to_delete) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     int32_t rv = -1;
     userdata_t emptied_user;
 
@@ -831,12 +833,12 @@ int32_t sysconf_del_user(const userdata_t* const user_to_delete) {
     rv = sysconf_action_user(&emptied_user, DELETE);
 
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 static int32_t sysconf_group_file_transaction(void) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     int32_t retval = -1;
     int32_t success = 0;
     bool dirty = false;
@@ -860,12 +862,12 @@ exit:
     if(dirty) {
         rename(BACKUP_GROUP_FILENAME, GROUP_FILENAME);
     }
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return retval;
 }
 
 static int32_t sysconf_action_group(const groupdata_t* const group, operation_t op) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     int32_t retval = -1;
     amxc_var_t* data_variant = NULL;
     grp_entry_t* group_entry = NULL;
@@ -896,12 +898,12 @@ exit:
     data_variant = NULL;
     db_entry_delete((db_entry_t*) group_entry);
     group_entry = NULL;
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return retval;
 }
 
 int32_t sysconf_add_group(const groupdata_t* const group) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     int32_t rv = -1;
     struct group* gr = NULL;
     errno = 0;
@@ -939,13 +941,13 @@ int32_t sysconf_add_group(const groupdata_t* const group) {
     }
     rv = sysconf_action_group(group, CREATE);
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 int32_t sysconf_del_group(const groupdata_t* const group_to_delete) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     int32_t rv = sysconf_action_group(group_to_delete, DELETE);
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }

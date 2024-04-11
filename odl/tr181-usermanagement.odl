@@ -46,9 +46,20 @@
         type = "syslog",
         level = "${default_log_level}"
     };
-    trace-zones = { "usermngment" = "${default_trace_zone_level}",
-                    "usermngment.action" = "${default_trace_zone_level}"
-     };
+
+    trace-zones = {
+        "main" = "${default_trace_zone_level}",
+        "dm" = "${default_trace_zone_level}",
+        "action" = "${default_trace_zone_level}",
+        "rpc" = "${default_trace_zone_level}",
+        "sysconf" = "${default_trace_zone_level}",
+        "passwd" = "${default_trace_zone_level}",
+        "shadow" = "${default_trace_zone_level}",
+        "group" = "${default_trace_zone_level}",
+        "db" = "${default_trace_zone_level}",
+        "fs" = "${default_trace_zone_level}",
+        "misc" = "${default_trace_zone_level}"
+    };
 
     admin_pwd = "$(DEFAULT_ADMIN_PASSWORD)";
     starting_uid = 1000;

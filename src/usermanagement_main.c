@@ -64,6 +64,8 @@
 #include "usermanagement.h"
 #include "usermanagement_util.h"
 
+#define ME "main"
+
 typedef struct _usermanagement_t {
     amxd_dm_t* datamodel;
     amxo_parser_t* odlparser;

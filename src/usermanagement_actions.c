@@ -68,12 +68,14 @@
 #include <amxd/amxd_object.h>
 #include <amxd/amxd_action.h>
 
+#define ME "action"
+
 #define TRACE_I_ACTION(f_name, e_name) \
     SAH_TRACEZ_INFO(ME ".action", "Called action handler '%s'", f_name)
 
 static amxd_object_t* amxd_action_add_inst_is_created(amxd_object_t* const object,
                                                       amxc_var_t* data) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     amxd_object_t* instance = NULL;
 
     when_false(amxc_var_type_of(data) == AMXC_VAR_ID_HTABLE, exit);
@@ -81,7 +83,7 @@ static amxd_object_t* amxd_action_add_inst_is_created(amxd_object_t* const objec
     instance = amxd_object_get_instance(object, NULL, GET_UINT32(data, "index"));
 
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return instance;
 }
 
@@ -89,7 +91,7 @@ static uint32_t find_available_id_if_in_object(amxd_object_t* object,
                                                amxc_var_t* params,
                                                const char* parameter_name,
                                                amxd_status_t* status) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     uint32_t id = GET_UINT32(usermanagement_get_config(), "starting_uid");
     const char* alias = GET_CHAR(params, "Alias");
 
@@ -107,14 +109,14 @@ static uint32_t find_available_id_if_in_object(amxd_object_t* object,
     *status = amxd_status_ok;
 
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return id;
 }
 
 static uint32_t find_available_id(amxd_object_t* object,
                                   const char* parameter_name,
                                   amxd_status_t* status) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     uint32_t id = GET_UINT32(usermanagement_get_config(), "starting_uid");
 
     do {
@@ -131,7 +133,7 @@ static uint32_t find_available_id(amxd_object_t* object,
     *status = amxd_status_ok;
 
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return id;
 }
 
@@ -152,7 +154,7 @@ amxd_status_t _add_instance(amxd_object_t* object,
                             const amxc_var_t* const args,
                             amxc_var_t* const retval,
                             void* priv) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     TRACE_I_ACTION("_add_instance", event_name);
 
     amxd_status_t status = amxd_status_unknown_error;
@@ -192,7 +194,7 @@ amxd_status_t _add_instance(amxd_object_t* object,
     }
 
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return status;
 }
 
@@ -202,7 +204,7 @@ amxd_status_t _delete_instance_if_false(amxd_object_t* object,
                                         const amxc_var_t* const args,
                                         UNUSED amxc_var_t* const retval,
                                         void* priv) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     TRACE_I_ACTION("_delete_instance_if_false", event_name);
 
     amxd_status_t status = amxd_status_unknown_error;
@@ -227,7 +229,7 @@ amxd_status_t _delete_instance_if_false(amxd_object_t* object,
     status = amxd_status_ok;
 
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return status;
 }
 
@@ -237,7 +239,7 @@ amxd_status_t _check_hashed_password(UNUSED amxd_object_t* object,
                                      const amxc_var_t* const args,
                                      UNUSED amxc_var_t* const retval,
                                      UNUSED void* priv) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     TRACE_I_ACTION("_check_hashed_password", event_name);
 
     cstring_t input_hashed_password = NULL;
@@ -260,7 +262,7 @@ exit:
         free(input_hashed_password);
     }
 
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return status;
 }
 
@@ -270,7 +272,7 @@ amxd_status_t _check_home_directory_permission(amxd_object_t* object,
                                                UNUSED const amxc_var_t* const args,
                                                UNUSED amxc_var_t* const retval,
                                                UNUSED void* priv) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     TRACE_I_ACTION("_check_home_directory_permission", event_name);
 
     userdata_t userdata = {0};
@@ -301,6 +303,6 @@ exit:
     }
     amxc_var_clean(&params);
     clean_userdata(&userdata);
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return status;
 }

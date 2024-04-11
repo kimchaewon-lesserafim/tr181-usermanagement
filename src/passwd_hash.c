@@ -67,6 +67,7 @@
 #include "usermanagement.h"
 #include "passwd_hash.h"
 
+#define ME "passwd"
 
 bool is_password_storage_hashed(void) {
 #ifdef DISABLE_PASSWORD_HASHED_FORMAT_STORAGE
@@ -159,7 +160,7 @@ exit:
 }
 
 password_descriptor_t* extract_password_descriptor(const char* password_entry) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
 
     char* password_entry_copy = NULL;
     char* token = NULL;
@@ -191,7 +192,7 @@ password_descriptor_t* extract_password_descriptor(const char* password_entry) {
 
     free(password_entry_copy);
 
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return password_desc;
 
 cleanup:
@@ -202,6 +203,6 @@ cleanup:
 
     password_descriptor_delete(password_desc);
 
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return NULL;
 }

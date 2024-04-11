@@ -79,6 +79,8 @@
 #define HASHED_PASSWORD "$algo$salt$hash"
 #define NEW_HASHED_PASSWORD "$algo$snewsalt$newhash"
 
+#define ME "dm"
+
 static gid_t testuser_gid = TESTUSER_GROUPID;
 
 static const userdata_t empty_user = {

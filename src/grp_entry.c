@@ -68,8 +68,10 @@
 
 #include "passwd_hash.h"
 
+#define ME "group"
+
 static char** strlist_dup(char** orig) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     size_t list_len = 0;
     char** duplicate = NULL;
 
@@ -82,12 +84,12 @@ static char** strlist_dup(char** orig) {
         duplicate[i] = strdup(orig[i]);
     }
 
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return duplicate;
 }
 
 static void strlist_del(char** to_delete) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     if(to_delete == NULL) {
         return;
     }
@@ -95,13 +97,13 @@ static void strlist_del(char** to_delete) {
         free(to_delete[i]);
     }
     free(to_delete);
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
 }
 
 static void grp_entry_set_grent(grp_entry_t* p_this,
                                 group_sys_t* p_new_entry,
                                 bool should_be_freed) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     when_null_trace(p_this, exit, ERROR, "No group entry provided");
     if(p_this->m_free_grent && (p_this->mp_grent != NULL)) {
         strlist_del(p_this->mp_grent->gr_mem);
@@ -113,12 +115,12 @@ static void grp_entry_set_grent(grp_entry_t* p_this,
     p_this->m_free_grent = should_be_freed;
 
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return;
 }
 
 static int32_t grp_entry_entry_get_next(db_entry_t* p_this, bool* p_entry_found) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     int32_t retval = -1;
     grp_entry_t* grp_entry = (grp_entry_t*) p_this;
 
@@ -138,12 +140,12 @@ static int32_t grp_entry_entry_get_next(db_entry_t* p_this, bool* p_entry_found)
     retval = 0;
 
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return retval;
 }
 
 static int32_t grp_entry_entry_put(db_entry_t* p_this) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
 
     int32_t retval = -1;
     grp_entry_t* grp_entry = (grp_entry_t*) p_this;
@@ -157,12 +159,12 @@ static int32_t grp_entry_entry_put(db_entry_t* p_this) {
     retval = 0;
 
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return retval;
 }
 
 static bool grp_entry_entry_matches(const db_entry_t* p_this, const amxc_var_t* p_data) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     bool rv = false;
     grp_entry_t* grp_entry = (grp_entry_t*) p_this;
     uint32_t gid = GET_UINT32(p_data, GROUPID_NAME);
@@ -181,12 +183,12 @@ static bool grp_entry_entry_matches(const db_entry_t* p_this, const amxc_var_t* 
     }
 
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 static int32_t grp_entry_entry_update(db_entry_t* p_this, const amxc_var_t* p_data) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     int32_t rv = -1;
     grp_entry_t* const grp_entry = (grp_entry_t*) p_this;
     group_sys_t* new_group = NULL;
@@ -222,12 +224,12 @@ static int32_t grp_entry_entry_update(db_entry_t* p_this, const amxc_var_t* p_da
     rv = 0;
 
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 static int32_t grp_entry_entry_create_new(db_entry_t* p_this, const amxc_var_t* p_data) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     grp_entry_t* const grp_entry = (grp_entry_t*) p_this;
     group_sys_t* new_group = NULL;
     uint32_t new_group_id = GET_UINT32(p_data, GROUPID_NAME);
@@ -261,46 +263,46 @@ static int32_t grp_entry_entry_create_new(db_entry_t* p_this, const amxc_var_t* 
     grp_entry_set_grent(grp_entry, new_group, true);
 
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return 0;
 }
 
 static int32_t grp_entry_stream_open(UNUSED db_entry_t* p_this) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
 
     setgrent();
 
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return 0;
 }
 
 static int32_t grp_entry_stream_close(UNUSED db_entry_t* p_this) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
 
     endgrent();
 
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return 0;
 }
 
 static int32_t grp_entry_stream_reset(UNUSED db_entry_t* p_this) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
 
     setgrent();
 
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return 0;
 }
 
 static void grp_entry_clean(db_entry_t* p_this) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     grp_entry_t* grp_entry = (grp_entry_t*) p_this;
 
     db_entry_clean(p_this);
 
     endgrent();
     grp_entry_set_grent(grp_entry, NULL, false);
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
 }
 
 static const vtable_t grp_vtable = {
@@ -316,7 +318,7 @@ static const vtable_t grp_vtable = {
 };
 
 static int32_t grp_entry_init(grp_entry_t* p_this, const char* const p_filename) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     int32_t retval = -1;
 
     when_null_trace(p_this, exit, ERROR, "No group entry found");
@@ -333,12 +335,12 @@ static int32_t grp_entry_init(grp_entry_t* p_this, const char* const p_filename)
     retval = 0;
 
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return retval;
 }
 
 grp_entry_t* grp_entry_new(const char* const p_filename) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     grp_entry_t* new_entry = (grp_entry_t*) calloc(1, sizeof(grp_entry_t));
 
     when_null_oom(new_entry, exit, "new_entry");
@@ -351,6 +353,6 @@ grp_entry_t* grp_entry_new(const char* const p_filename) {
     }
 
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return new_entry;
 }

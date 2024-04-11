@@ -77,7 +77,6 @@ extern "C" {
 #include <debug/sahtrace.h>
 #include <debug/sahtrace_macros.h>
 
-#define ME "usermngment"
 #define TRACE_E_OOM(name) SAH_TRACEZ_ERROR(ME, "Failed to allocate '%s': Out Of Memory", name)
 #define when_null_oom(expression, l, varname) when_null_status(expression, l, TRACE_E_OOM(varname))
 

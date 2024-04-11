@@ -70,6 +70,8 @@
 #include "passwd_hash.h"
 #include "dm_usermanagement.h"
 
+#define ME "shadow"
+
 #define SECONDS_PER_DAY (60L * 60L * 24L);
 #define MIN_DAYS_BEFORE_CHANGE 0
 #define MAX_DAYS_BEFORE_CHANGE 99999
@@ -83,7 +85,7 @@
 static void sdw_entry_set_spent(sdw_entry_t* p_this,
                                 shadow_sys_t* new_spent,
                                 bool should_be_freed) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     when_null_trace(p_this, exit, ERROR, "No shadow database entry found");
     if(p_this->m_free_spent && (p_this->mp_spent != NULL)) {
         free(p_this->mp_spent->sp_namp);
@@ -93,11 +95,11 @@ static void sdw_entry_set_spent(sdw_entry_t* p_this,
     p_this->mp_spent = new_spent;
     p_this->m_free_spent = should_be_freed;
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
 }
 
 static int32_t sdw_entry_entry_get_next(db_entry_t* p_this, bool* p_entry_found) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     sdw_entry_t* sdw_entry = (sdw_entry_t*) p_this;
 
     when_null_trace(p_entry_found, exit, ERROR, "No boolean variable provided");
@@ -111,12 +113,12 @@ static int32_t sdw_entry_entry_get_next(db_entry_t* p_this, bool* p_entry_found)
     }
 
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return 0;
 }
 
 static int32_t sdw_entry_entry_put(db_entry_t* p_this) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     int32_t retval = -1;
     sdw_entry_t* sdw_entry = (sdw_entry_t*) p_this;
 
@@ -128,13 +130,13 @@ static int32_t sdw_entry_entry_put(db_entry_t* p_this) {
                       strerror(errno));
     retval = 0;
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return retval;
 }
 
 static bool sdw_entry_entry_matches(const db_entry_t* p_this,
                                     const amxc_var_t* p_data) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     bool rv = false;
     sdw_entry_t* sdw_entry = (sdw_entry_t*) p_this;
     const char* const username = GET_CHAR(p_data, SHADOWNAME_NAME);
@@ -147,7 +149,7 @@ static bool sdw_entry_entry_matches(const db_entry_t* p_this,
     }
 
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
@@ -166,7 +168,7 @@ exit:
 
 static int32_t sdw_entry_entry_update(db_entry_t* p_this,
                                       const amxc_var_t* p_data) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     sdw_entry_t* sdw_entry = (sdw_entry_t*) p_this;
     shadow_sys_t* new_entry = NULL;
     const char* const username = GET_CHAR(p_data, SHADOWNAME_NAME);
@@ -184,13 +186,13 @@ static int32_t sdw_entry_entry_update(db_entry_t* p_this,
 
     sdw_entry_set_spent(sdw_entry, new_entry, true);
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return 0;
 }
 
 static int32_t sdw_entry_entry_create_new(db_entry_t* p_this,
                                           const amxc_var_t* p_data) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     sdw_entry_t* sdw_entry = (sdw_entry_t*) p_this;
     shadow_sys_t* new_entry = NULL;
     const char* const username = GET_CHAR(p_data, SHADOWNAME_NAME);
@@ -208,12 +210,12 @@ static int32_t sdw_entry_entry_create_new(db_entry_t* p_this,
 
     sdw_entry_set_spent(sdw_entry, new_entry, true);
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return 0;
 }
 
 static int32_t sdw_entry_stream_open(db_entry_t* p_this) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     int rv = -1;
     sdw_entry_t* p_sdw_entry = (sdw_entry_t*) p_this;
 
@@ -228,12 +230,12 @@ static int32_t sdw_entry_stream_open(db_entry_t* p_this) {
     rv = 0;
 
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 static int32_t sdw_entry_stream_close(db_entry_t* p_this) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     int rv = -1;
     sdw_entry_t* p_sdw_entry = (sdw_entry_t*) p_this;
 
@@ -247,12 +249,12 @@ static int32_t sdw_entry_stream_close(db_entry_t* p_this) {
     rv = 0;
 
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 static int32_t sdw_entry_stream_reset(UNUSED db_entry_t* p_this) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     int rv = -1;
     sdw_entry_t* p_sdw_entry = (sdw_entry_t*) p_this;
 
@@ -263,12 +265,12 @@ static int32_t sdw_entry_stream_reset(UNUSED db_entry_t* p_this) {
     rv = 0;
 
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 static void sdw_entry_clean(db_entry_t* p_this) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     sdw_entry_t* sdw_entry = (sdw_entry_t*) p_this;
 
     when_null_trace(sdw_entry, exit, ERROR, "No shadow database entry found");
@@ -280,7 +282,7 @@ static void sdw_entry_clean(db_entry_t* p_this) {
 
     ulckpwdf();
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
 }
 
 static const vtable_t sdw_vtable = {
@@ -296,7 +298,7 @@ static const vtable_t sdw_vtable = {
 };
 
 static int32_t sdw_entry_init(sdw_entry_t* p_this, const char* const p_filename) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     int32_t retval = -1;
 
     when_null_trace(p_this, exit, ERROR, "No shadow database entry found");
@@ -314,12 +316,12 @@ static int32_t sdw_entry_init(sdw_entry_t* p_this, const char* const p_filename)
     retval = 0;
 
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return retval;
 }
 
 sdw_entry_t* sdw_entry_new(const char* const p_filename) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     sdw_entry_t* new_entry = (sdw_entry_t*) calloc(1, sizeof(sdw_entry_t));
     when_null_oom(new_entry, exit, "new_entry");
 
@@ -331,6 +333,6 @@ sdw_entry_t* sdw_entry_new(const char* const p_filename) {
     }
 
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return new_entry;
 }

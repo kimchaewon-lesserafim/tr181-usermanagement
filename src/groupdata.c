@@ -69,8 +69,10 @@
 #include "usermanagement.h"
 #include "usermanagement_util.h"
 
+#define ME "dm"
+
 void init_groupdata(groupdata_t* const to_init) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     when_null_trace(to_init, exit, ERROR, "No groupdata to initialize provided");
 
     to_init->group_id = 0;
@@ -78,7 +80,7 @@ void init_groupdata(groupdata_t* const to_init) {
     to_init->role_paths = NULL;
 
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
 }
 
 void clean_groupdata(UNUSED groupdata_t* const to_clean) {
@@ -86,7 +88,7 @@ void clean_groupdata(UNUSED groupdata_t* const to_clean) {
 
 int32_t fill_groupdata(groupdata_t* const to_fill,
                        const amxc_var_t* const data) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     int32_t rv = -1;
     const amxc_var_t* const parameters = amxc_var_get_path(data,
                                                            "parameters",
@@ -98,7 +100,7 @@ int32_t fill_groupdata(groupdata_t* const to_fill,
     to_fill->role_paths = GET_CHAR(parameters, "RoleParticipation");
     rv = 0;
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 

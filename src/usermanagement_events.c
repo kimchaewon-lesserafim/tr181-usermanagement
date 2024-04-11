@@ -74,6 +74,8 @@
 #include <string.h>
 #include <stdio.h>
 
+#define ME "dm"
+
 #define INSTANCE_ADDED_EVENT_NAME "dm:instance-added"
 #define INSTANCE_REMOVED_EVENT_NAME "dm:instance-removed"
 #define OBJECT_CHANGED_EVENT_NAME "dm:object-changed"

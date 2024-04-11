@@ -64,8 +64,10 @@
 #include <stdlib.h>
 #include <string.h>
 
+#define ME "misc"
+
 amxc_llist_t* memlist_to_amxc_llist(char** list) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     amxc_llist_t* memlist = NULL;
 
     amxc_llist_new(&memlist);
@@ -79,12 +81,12 @@ amxc_llist_t* memlist_to_amxc_llist(char** list) {
         amxc_llist_append(memlist, &str_variant->lit);
     }
 
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return memlist;
 }
 
 char** memlist_from_amxc_llist(const amxc_llist_t* const list) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     char** memlist = NULL;
     size_t memlist_len = 0;
     size_t index = 0;
@@ -105,6 +107,6 @@ char** memlist_from_amxc_llist(const amxc_llist_t* const list) {
     }
 
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return memlist;
 }

@@ -70,8 +70,10 @@
 #include "usermanagement.h"
 #include "usermanagement_util.h"
 
+#define ME "dm"
+
 void init_userdata(userdata_t* const to_init) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
 
     when_null_trace(to_init, exit, ERROR, "No userdata to initialize provided");
 
@@ -88,18 +90,18 @@ void init_userdata(userdata_t* const to_init) {
     to_init->all_group_ids.list = NULL;
 
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
 }
 
 void clean_userdata(userdata_t* const to_clean) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     when_null(to_clean, exit);
 
     free(to_clean->all_group_ids.list);
     to_clean->all_group_ids.list = NULL;
 
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return;
 }
 
@@ -123,7 +125,7 @@ exit:
 
 int32_t fill_userdata_groups(userdata_t* const p_to_fill,
                              const amxc_var_t* const group_path_csvlist) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     size_t i = 0;
     int32_t retval = -1;
     amxd_status_t status = amxd_status_ok;
@@ -171,12 +173,12 @@ exit:
             p_to_fill->all_group_ids.list = NULL;
         }
     }
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return retval;
 }
 
 int32_t fill_userdata_shell(userdata_t* p_to_fill, const amxc_var_t* const p_shell_path) {
-    SAH_TRACE_IN();
+    SAH_TRACEZ_IN(ME);
     int32_t rv = -1;
     amxd_object_t* p_shell_object = NULL;
 
@@ -188,6 +190,6 @@ int32_t fill_userdata_shell(userdata_t* p_to_fill, const amxc_var_t* const p_she
     rv = 0;
 
 exit:
-    SAH_TRACE_OUT();
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }

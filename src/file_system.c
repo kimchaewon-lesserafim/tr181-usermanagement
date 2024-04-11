@@ -74,8 +74,9 @@
 #include <libubox/utils.h>
 
 #include "usermanagement.h"
-
 #include "file_system.h"
+
+#define ME "fs"
 
 bool fs_is_directory_exist(const char* const dir_path) {
     struct stat st;
