@@ -1,3 +1,9 @@
+tr181-usermanagement (0.20.0) unstable; urgency=medium
+
+  * - Handle home dir creation and permission
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 12 Apr 2024 07:21:29 +0000
+
 tr181-usermanagement (0.19.2) unstable; urgency=medium
 
   * Make amxb timeouts configurable
