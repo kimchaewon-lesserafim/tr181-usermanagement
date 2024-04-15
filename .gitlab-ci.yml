@@ -3,6 +3,7 @@ variables:
   PC_RUN_TEST: "on"
   COMPONENT_EXTRA_TOOLS: "amxo-cg amxo-xml-to"
   PC_DOC_CHECK: "off"
+  PC_BUILD_DEBIAN_PACKAGE: "off"
   BUILD_TARGET: tr181-usermanagement
   PC_CHECK_UNCRUST: "off"
 
