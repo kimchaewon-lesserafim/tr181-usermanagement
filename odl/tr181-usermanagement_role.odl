@@ -41,9 +41,10 @@
              *
              * @version 1.0
              */
-            %unique %key %persistent string RoleName {
+            %mutable %unique %key %persistent string RoleName {
                 on action validate call check_maximum_length 64;
                 on action validate call check_minimum_length 1;
+                on action validate call check_uniq "RoleName";
             }
 
             /*

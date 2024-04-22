@@ -82,7 +82,6 @@ extern "C" {
 #define SALT_LENGTH 64
 #define SALT_CHAR_PRINTABLES "1234567890" "abcdef"
 
-#define STRING_EMPTY(TEXT) ((TEXT == NULL) || (*TEXT == 0))
 typedef struct password_descriptor {
     char* algo;
     char* salt;

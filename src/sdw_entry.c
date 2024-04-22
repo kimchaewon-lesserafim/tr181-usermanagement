@@ -140,12 +140,18 @@ static bool sdw_entry_entry_matches(const db_entry_t* p_this,
     bool rv = false;
     sdw_entry_t* sdw_entry = (sdw_entry_t*) p_this;
     const char* const username = GET_CHAR(p_data, SHADOWNAME_NAME);
+    const char* const previous_username = GET_CHAR(p_data, PREVIOUS_SHADOWNAME_NAME);
 
     when_null_trace(sdw_entry, exit, ERROR, "No shadow database entry found");
     when_null_trace(sdw_entry->mp_spent, exit, ERROR, "No shadow structure found");
     when_null_trace(sdw_entry->mp_spent->sp_namp, exit, ERROR, "No login name found");
-    if((username != NULL) && (strcmp(sdw_entry->mp_spent->sp_namp, username) == 0)) {
+
+    if(((username != NULL) && (strcmp(sdw_entry->mp_spent->sp_namp, username) == 0)) ||
+       ((previous_username != NULL) && (strcmp(sdw_entry->mp_spent->sp_namp, previous_username) == 0))) {
         rv = true;
+        if(!STRING_EMPTY(previous_username)) {
+            SAH_TRACEZ_INFO(ME, "Username change from %s to %s", previous_username, username);
+        }
     }
 
 exit:

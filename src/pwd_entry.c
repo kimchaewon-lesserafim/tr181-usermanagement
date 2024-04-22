@@ -138,15 +138,19 @@ static bool pwd_entry_entry_matches(const db_entry_t* p_this, const amxc_var_t* 
     SAH_TRACEZ_IN(ME);
     bool rv = false;
     pwd_entry_t* pwd_entry = (pwd_entry_t*) p_this;
-    const char* const user_name = GET_CHAR(p_data, USERNAME_NAME);
+    const char* const username = GET_CHAR(p_data, USERNAME_NAME);
+    const char* const previous_username = GET_CHAR(p_data, PREVIOUS_USERNAME_NAME);
 
     when_null_trace(pwd_entry, exit, ERROR, "No password entry found");
     when_null_trace(pwd_entry->mp_pwent, exit, ERROR, "No password structure found");
     when_null_trace(pwd_entry->mp_pwent->pw_name, exit, ERROR, "No password name found");
 
-    if((user_name != NULL) && (strcmp(pwd_entry->mp_pwent->pw_name, user_name) == 0)) {
+    if(((username != NULL) && (strcmp(pwd_entry->mp_pwent->pw_name, username) == 0)) ||
+       ((previous_username != NULL) && (strcmp(pwd_entry->mp_pwent->pw_name, previous_username) == 0))) {
         rv = true;
-        goto exit;
+        if(!STRING_EMPTY(previous_username)) {
+            SAH_TRACEZ_INFO(ME, "Username change from %s to %s", previous_username, username);
+        }
     }
 
 exit:

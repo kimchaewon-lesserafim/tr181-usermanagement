@@ -68,6 +68,8 @@
 
 #define TESTUSER_GROUPID DEFAULT_GROUP_ID
 
+#define NEW_USERNAME "new-user"
+
 #define NEW_SHELL_ALIAS "new-shell"
 #define NEW_SHELL_PATH "Users.SupportedShell."NEW_SHELL_ALIAS "."
 #define NEW_SHELL_NAME "/bin/true"
@@ -85,6 +87,7 @@ static gid_t testuser_gid = TESTUSER_GROUPID;
 
 static const userdata_t empty_user = {
     .username = NULL,
+    .previous_username = NULL,
     .user_id = 0,
     .hashed_password = NULL,
     .password = NULL,
@@ -98,6 +101,7 @@ static const userdata_t empty_user = {
 
 static const userdata_t test_user = {
     .username = "test-user",
+    .previous_username = NULL,
     .user_id = 666,
     .password = PASSWORD,
     .hashed_password = NULL,
@@ -653,6 +657,63 @@ void test_edit_user_group_participation(UNUSED void** state) {
     will_return(__wrap_sysconf_edit_user, 0);
 
     _edit_user_group_participation_on_system("dm:object-changed", p_event_variant, NULL);
+
+    amxc_var_delete(&p_event_variant);
+
+    amxd_object_delete(&p_user_dm_obj);
+
+    teardown_default_dm();
+}
+
+void test_edit_username(UNUSED void** state) {
+
+    userdata_t edited_user = test_user;
+    user_dm_object_t edited_user_dm_object = test_user_dm_object;
+    amxd_object_t* p_user_dm_obj = NULL;
+
+    setup_default_dm(get_test_datamodel());
+
+    edited_user.hashed_password = "";
+    edited_user.username = NEW_USERNAME;
+    edited_user.previous_username = "test-user";
+
+    add_user_to_dm(get_test_datamodel(), &edited_user_dm_object, &p_user_dm_obj);
+    amxc_var_t* p_event_variant = convert_user_to_amxc_var_edit_string(&test_user_dm_object,
+                                                                       "Username",
+                                                                       "test-user",
+                                                                       NEW_USERNAME);
+    will_return(__wrap_sysconf_edit_user, &edited_user);
+    will_return(__wrap_sysconf_edit_user, 0);
+
+    _edit_user_name_on_system("dm:object-changed", p_event_variant, NULL);
+
+    amxc_var_delete(&p_event_variant);
+
+    amxd_object_delete(&p_user_dm_obj);
+
+    teardown_default_dm();
+}
+
+void test_edit_userid(UNUSED void** state) {
+
+    userdata_t edited_user = test_user;
+    user_dm_object_t edited_user_dm_object = test_user_dm_object;
+    amxd_object_t* p_user_dm_obj = NULL;
+
+    setup_default_dm(get_test_datamodel());
+
+    edited_user.hashed_password = "";
+    edited_user.user_id = 1234;
+
+    add_user_to_dm(get_test_datamodel(), &edited_user_dm_object, &p_user_dm_obj);
+    amxc_var_t* p_event_variant = convert_user_to_amxc_var_edit_string(&test_user_dm_object,
+                                                                       "UserID",
+                                                                       "666",
+                                                                       "1234");
+    will_return(__wrap_sysconf_edit_user, &edited_user);
+    will_return(__wrap_sysconf_edit_user, 0);
+
+    _edit_user_id_on_system("dm:object-changed", p_event_variant, NULL);
 
     amxc_var_delete(&p_event_variant);
 

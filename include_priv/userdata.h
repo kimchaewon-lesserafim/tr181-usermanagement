@@ -84,6 +84,7 @@ typedef struct _gid_list_t {
 
 typedef struct _userdata_t {
     const char* username;
+    const char* previous_username;
     const char* password;
     const char* hashed_password;
     bool update_dm_is_needed;

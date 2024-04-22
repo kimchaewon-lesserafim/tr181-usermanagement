@@ -79,6 +79,7 @@ void init_userdata(userdata_t* const to_init) {
 
     to_init->user_id = 0;
     to_init->username = NULL;
+    to_init->previous_username = NULL;
     to_init->hashed_password = NULL;
     to_init->update_dm_is_needed = false;
     to_init->password = NULL;

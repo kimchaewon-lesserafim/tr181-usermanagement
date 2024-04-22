@@ -60,6 +60,7 @@
 **
 ****************************************************************************/
 #include "usermanagement.h"
+#include "usermanagement_util.h"
 #include "dm_usermanagement.h"
 #include "passwd_hash.h"
 #include "file_system.h"
@@ -146,6 +147,49 @@ static bool is_duplicate_uid_allowed(const amxd_object_t* object) {
     free(path);
 exit:
     return allowed;
+}
+
+amxd_status_t _check_uniq(amxd_object_t* object,
+                          amxd_param_t* param,
+                          amxd_action_t reason,
+                          const amxc_var_t* const args,
+                          UNUSED amxc_var_t* const retval,
+                          void* priv) {
+    SAH_TRACEZ_IN(ME);
+    TRACE_I_ACTION("_check_uniq", event_name);
+
+    const char* parameter_name = NULL;
+    const char* current_value = NULL;
+    const char* new_value = NULL;
+    amxd_object_t* p_parent = NULL;
+    amxd_status_t status = amxd_status_unknown_error;
+    amxc_llist_t possible_users = {0};
+    amxc_var_t value;
+
+    amxc_var_init(&value);
+
+    when_null(object, exit);
+    when_null(args, exit);
+    when_false(reason == action_param_validate, exit);
+
+    parameter_name = amxc_var_constcast(cstring_t, (amxc_var_t*) priv);
+
+    amxd_param_get_value(param, &value);
+    current_value = amxc_var_constcast(cstring_t, &value);
+    new_value = amxc_var_constcast(cstring_t, args);
+    when_true_status(strcmp(current_value, new_value) == 0, exit, status = amxd_status_ok);
+
+    p_parent = amxd_object_get_parent(object);
+    when_null(p_parent, exit);
+    status = amxd_object_resolve_pathf(p_parent, &possible_users, "[%s=='%s']", parameter_name, amxc_var_constcast(cstring_t, args));
+    when_failed_trace(status, exit, WARNING, "amxd_object_resolve_pathf failed, using the expression: [%s=='%s']", parameter_name, amxc_var_constcast(cstring_t, args));
+    when_true_status(amxc_llist_size(&possible_users) > 0, exit, status = amxd_status_duplicate);
+    status = amxd_status_ok;
+exit:
+    amxc_var_clean(&value);
+    amxc_llist_clean(&possible_users, amxc_string_list_it_free);
+    SAH_TRACEZ_OUT(ME);
+    return status;
 }
 
 amxd_status_t _add_instance(amxd_object_t* object,
@@ -289,14 +333,11 @@ amxd_status_t _check_home_directory_permission(amxd_object_t* object,
     fill_user_data_from_dm(&userdata, object);
 
     when_true_status(STRING_EMPTY(userdata.home_dir), exit, status = amxd_status_ok);
-    when_true_status(userdata.home_dir != NULL && strcmp(userdata.home_dir, "/") == 0, exit, status = amxd_status_invalid_path);
-    when_true_status(userdata.home_dir != NULL && strcmp(userdata.home_dir, "/home") == 0, exit, status = amxd_status_invalid_path);
-    when_true_status(userdata.home_dir != NULL && strcmp(userdata.home_dir, "/var") == 0, exit, status = amxd_status_ok);
-    when_true_status(userdata.home_dir != NULL && strcmp(userdata.home_dir, "/tmp") == 0, exit, status = amxd_status_ok);
+    when_true_status(is_shared_path(userdata.home_dir), exit, status = amxd_status_ok);
+    when_true_status(is_forbidden_path(userdata.home_dir), exit, status = amxd_status_invalid_path);
     when_false_trace(fs_check_directory_permissions(userdata.home_dir, &userdata), exit, ERROR, "Failed set home dir(%s), permission denied", userdata.home_dir);
 
     status = amxd_status_ok;
-
 exit:
     if(status == amxd_status_invalid_path) {
         SAH_TRACEZ_ERROR(ME, "User %s can't use protected directory: %s", userdata.username, userdata.home_dir);

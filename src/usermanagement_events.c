@@ -93,6 +93,7 @@
 
 
 static amxd_object_t* dm_get_user_instance(const char* username) {
+    SAH_TRACEZ_IN(ME);
     amxd_object_t* users = NULL;
     amxd_object_t* user = NULL;
 
@@ -102,10 +103,12 @@ static amxd_object_t* dm_get_user_instance(const char* username) {
     user = amxd_object_findf(users, "[" "Username" " == '%s']", username);
     when_null_trace(user, exit, INFO, "Failed to find user with Username = %s", username);
 exit:
+    SAH_TRACEZ_OUT(ME);
     return user;
 }
 
 static amxd_object_t* dm_get_group_instance(const char* groupname) {
+    SAH_TRACEZ_IN(ME);
     amxd_object_t* groups = NULL;
     amxd_object_t* group = NULL;
 
@@ -115,11 +118,12 @@ static amxd_object_t* dm_get_group_instance(const char* groupname) {
     group = amxd_object_findf(groups, "[" "Groupname" " == '%s']", groupname);
     when_null_trace(group, exit, INFO, "Failed to find user with Groupname = %s", groupname);
 exit:
+    SAH_TRACEZ_OUT(ME);
     return group;
 }
 
 static bool is_internal_dm_update(const amxd_object_t* p_user_object, const amxc_var_t* edit_event_data) {
-
+    SAH_TRACEZ_IN(ME);
     // The purpose of this function is to prevent an infinite loopback of events.
     // The plugin modifies itself as it computes hashed passwords based on the clear password given.
     // Therefore, when the hashed password is computed and data model updated, we need to detect that.
@@ -137,11 +141,14 @@ static bool is_internal_dm_update(const amxd_object_t* p_user_object, const amxc
 
 exit:
     amxc_var_clean(&internal_update);
+    SAH_TRACEZ_OUT(ME);
     return is_internal;
 }
 
 static void mark_as_internal_dm_update(amxd_trans_t* trans) {
+    SAH_TRACEZ_IN(ME);
     amxd_trans_set_bool(trans, "IsInternalUpdateTrigger", true);
+    SAH_TRACEZ_OUT(ME);
 }
 
 static void dm_overload_group_empty_fields(amxd_object_t* p_object, UNUSED const char* name) {
@@ -188,12 +195,15 @@ exit:
 }
 
 static void dm_overload_group_fields_if_needed(amxd_object_t* p_group_object, const groupdata_t* goupdata) {
+    SAH_TRACEZ_IN(ME);
     if(STRING_EMPTY(goupdata->role_paths)) {
         dm_overload_role_empty_fields(p_group_object, goupdata->groupname);
     }
+    SAH_TRACEZ_OUT(ME);
 }
 
 static void dm_overload_user_fields_if_needed(amxd_object_t* p_user_object, const userdata_t* userdata) {
+    SAH_TRACEZ_IN(ME);
     amxd_status_t status = amxd_status_ok;
     uint32_t gid = get_group_gid(DM_USER_GROUP_PARTICIPATION_DEFAULT, &status);
 
@@ -204,6 +214,7 @@ static void dm_overload_user_fields_if_needed(amxd_object_t* p_user_object, cons
     if(STRING_EMPTY(userdata->role_paths)) {
         dm_overload_role_empty_fields(p_user_object, userdata->username);
     }
+    SAH_TRACEZ_OUT(ME);
 }
 
 static int32_t dm_update_user_password(const amxd_object_t* p_user_object, UNUSED const char* username, const char* input_clear_password, const char* input_hashed_password) {
@@ -220,7 +231,7 @@ static int32_t dm_update_user_password(const amxd_object_t* p_user_object, UNUSE
 
     password_param = amxd_object_get_param_def(p_user_object, DM_PASSWD_NAME);
     when_null_trace(password_param, exit, ERROR, "User %s Password is NULL", username);
-    current_password = amxc_var_get_const_cstring_t(&password_param->value);
+    current_password = amxc_var_constcast(cstring_t, &password_param->value);
     hashed_password_param = amxd_object_get_param_def(p_user_object, get_hashed_password_path());
     when_null_trace(hashed_password_param, exit, ERROR, "User %s %s is NULL", get_hashed_password_path(), username);
 
@@ -250,7 +261,7 @@ exit:
 }
 
 static int32_t fill_password(userdata_t* p_to_fill, const amxc_var_t* const user_parameters) {
-
+    SAH_TRACEZ_IN(ME);
     int32_t retval = -1;
     const char* username = GET_CHAR(user_parameters, DM_USERNAME);
     const char* input_password = GET_CHAR(user_parameters, DM_PASSWD_NAME);
@@ -284,6 +295,7 @@ static int32_t fill_password(userdata_t* p_to_fill, const amxc_var_t* const user
 
     retval = 0;
 exit:
+    SAH_TRACEZ_OUT(ME);
     return retval;
 }
 
@@ -307,7 +319,7 @@ static int32_t fill_userdata_role_paths(userdata_t* p_to_fill, const amxc_var_t*
     int retval = -1;
 
     when_null_trace(p_to_fill, exit, ERROR, "No userdata provided");
-    when_null_trace(p_role_paths, exit, ERROR, "No path to role paths provided");
+    when_null_trace(p_role_paths, exit, INFO, "No path to role paths provided");
 
     p_to_fill->role_paths = GET_CHAR(p_role_paths, NULL);
     retval = 0;
@@ -553,7 +565,8 @@ exit:
 
 static inline bool userdata_is_empty(const userdata_t user_data) {
     SAH_TRACEZ_IN(ME);
-    bool rv = user_data.hashed_password == NULL &&
+    bool rv = user_data.username == NULL &&
+        user_data.hashed_password == NULL &&
         user_data.home_dir == NULL &&
         user_data.shell_path == NULL &&
         user_data.role_paths == NULL &&
@@ -577,7 +590,7 @@ void _edit_user_role_participation_on_system(const char* const event_name,
         goto exit;
     }
 
-    p_user_object = amxd_dm_findf(usermanagement_get_dm(), "%s", GET_CHAR(event_data, "path"));
+    p_user_object = amxd_dm_signal_get_object(usermanagement_get_dm(), event_data);
 
     when_true_trace(is_internal_dm_update(p_user_object, event_data), exit, INFO, "internal update, nothing to do");
 
@@ -614,7 +627,7 @@ void _edit_user_group_participation_on_system(const char* const event_name,
         goto exit;
     }
 
-    p_user_object = amxd_dm_findf(usermanagement_get_dm(), "%s", GET_CHAR(event_data, "path"));
+    p_user_object = amxd_dm_signal_get_object(usermanagement_get_dm(), event_data);
 
     when_true_trace(is_internal_dm_update(p_user_object, event_data), exit, INFO, "internal update, nothing to do");
 
@@ -635,10 +648,93 @@ exit:
     SAH_TRACEZ_OUT(ME);
 }
 
+void _edit_user_id_on_system(const char* const event_name,
+                             const amxc_var_t* event_data,
+                             UNUSED void* const priv) {
+    SAH_TRACEZ_IN(ME);
+    userdata_t userdata = {0};
+    amxd_object_t* p_user_object = NULL;
+    int32_t rv = 0;
+    const amxc_var_t* userid_var = NULL;
+
+    TRACE_I_EVENT("_edit_user_id_on_system", event_name);
+
+    init_userdata(&userdata);
+
+    if(strcmp(event_name, OBJECT_CHANGED_EVENT_NAME) != 0) {
+        TRACE_W_WKOE(OBJECT_CHANGED_EVENT_NAME, event_name);
+        goto exit;
+    }
+
+    p_user_object = amxd_dm_signal_get_object(usermanagement_get_dm(), event_data);
+    when_true_trace(is_internal_dm_update(p_user_object, event_data), exit, INFO, "internal update, nothing to do");
+
+    fill_user_data_from_dm(&userdata, p_user_object);
+
+    userid_var = GETP_ARG(event_data, "parameters.UserID");
+    userdata.user_id = GET_UINT32(userid_var, "to");
+    SAH_TRACEZ_INFO(ME, "UserID change from: %u / to: %u", GET_UINT32(userid_var, "from"), userdata.user_id);
+
+    SAH_TRACEZ_INFO(ME, "Update sysconf uid for %s", userdata.username);
+    when_false_trace(sysconf_edit_user(&userdata) == 0, exit, ERROR, "Failed to edit User on system");
+
+    // now update the home dir
+    when_str_empty(userdata.home_dir, exit);
+    when_true(is_shared_path(userdata.home_dir), exit);
+
+    rv = fs_chown_directory(userdata.home_dir, &userdata);
+    if(rv != 0) {
+        SAH_TRACEZ_ERROR(ME, "Failed to chown home dir [%s] for %s", userdata.home_dir, userdata.username);
+    }
+
+exit:
+    clean_userdata(&userdata);
+    SAH_TRACEZ_OUT(ME);
+    return;
+}
+
+void _edit_user_name_on_system(const char* const event_name,
+                               const amxc_var_t* event_data,
+                               UNUSED void* const priv) {
+
+    SAH_TRACEZ_IN(ME);
+    userdata_t userdata = {0};
+    amxd_object_t* p_user_object = NULL;
+    const amxc_var_t* username_var = NULL;
+
+    TRACE_I_EVENT("edit_user_name_on_system", event_name);
+
+    init_userdata(&userdata);
+
+    if(strcmp(event_name, OBJECT_CHANGED_EVENT_NAME) != 0) {
+        TRACE_W_WKOE(OBJECT_CHANGED_EVENT_NAME, event_name);
+        goto exit;
+    }
+
+    p_user_object = amxd_dm_signal_get_object(usermanagement_get_dm(), event_data);
+    when_true_trace(is_internal_dm_update(p_user_object, event_data), exit, INFO, "internal update, nothing to do");
+
+    fill_user_data_from_dm(&userdata, p_user_object);
+    username_var = GETP_ARG(event_data, "parameters.Username");
+    userdata.username = GET_CHAR(username_var, "to");
+    userdata.previous_username = GET_CHAR(username_var, "from");
+
+    if(!STRING_EMPTY(userdata.previous_username)) {
+        SAH_TRACEZ_INFO(ME, "Username change from: %s to: %s", userdata.previous_username, userdata.username);
+    }
+
+    SAH_TRACEZ_INFO(ME, "Update sysconf for %s", userdata.username);
+    when_false_trace(sysconf_edit_user(&userdata) == 0, exit, ERROR, "Failed to edit User on system");
+
+exit:
+    clean_userdata(&userdata);
+    SAH_TRACEZ_OUT(ME);
+    return;
+}
+
 void _edit_user_home_directory_on_system(UNUSED const char* const event_name,
                                          UNUSED const amxc_var_t* event_data,
                                          UNUSED void* const priv) {
-
     SAH_TRACEZ_IN(ME);
     userdata_t userdata = {0};
     amxd_object_t* p_user_object = NULL;
@@ -660,8 +756,7 @@ void _edit_user_home_directory_on_system(UNUSED const char* const event_name,
         goto exit;
     }
 
-    p_user_object = amxd_dm_findf(usermanagement_get_dm(), "%s", GET_CHAR(event_data, "path"));
-
+    p_user_object = amxd_dm_signal_get_object(usermanagement_get_dm(), event_data);
     when_true_trace(is_internal_dm_update(p_user_object, event_data), exit, INFO, "internal update, nothing to do");
 
     fill_user_data_from_dm(&userdata, p_user_object);
@@ -716,13 +811,13 @@ void _edit_user_on_system(const char* const event_name,
         goto exit;
     }
 
-    p_user_object = amxd_dm_findf(usermanagement_get_dm(), "%s", GET_CHAR(event_data, "path"));
+    p_user_object = amxd_dm_signal_get_object(usermanagement_get_dm(), event_data);
     when_true_trace(is_internal_dm_update(p_user_object, event_data), exit, INFO, "internal update, nothing to do");
 
     p_parameters = amxc_var_constcast(amxc_htable_t, GETP_ARG(event_data, "parameters"));
 
     // check if there is only parameters processed by specific callbacks, nothing to do here, exit
-    when_true_trace(check_if_parameters_have_dedicated_handling(p_parameters),
+    when_true_trace(check_if_parameters_have_dedicated_handler(p_parameters),
                     exit, INFO, "parameters handle in specific callback, skip processing.");
 
     // fill user data based on current data model state

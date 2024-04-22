@@ -58,9 +58,10 @@
              *
              * @version 1.0
              */
-            %unique %key %persistent string Username {
+            %mutable %unique %key %persistent string Username {
                 on action validate call check_maximum_length 64;
                 on action validate call check_minimum_length 1;
+                on action validate call check_uniq "Username";
             }
 
             /**
@@ -184,6 +185,12 @@
 
     on event "dm:instance-added" of "Users.User." call sync_user_to_system;
 
+    on event "dm:object-changed" call edit_user_name_on_system
+        filter 'path matches "Users\.User\.[0-9]+\.$" &&
+                contains("parameters.Username")';
+    on event "dm:object-changed" call edit_user_id_on_system
+        filter 'path matches "Users\.User\.[0-9]+\.$" &&
+                contains("parameters.UserID")';
     on event "dm:object-changed" call edit_user_on_system
         filter 'path matches "Users\.User\.[0-9]+\.$"';
     on event "dm:object-changed" call edit_user_role_participation_on_system

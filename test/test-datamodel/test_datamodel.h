@@ -118,6 +118,10 @@ void test_edit_user_role_participation(void** state);
 
 void test_edit_user_group_participation(void** state);
 
+void test_edit_username(void** state);
+
+void test_edit_userid(void** state);
+
 void test_check_delete_group(void** state);
 
 void test_check_update_id(void** state);

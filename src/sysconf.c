@@ -288,6 +288,22 @@ exit:
     return retval;
 }
 
+static void remove_user_from_grp_memlist(amxc_llist_t* p_group_memlist, const char* username_to_remove) {
+    when_null(p_group_memlist, exit);
+    when_str_empty(username_to_remove, exit);
+
+    amxc_llist_for_each(user_it, p_group_memlist) {
+        amxc_var_t* p_user = amxc_var_from_llist_it(user_it);
+        if((p_user != NULL) && (strcmp(GET_CHAR(p_user, NULL), username_to_remove) == 0)) {
+            amxc_llist_it_take(user_it);
+            variant_list_it_free(user_it);
+            break;
+        }
+    }
+exit:
+    return;
+}
+
 static int32_t sysconf_update_group_entry(grp_entry_t* p_group_entry,
                                           const userdata_t* p_userdata,
                                           amxc_llist_t* p_skeleton_list) {
@@ -312,15 +328,18 @@ static int32_t sysconf_update_group_entry(grp_entry_t* p_group_entry,
     user_part_of_group = sysconf_db_entry_matches_any(p_db_entry,
                                                       p_skeleton_list,
                                                       &p_skeleton_list_matching_entry);
-
     if(user_part_of_group && !memlist_contains_user) {
         amxc_var_t* username_variant = NULL;
         p_data_var = amxc_var_from_llist_it(p_skeleton_list_matching_entry);
         amxc_llist_it_take(p_skeleton_list_matching_entry);
-
         amxc_var_new(&username_variant);
         amxc_var_set_type(username_variant, AMXC_VAR_ID_CSTRING);
         amxc_var_set(cstring_t, username_variant, p_userdata->username);
+
+        // Username has changed remove it
+        if(!STRING_EMPTY(p_userdata->previous_username)) {
+            remove_user_from_grp_memlist(p_group_memlist, p_userdata->previous_username);
+        }
 
         amxc_llist_append(p_group_memlist, &username_variant->lit);
         retval = sysconf_grp_entry_set_memlist(p_group_entry, p_group_memlist, p_data_var);
@@ -413,6 +432,8 @@ static void sysconf_fill_userdata_variant(const userdata_t* p_user_data,
         goto exit;
     }
     amxc_var_add_key(cstring_t, p_data, USERNAME_NAME, p_user_data->username);
+    amxc_var_add_key(cstring_t, p_data, PREVIOUS_USERNAME_NAME, p_user_data->previous_username);
+
     amxc_var_add_key(uint32_t, p_data, USERID_NAME, p_user_data->user_id);
     if(p_user_data->hashed_password != NULL) {
         amxc_var_add_key(cstring_t, p_data, SHADOWPASSWD_NAME, p_user_data->hashed_password);

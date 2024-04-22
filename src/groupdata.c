@@ -105,9 +105,11 @@ exit:
 }
 
 uint32_t get_group_gid(const char* group_path, amxd_status_t* status) {
+    SAH_TRACEZ_IN(ME);
     const char* path = STRING_EMPTY(group_path) ? DM_USER_GROUP_PARTICIPATION_DEFAULT:group_path;
     amxd_object_t* group_object = amxd_dm_findf(usermanagement_get_dm(), "%s", path);
     uint32_t id = amxd_object_get_value(uint32_t, group_object, "GroupID", status);
+    SAH_TRACEZ_OUT(ME);
     return id;
 }
 

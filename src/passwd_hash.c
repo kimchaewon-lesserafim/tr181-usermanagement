@@ -78,6 +78,7 @@ bool is_password_storage_hashed(void) {
 }
 
 static bool generate_salt(char salt[SALT_LENGTH]) {
+    SAH_TRACEZ_IN(ME);
     bool rc = false;
     int i;
     char printables[] = SALT_CHAR_PRINTABLES;
@@ -97,10 +98,12 @@ static bool generate_salt(char salt[SALT_LENGTH]) {
 error_close_rand:
     fclose(rand);
 error:
+    SAH_TRACEZ_OUT(ME);
     return rc;
 }
 
 const char* generate_password_hash(const char* const username, const char* const password) {
+    SAH_TRACEZ_IN(ME);
     (void) username;
     char option[HASH_ALGORITHM_LENGTH + SALT_LENGTH];
     char salt[SALT_LENGTH];
@@ -124,20 +127,22 @@ exit:
     if(hash == NULL) {
         hash = PASSWORD_LOCKED_STR;
     }
+    SAH_TRACEZ_OUT(ME);
     return hash;
 }
 
 password_descriptor_t* password_descriptor_new(void) {
-
+    SAH_TRACEZ_IN(ME);
     password_descriptor_t* password_entry = (password_descriptor_t*) calloc(1, sizeof(password_descriptor_t));
     when_null_oom(password_entry, exit, "password_entry");
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return password_entry;
 }
 
 void password_descriptor_delete(password_descriptor_t* password_entry) {
-
+    SAH_TRACEZ_IN(ME);
     when_null(password_entry, exit);
 
     if((password_entry)->hash != NULL) {
@@ -156,6 +161,7 @@ void password_descriptor_delete(password_descriptor_t* password_entry) {
     password_entry = NULL;
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return;
 }
 

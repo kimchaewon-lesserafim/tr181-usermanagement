@@ -77,6 +77,7 @@ void test_change_user_shell(UNUSED void** state) {
 
     edit_data.user_id = TESTUSER_ONE_ID;
     edit_data.username = TESTUSER_ONE_NAME;
+    edit_data.previous_username = NULL,
     edit_data.hashed_password = TESTUSER_ONE_HASHED_PASSWORD;
     edit_data.primary_group_id = 0;
     edit_data.all_group_ids.size = 0;
@@ -117,6 +118,7 @@ void test_change_user_homedir(UNUSED void** state) {
 
     edit_data.user_id = TESTUSER_ONE_ID;
     edit_data.username = TESTUSER_ONE_NAME;
+    edit_data.previous_username = NULL,
     edit_data.hashed_password = TESTUSER_ONE_HASHED_PASSWORD;
     edit_data.primary_group_id = 0;
     edit_data.all_group_ids.size = 0;
@@ -159,6 +161,7 @@ void test_change_user_groups(UNUSED void** state) {
     gid_t new_group_id = TESTGROUP_TWO_GID;
     edit_data.user_id = TESTUSER_ONE_ID;
     edit_data.username = TESTUSER_ONE_NAME;
+    edit_data.previous_username = NULL,
     edit_data.hashed_password = TESTUSER_ONE_HASHED_PASSWORD;
     edit_data.primary_group_id = new_group_id;
     edit_data.all_group_ids.size = 1;
@@ -207,6 +210,7 @@ void test_change_user_password(UNUSED void** state) {
 
     edit_data.user_id = TESTUSER_ONE_ID;
     edit_data.username = TESTUSER_ONE_NAME;
+    edit_data.previous_username = NULL,
     edit_data.password = TEST_NEW_PASSWORD;
     edit_data.hashed_password = TEST_NEW_HASHED_PASSWORD;
     edit_data.primary_group_id = 0;
@@ -288,6 +292,7 @@ void test_change_user_empty_password(UNUSED void** state) {
     edit_data.user_id = TESTUSER_ONE_ID;
     edit_data.username = TESTUSER_ONE_NAME;
     edit_data.password = NULL;
+    edit_data.previous_username = NULL,
     edit_data.hashed_password = PASSWORD_EMPTY_STR;
     edit_data.primary_group_id = 0;
     edit_data.all_group_ids.size = 0;
@@ -340,6 +345,85 @@ void test_change_user_empty_password(UNUSED void** state) {
 
     amxc_string_clean(&last_line_str);
     amxc_llist_clean(&last_line_splitted, &amxc_string_list_it_free);
+    snapshot_clean(&orig_snapshot);
+    snapshot_clean(&new_snapshot);
+}
+
+void test_change_username(UNUSED void** state) {
+    snapshot_t orig_snapshot;
+    snapshot_t new_snapshot;
+    userdata_t edit_data;
+
+    setup_single_user_test_env();
+
+    snapshot_init(&orig_snapshot);
+
+    edit_data.user_id = TESTUSER_ONE_ID;
+    edit_data.username = TESTUSER_TWO_NAME;
+    edit_data.previous_username = TESTUSER_ONE_NAME,
+    edit_data.hashed_password = TESTUSER_ONE_HASHED_PASSWORD;
+    edit_data.primary_group_id = 0;
+    edit_data.all_group_ids.size = 0;
+    edit_data.all_group_ids.list = NULL;
+    edit_data.home_dir = NULL;
+    edit_data.shell_path = "/bin/false";
+    edit_data.role_paths = NULL;
+
+    assert_int_equal(sysconf_edit_user(&edit_data), 0);
+
+    snapshot_init(&new_snapshot);
+
+    const char* expected_last_line = TESTUSER_TWO_NAME ":x:999:555:"TESTUSER_TWO_NAME ":"TESTUSER_ONE_HOMEDIR ":/bin/false\n";
+    int start_last_line = new_snapshot.m_passwd_snapshot.m_size - strlen(expected_last_line);
+    char* actual_last_line = filebuffer_get_str_copy(&new_snapshot.m_passwd_snapshot, start_last_line, 0);
+
+    assert_string_equal(actual_last_line, expected_last_line);
+    assert_int_equal(memcmp(orig_snapshot.m_passwd_snapshot.mp_buffer,
+                            new_snapshot.m_passwd_snapshot.mp_buffer,
+                            new_snapshot.m_passwd_snapshot.m_size - strlen(expected_last_line)), 0);
+
+    free(actual_last_line);
+    snapshot_clean(&orig_snapshot);
+    snapshot_clean(&new_snapshot);
+}
+
+void test_change_userid(UNUSED void** state) {
+    snapshot_t orig_snapshot;
+    snapshot_t new_snapshot;
+    userdata_t edit_data;
+
+    setup_single_user_test_env();
+
+    snapshot_init(&orig_snapshot);
+
+    edit_data.user_id = 1234;
+    edit_data.username = TESTUSER_ONE_NAME;
+    edit_data.previous_username = NULL,
+    edit_data.hashed_password = TESTUSER_ONE_HASHED_PASSWORD;
+    edit_data.primary_group_id = 0;
+    edit_data.all_group_ids.size = 0;
+    edit_data.all_group_ids.list = NULL;
+    edit_data.home_dir = NULL;
+    edit_data.shell_path = "/bin/false";
+    edit_data.role_paths = NULL;
+
+    assert_int_equal(sysconf_edit_user(&edit_data), 0);
+
+    snapshot_init(&new_snapshot);
+
+    assert_true(filebuffer_equals(&orig_snapshot.m_shadow_snapshot, &new_snapshot.m_shadow_snapshot));
+    assert_true(filebuffer_equals(&orig_snapshot.m_group_snapshot, &new_snapshot.m_group_snapshot));
+
+    const char* expected_last_line = TESTUSER_ONE_NAME ":x:1234:555:"TESTUSER_ONE_NAME ":"TESTUSER_ONE_HOMEDIR ":/bin/false\n";
+    int start_last_line = new_snapshot.m_passwd_snapshot.m_size - strlen(expected_last_line);
+    char* actual_last_line = filebuffer_get_str_copy(&new_snapshot.m_passwd_snapshot, start_last_line, 0);
+
+    assert_string_equal(actual_last_line, expected_last_line);
+    assert_int_equal(memcmp(orig_snapshot.m_passwd_snapshot.mp_buffer,
+                            new_snapshot.m_passwd_snapshot.mp_buffer,
+                            new_snapshot.m_passwd_snapshot.m_size - strlen(expected_last_line)), 0);
+
+    free(actual_last_line);
     snapshot_clean(&orig_snapshot);
     snapshot_clean(&new_snapshot);
 }
