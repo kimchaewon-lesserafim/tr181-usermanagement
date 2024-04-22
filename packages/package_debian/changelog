@@ -1,3 +1,9 @@
+tr181-usermanagement (0.21.0) unstable; urgency=medium
+
+  * - Reorganize loggers into subsections
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 22 Apr 2024 11:39:07 +0000
+
 tr181-usermanagement (0.20.1) unstable; urgency=medium
 
 
