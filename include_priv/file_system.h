@@ -69,7 +69,7 @@ extern "C" {
 #include "userdata.h"
 
 bool fs_is_directory_exist(const char* const dir_path);
-int32_t fs_create_directory(const char* const dir_path, const userdata_t* const userdata);
+int32_t fs_create_owned_directory(const char* const dir_path, const userdata_t* const userdata);
 int32_t fs_chown_directory(const char* const dir_path, const userdata_t* const userdata);
 bool fs_check_directory_permissions(const char* const dir_path, const userdata_t* const userdata);
 int32_t fs_remove_directory(const char* path, const userdata_t* const userdata);

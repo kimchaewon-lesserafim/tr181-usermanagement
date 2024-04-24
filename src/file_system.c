@@ -71,7 +71,7 @@
 #include <sys/stat.h>
 #include <limits.h>
 
-#include <libubox/utils.h>
+#include <amxp/amxp_dir.h>
 
 #include "usermanagement.h"
 #include "file_system.h"
@@ -141,7 +141,6 @@ exit:
 }
 
 int32_t fs_remove_directory(const char* path, const userdata_t* const userdata) {
-
     int32_t retval = -1;
     struct stat path_stat;
 
@@ -156,23 +155,13 @@ exit:
     return retval;
 }
 
-int32_t fs_create_directory(const char* const dir_path, UNUSED const userdata_t* const userdata) {
+int32_t fs_create_owned_directory(const char* const dir_path, const userdata_t* const userdata) {
     int32_t retval = -1;
 
     when_str_empty(dir_path, exit);
-
-    errno = 0;
-    if(mkdir_p((char*) dir_path, 0775) == 0) {
-        SAH_TRACEZ_INFO(ME, "Directory [%s] creation succeed for %s", dir_path, userdata->username);
-        if(errno == EEXIST) {
-            retval = ENTRY_EXISTS;
-            goto exit;
-        }
-    } else {
-        SAH_TRACEZ_ERROR(ME, "Directory [%s] creation failed for %s (%s)", dir_path, userdata->username, strerror(errno));
-        goto exit;
-    }
-
+    when_failed_trace(amxp_dir_owned_make(dir_path, 0775, userdata->user_id, userdata->primary_group_id),
+                      exit, ERROR, "Directory [%s] creation failed for %s (%u/%u)",
+                      dir_path, userdata->username, userdata->user_id, userdata->primary_group_id);
     retval = 0;
 exit:
     return retval;

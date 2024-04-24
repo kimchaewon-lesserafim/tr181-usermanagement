@@ -24,7 +24,7 @@ CFLAGS += -Werror -Wall -Wextra -Wno-attributes\
 LDFLAGS += -fkeep-inline-functions -fkeep-static-functions \
 		   $(shell pkg-config --libs cmocka) \
 		   -lamxc -lamxp -lamxd -lamxo \
-		   -lsahtrace -ldl -lpthread -lcrypt -lubox
+		   -lsahtrace -ldl -lpthread -lcrypt
 
 ifeq ($(CC_NAME),g++)
     CFLAGS += -std=c++2a

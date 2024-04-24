@@ -491,15 +491,7 @@ void _sync_user_to_system(const char* const event_name,
     }
 
     if(fs_is_directory_exist(userdata.home_dir) == false) {
-        rv = fs_create_directory(userdata.home_dir, &userdata);
-        if(rv != 0) {
-            SAH_TRACEZ_ERROR(ME, "Failed to create home dir [%s] for %s", userdata.home_dir, userdata.username);
-        } else {
-            rv = fs_chown_directory(userdata.home_dir, &userdata);
-            if(rv != 0) {
-                SAH_TRACEZ_ERROR(ME, "Failed to chown home dir [%s] for %s", userdata.home_dir, userdata.username);
-            }
-        }
+        when_failed(fs_create_owned_directory(userdata.home_dir, &userdata), exit);
     } else {
         SAH_TRACEZ_INFO(ME, "home dir [%s] already exist for %s", userdata.home_dir, userdata.username);
     }
@@ -741,7 +733,6 @@ void _edit_user_home_directory_on_system(UNUSED const char* const event_name,
     const amxc_var_t* home_directory_var = NULL;
     const char* from = NULL;
     const char* to = NULL;
-    int32_t rv = -1;
     amxc_string_t home_directory_path;
 
     TRACE_I_EVENT("edit_user_home_directory_on_system", event_name);
@@ -770,18 +761,7 @@ void _edit_user_home_directory_on_system(UNUSED const char* const event_name,
     }
 
     if(!STRING_EMPTY(to) && fs_check_directory_permissions(to, &userdata)) {
-        rv = fs_create_directory(to, &userdata);
-        if(rv == ENTRY_EXISTS) {
-            SAH_TRACEZ_INFO(ME, "home dir [%s] already exist for %s", userdata.home_dir, userdata.username);
-        } else if(rv != 0) {
-            SAH_TRACEZ_ERROR(ME, "Failed to create home dir [%s] for %s", userdata.home_dir, userdata.username);
-            goto exit;
-        } else {
-            rv = fs_chown_directory(userdata.home_dir, &userdata);
-            if(rv != 0) {
-                SAH_TRACEZ_ERROR(ME, "Failed to chown home dir [%s] for %s", userdata.home_dir, userdata.username);
-            }
-        }
+        when_failed(fs_create_owned_directory(to, &userdata), exit);
     }
 
     userdata.home_dir = to;
