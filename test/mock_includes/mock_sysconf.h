@@ -69,7 +69,6 @@ extern "C" {
 #include "sysconf.h"
 
 bool __wrap_sysconf_check_userdata_new(const userdata_t* const user_to_check);
-bool __wrap_sysconf_check_userdata_edit(const userdata_t* const user_to_check);
 bool __wrap_sysconf_check_userdata_del(const userdata_t* const user_to_check);
 
 bool __wrap_sysconf_check_groupdata_new(const groupdata_t* const group_to_check);

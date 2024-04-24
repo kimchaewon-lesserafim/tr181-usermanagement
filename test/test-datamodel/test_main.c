@@ -79,14 +79,17 @@ int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_usermanagement_start),
         cmocka_unit_test(test_usermanagement_stop),
-        cmocka_unit_test(test_entrypoint_unhandled_reason),
-        cmocka_unit_test(test_add_group),
-        cmocka_unit_test(test_add_group_with_empty_role)
+        cmocka_unit_test(test_entrypoint_unhandled_reason)
     };
 
     const struct CMUnitTest tests_group[] = {
         cmocka_unit_test(test_check_delete_group),
-        cmocka_unit_test(test_check_update_id)
+        cmocka_unit_test(test_check_update_id),
+        cmocka_unit_test(test_add_group),
+        cmocka_unit_test(test_add_group_with_empty_role),
+        cmocka_unit_test_setup_teardown(test_edit_group_id, test_setup_plugin, test_teardown_plugin),
+        cmocka_unit_test_setup_teardown(test_edit_group_name, test_setup_plugin, test_teardown_plugin),
+        cmocka_unit_test_setup_teardown(test_edit_group_role, test_setup_plugin, test_teardown_plugin),
     };
 
     const struct CMUnitTest tests_user[] = {

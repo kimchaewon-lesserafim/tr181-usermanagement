@@ -554,8 +554,8 @@ static bool sysconf_check_userdata(const userdata_t* const user_data, operation_
     rv = sysconf_count_user_matches(user_data, &user_match_count);
     when_failed_trace(rv, exit, ERROR, "Failed to check existence of User");
 
-    when_true((op == EDIT) && (user_match_count != 1u), exit);
-    when_true((op == CREATE) && (user_match_count > 1u), exit);
+    when_true_trace((op == EDIT) && (user_match_count != 1u), exit, INFO, "Edition failed");
+    when_true_trace((op == CREATE) && (user_match_count > 1u), exit, INFO, "Creation failed");
 
     rv = sysconf_check_user_attributes(user_data, &user_attrs_valid);
     when_failed_trace(rv, exit, ERROR, "Failed to check attributes of User");
@@ -586,6 +586,7 @@ static int32_t sysconf_count_group_matches(const groupdata_t* const p_group_data
 
     amxc_var_add_key(uint32_t, &group_data, GROUPID_NAME, p_group_data->group_id);
     amxc_var_add_key(cstring_t, &group_data, GROUPNAME_NAME, p_group_data->groupname);
+    amxc_var_add_key(cstring_t, &group_data, PREVIOUS_GROUPNAME_NAME, p_group_data->previous_groupname);
 
     p_group_entry = grp_entry_new(NULL);
     p_db_entry = (db_entry_t*) p_group_entry;
@@ -616,6 +617,23 @@ bool sysconf_check_groupdata_new(const groupdata_t* const group_data) {
                       "Failed to check existence of Group");
 
     retval = group_match_count < 2; // Add is allowed if group does not exist
+
+exit:
+    SAH_TRACEZ_OUT(ME);
+    return retval;
+}
+
+bool sysconf_check_groupdata_edit(const groupdata_t* const group_data) {
+    SAH_TRACEZ_IN(ME);
+    bool retval = false;
+    uint32_t group_match_count;
+
+    when_failed_trace(sysconf_count_group_matches(group_data, &group_match_count),
+                      exit,
+                      ERROR,
+                      "Failed to check existence of Group");
+
+    retval = group_match_count >= 1;
 
 exit:
     SAH_TRACEZ_OUT(ME);
@@ -656,6 +674,9 @@ static bool sysconf_check_groupdata(const groupdata_t* const group_data, operati
         break;
     case DELETE:
         retval = sysconf_check_groupdata_del(group_data);
+        break;
+    case EDIT:
+        retval = sysconf_check_groupdata_edit(group_data);
         break;
     default:
         break;
@@ -753,7 +774,7 @@ static int32_t sysconf_action_user(const userdata_t* const user, operation_t op)
     bool files_locked = false;
     amxc_var_t* p_user_data_variant = NULL;
 
-    when_false_trace(sysconf_check_userdata(user, op), exit, INFO, "Provided userdata in sysconf_action_user was invalid");
+    when_false_trace(sysconf_check_userdata(user, op), exit, INFO, "Provided userdata in sysconf_action_user %s was invalid", user->username);
 
     amxc_var_new(&p_user_data_variant);
     amxc_var_set_type(p_user_data_variant, AMXC_VAR_ID_HTABLE);
@@ -904,6 +925,7 @@ static int32_t sysconf_action_group(const groupdata_t* const group, operation_t 
     amxc_var_set_type(data_variant, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(uint32_t, data_variant, GROUPID_NAME, group->group_id);
     amxc_var_add_key(cstring_t, data_variant, GROUPNAME_NAME, group->groupname);
+    amxc_var_add_key(cstring_t, data_variant, PREVIOUS_GROUPNAME_NAME, group->previous_groupname);
 
     group_entry = grp_entry_new(TEMP_GROUP_FILENAME);
     when_null_trace(group_entry, exit, ERROR, "Failed to create group entry");
@@ -962,6 +984,14 @@ int32_t sysconf_add_group(const groupdata_t* const group) {
     }
     rv = sysconf_action_group(group, CREATE);
 exit:
+    SAH_TRACEZ_OUT(ME);
+    return rv;
+}
+
+int32_t sysconf_edit_group(const groupdata_t* const group) {
+    SAH_TRACEZ_IN(ME);
+    SAH_TRACEZ_INFO(ME, "Edit User %s exists, editing entry", group->groupname);
+    int32_t rv = sysconf_action_group(group, EDIT);
     SAH_TRACEZ_OUT(ME);
     return rv;
 }

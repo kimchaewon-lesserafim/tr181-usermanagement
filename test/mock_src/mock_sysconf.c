@@ -118,16 +118,6 @@ bool __wrap_sysconf_check_userdata_new(const userdata_t* const user_to_check) {
     return retval;
 }
 
-bool __wrap_sysconf_check_userdata_edit(const userdata_t* const user_to_check) {
-    userdata_t* expected_userdata = (userdata_t*) mock();
-    bool retval = (bool) mock();
-
-    assert_userdata_equals(expected_userdata, user_to_check);
-
-    return retval;
-}
-
-
 bool __wrap_sysconf_check_userdata_del(const userdata_t* const user_to_check) {
     userdata_t* expected_userdata = (userdata_t*) mock();
     bool retval = (bool) mock();
@@ -190,6 +180,15 @@ int32_t __wrap_sysconf_add_group(const groupdata_t* const group_to_add) {
     int32_t retval = (int32_t) mock();
 
     assert_groupdata_equals(expected_userdata, group_to_add);
+
+    return retval;
+}
+
+int32_t __wrap_sysconf_edit_group(const groupdata_t* const group_to_edit) {
+    groupdata_t* expected_userdata = (groupdata_t*) mock();
+    int32_t retval = (int32_t) mock();
+
+    assert_groupdata_equals(expected_userdata, group_to_edit);
 
     return retval;
 }

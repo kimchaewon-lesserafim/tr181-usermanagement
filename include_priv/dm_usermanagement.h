@@ -79,6 +79,8 @@ extern "C" {
 #define DM_ROLE_PARTICIPATION_NAME "RoleParticipation"
 #define DM_SHELL_NAME "Shell"
 
+#define DM_GROUPID "GroupID"
+#define DM_GROUPAME "Groupname"
 
 #define DM_USER_GROUP_PARTICIPATION_DEFAULT "Users.Group.nogroup-group."
 #define DM_USER_ROLE_PARTICIPATION_DEFAULT "Users.Role.untrusted-role."
@@ -97,6 +99,9 @@ void _edit_user_home_directory_on_system(const char* const event_name, const amx
 void _del_user_from_system(const char* const event_name, const amxc_var_t* event_data, void* const priv);
 
 void _sync_group_to_system(const char* const event_name, const amxc_var_t* event_data, void* const priv);
+void _edit_group_name_on_system(const char* const event_name, const amxc_var_t* event_data, void* const priv);
+void _edit_group_id_on_system(const char* const event_name, const amxc_var_t* event_data, void* const priv);
+void _edit_group_role_participation_on_system(const char* const event_name, const amxc_var_t* event_data, void* const priv);
 void _del_group_from_system(const char* const event_name, const amxc_var_t* event_data, void* const priv);
 
 amxd_status_t _check_hashed_password(amxd_object_t* object, amxd_param_t* param, amxd_action_t reason, const amxc_var_t* const args, amxc_var_t* const retval, void* priv);

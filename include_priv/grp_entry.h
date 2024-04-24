@@ -73,6 +73,7 @@ extern "C" {
 
 #define GROUPID_NAME "GroupID"
 #define GROUPNAME_NAME "Groupname"
+#define PREVIOUS_GROUPNAME_NAME "PreviousGroupname"
 #define GROUPPASSWD_NAME "Password"
 #define GROUPMEMLIST_NAME "GroupMembers"
 

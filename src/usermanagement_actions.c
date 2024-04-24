@@ -159,11 +159,11 @@ amxd_status_t _check_uniq(amxd_object_t* object,
     TRACE_I_ACTION("_check_uniq", event_name);
 
     const char* parameter_name = NULL;
-    const char* current_value = NULL;
-    const char* new_value = NULL;
+    char* current_value = NULL;
+    char* new_value = NULL;
     amxd_object_t* p_parent = NULL;
     amxd_status_t status = amxd_status_unknown_error;
-    amxc_llist_t possible_users = {0};
+    amxc_llist_t possible_instances = {0};
     amxc_var_t value;
 
     amxc_var_init(&value);
@@ -173,21 +173,25 @@ amxd_status_t _check_uniq(amxd_object_t* object,
     when_false(reason == action_param_validate, exit);
 
     parameter_name = amxc_var_constcast(cstring_t, (amxc_var_t*) priv);
-
     amxd_param_get_value(param, &value);
-    current_value = amxc_var_constcast(cstring_t, &value);
-    new_value = amxc_var_constcast(cstring_t, args);
+    current_value = amxc_var_dyncast(cstring_t, &value);
+
+    when_null_status(current_value, exit, status = amxd_status_invalid_value);
+    new_value = amxc_var_dyncast(cstring_t, args);
+    when_null_status(new_value, exit, status = amxd_status_invalid_value);
     when_true_status(strcmp(current_value, new_value) == 0, exit, status = amxd_status_ok);
 
     p_parent = amxd_object_get_parent(object);
     when_null(p_parent, exit);
-    status = amxd_object_resolve_pathf(p_parent, &possible_users, "[%s=='%s']", parameter_name, amxc_var_constcast(cstring_t, args));
+    status = amxd_object_resolve_pathf(p_parent, &possible_instances, "[%s=='%s']", parameter_name, new_value);
     when_failed_trace(status, exit, WARNING, "amxd_object_resolve_pathf failed, using the expression: [%s=='%s']", parameter_name, amxc_var_constcast(cstring_t, args));
-    when_true_status(amxc_llist_size(&possible_users) > 0, exit, status = amxd_status_duplicate);
+    when_true_status(amxc_llist_size(&possible_instances) > 0, exit, status = amxd_status_duplicate);
     status = amxd_status_ok;
 exit:
     amxc_var_clean(&value);
-    amxc_llist_clean(&possible_users, amxc_string_list_it_free);
+    amxc_llist_clean(&possible_instances, amxc_string_list_it_free);
+    free(current_value);
+    free(new_value);
     SAH_TRACEZ_OUT(ME);
     return status;
 }

@@ -39,16 +39,19 @@
              *
              * @version 1.0
              */
-            %persistent uint32 GroupID;
+            %persistent uint32 GroupID {
+                on action validate call check_uniq "GroupID";
+            }
 
             /*
              * Name of the group. MUST NOT be an empty string for an enabled entry.
              *
              * @version 1.0
              */
-            %unique %key %persistent string Groupname {
+            %mutable %unique %key %persistent string Groupname {
                 on action validate call check_maximum_length 64;
                 on action validate call check_minimum_length 1;
+                on action validate call check_uniq "Groupname";
             }
 
             /*
@@ -86,5 +89,16 @@
 
 %populate {
     on event "dm:instance-added" of "Users.Group." call sync_group_to_system;
+
+    on event "dm:object-changed" call edit_group_name_on_system
+        filter 'path matches "Users\.Group\.[0-9]+\.$" &&
+                contains("parameters.Groupname")';
+    on event "dm:object-changed" call edit_group_id_on_system
+        filter 'path matches "Users\.Group\.[0-9]+\.$" &&
+                contains("parameters.GroupID")';
+    on event "dm:object-changed" call edit_group_role_participation_on_system
+        filter 'path matches "Users\.Group\.[0-9]+\.$" &&
+                contains("parameters.RoleParticipation")';
+
     on event "dm:instance-removed" of "Users.Group." call del_group_from_system;
 }

@@ -79,6 +79,7 @@ extern "C" {
 
 typedef struct _groupdata_t {
     const char* groupname;
+    const char* previous_groupname;
     gid_t group_id;
     const char* role_paths;
 } groupdata_t;
@@ -86,8 +87,10 @@ typedef struct _groupdata_t {
 void init_groupdata(groupdata_t* const to_init);
 void clean_groupdata(groupdata_t* const to_clean);
 
-int32_t fill_groupdata(groupdata_t* const to_fill, const amxc_var_t* const data);
+void fill_groupdata_from_dm(groupdata_t* groupdata, amxd_object_t* p_group_object);
 
+int32_t fill_groupdata(groupdata_t* const to_fill, const amxc_var_t* const data);
+int32_t fill_groupdata_role_paths(groupdata_t* to_fill, const amxc_var_t* const p_role_paths);
 uint32_t get_group_gid(const char* group_path, amxd_status_t* status);
 
 #ifdef __cplusplus

@@ -67,6 +67,7 @@
 #include <string.h>
 
 #include "passwd_hash.h"
+#include "usermanagement_util.h"
 
 #define ME "group"
 
@@ -169,17 +170,26 @@ static bool grp_entry_entry_matches(const db_entry_t* p_this, const amxc_var_t* 
     grp_entry_t* grp_entry = (grp_entry_t*) p_this;
     uint32_t gid = GET_UINT32(p_data, GROUPID_NAME);
     const char* groupname = GET_CHAR(p_data, GROUPNAME_NAME);
+    const char* const previous_groupname = GET_CHAR(p_data, PREVIOUS_GROUPNAME_NAME);
 
     when_null_trace(grp_entry, exit, ERROR, "No group entry found");
     when_null_trace(grp_entry->mp_grent, exit, ERROR, "No mp_grent found");
+    when_null_trace(grp_entry->mp_grent->gr_name, exit, ERROR, "No group name found");
+
+    //!\ when called by sysconf_update_user_groups() only the gid is filled
+    // since it is an interaction driven by user dm modifications and not group directly.
     if(grp_entry->mp_grent->gr_gid == gid) {
         rv = true;
         goto exit;
     }
 
     when_null_trace(grp_entry->mp_grent->gr_name, exit, ERROR, "Group name for entry should not be NULL");
-    if((groupname != NULL) && (strcmp(grp_entry->mp_grent->gr_name, groupname) == 0)) {
+    if(((groupname != NULL) && (strcmp(grp_entry->mp_grent->gr_name, groupname) == 0)) ||
+       ((previous_groupname != NULL) && (strcmp(grp_entry->mp_grent->gr_name, previous_groupname) == 0))) {
         rv = true;
+        if(!STRING_EMPTY(previous_groupname)) {
+            SAH_TRACEZ_INFO(ME, "Groupname change from %s to %s", previous_groupname, groupname);
+        }
     }
 
 exit:
@@ -255,7 +265,7 @@ static int32_t grp_entry_entry_create_new(db_entry_t* p_this, const amxc_var_t* 
     }
 
     if(password != NULL) {
-        new_group->gr_passwd =  strdup(generate_password_hash(new_group_name, password));
+        new_group->gr_passwd = strdup(generate_password_hash(new_group_name, password));
     } else {
         new_group->gr_passwd = strdup("x");
     }

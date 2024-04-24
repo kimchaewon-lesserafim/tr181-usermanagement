@@ -110,6 +110,12 @@ void test_add_group(void** state);
 
 void test_add_group_with_empty_role(void** state);
 
+void test_edit_group_id(void** state);
+
+void test_edit_group_name(void** state);
+
+void test_edit_group_role(void** state);
+
 void test_edit_user_homedir(void** state);
 
 void test_edit_user_shell(void** state);

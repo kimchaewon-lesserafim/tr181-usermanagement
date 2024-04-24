@@ -65,6 +65,53 @@
 
 #define ME "dm"
 
+static const user_dm_object_t test_user_dm_object = {
+    .m_alias = "testusr",
+    .m_index = 8,
+    .m_user_id = 666,
+    .m_username = "test-user",
+    .m_password = "",
+    .m_hashed_password = "",
+    .m_group_participation = DEFAULT_GROUP_PATH,
+    .m_role_participation = DEFAULT_ROLE_PATH,
+    .m_shell = DEFAULT_SHELL_PATH,
+    .m_homedir = "/",
+    .m_enable = true,
+    .m_static_user = false,
+    .m_language = "",
+};
+
+static const userdata_t test_user = {
+    .username = "test-user",
+    .previous_username = NULL,
+    .user_id = 666,
+    .password = "",
+    .hashed_password = "",
+    .home_dir = "/",
+    .role_paths = DEFAULT_ROLE_PATH,
+    .shell_path = "/bin/bash",
+    .primary_group_id = 666,
+    .all_group_ids.size = 0,
+    .all_group_ids.list = NULL,
+};
+
+static const group_dm_object_t test_edit_group_dm_object = {
+    .m_index = 78,
+    .m_alias = "testgrp",
+    .m_group_id = 666,
+    .m_group_name = "test-group",
+    .m_enable = true,
+    .m_static_group = false,
+    .m_role_participation = DEFAULT_ROLE_PATH,
+};
+
+static const groupdata_t test_edit_group = {
+    .groupname = "test-group",
+    .previous_groupname = NULL,
+    .group_id = 666,
+    .role_paths = DEFAULT_ROLE_PATH,
+};
+
 static amxd_object_t* dm_get_group_instance(const char* groupname) {
     amxd_object_t* groups = NULL;
     amxd_object_t* group = NULL;
@@ -151,5 +198,95 @@ void test_add_group_with_empty_role(UNUSED void** state) {
 
     amxd_object_delete(&p_group_dm_obj);
     _del_group_from_system("dm:instance-removed", p_event_variant, NULL);
+    amxc_var_delete(&p_event_variant);
+}
+
+void test_edit_group_name(UNUSED void** state) {
+    amxd_object_t* p_group_dm_obj = NULL;
+    groupdata_t edited_group = test_edit_group;
+    amxc_var_t* p_event_variant = NULL;
+    group_dm_object_t edited_group_dm_object = test_edit_group_dm_object;
+
+    edited_group.groupname = "plop";
+    edited_group_dm_object.m_group_name = "plop";
+    add_group_to_dm(get_test_datamodel(), &edited_group_dm_object, &p_group_dm_obj);
+
+    p_event_variant = convert_group_to_amxc_var_edit_string(&test_edit_group_dm_object,
+                                                            "Groupname",
+                                                            "test-group",
+                                                            "plop");
+    will_return(__wrap_sysconf_edit_group, &edited_group);
+    will_return(__wrap_sysconf_edit_group, 0);
+
+    _edit_group_name_on_system("dm:object-changed", p_event_variant, NULL);
+
+    amxd_object_delete(&p_group_dm_obj);
+    amxc_var_delete(&p_event_variant);
+}
+
+void test_edit_group_role(UNUSED void** state) {
+    amxd_object_t* p_group_dm_obj = NULL;
+    groupdata_t edited_group = test_edit_group;
+    amxc_var_t* p_event_variant = NULL;
+    group_dm_object_t edited_group_dm_object = test_edit_group_dm_object;
+
+    edited_group.role_paths = "Users.Role.new-role.";
+    edited_group_dm_object.m_role_participation = "Users.Role.new-role.";
+    add_group_to_dm(get_test_datamodel(), &edited_group_dm_object, &p_group_dm_obj);
+
+    p_event_variant = convert_group_to_amxc_var_edit_string(&test_edit_group_dm_object,
+                                                            "RoleParticipation",
+                                                            DEFAULT_ROLE_PATH,
+                                                            "Users.Role.new-role.");
+    will_return(__wrap_sysconf_edit_group, &edited_group);
+    will_return(__wrap_sysconf_edit_group, 0);
+
+    _edit_group_role_participation_on_system("dm:object-changed", p_event_variant, NULL);
+
+    amxd_object_delete(&p_group_dm_obj);
+    amxc_var_delete(&p_event_variant);
+}
+
+void test_edit_group_id(UNUSED void** state) {
+    amxd_object_t* p_group_dm_obj = NULL;
+    groupdata_t edited_group = test_edit_group;
+    amxc_var_t* p_event_variant = NULL;
+    group_dm_object_t edited_group_dm_object = test_edit_group_dm_object;
+
+    setup_default_dm(get_test_datamodel());
+
+    // add group
+    edited_group.group_id = 777;
+    edited_group_dm_object.m_group_id = 777;
+    add_group_to_dm(get_test_datamodel(), &edited_group_dm_object, &p_group_dm_obj);
+
+    // add a user that belong to the group
+    gid_t nogroup_gid_list[1] = {777};
+    amxd_object_t* p_user_dm_obj = NULL;
+    userdata_t expected_test_user = test_user;
+    expected_test_user.primary_group_id = 777;
+    expected_test_user.all_group_ids.size = 1;
+    expected_test_user.all_group_ids.list = (gid_t*) &nogroup_gid_list;
+
+    user_dm_object_t user_dm_object = test_user_dm_object;
+
+    user_dm_object.m_group_participation = "Users.Group.testgrp";
+
+    add_user_to_dm(get_test_datamodel(), &user_dm_object, &p_user_dm_obj);
+
+    p_event_variant = convert_group_to_amxc_var_edit_string(&test_edit_group_dm_object,
+                                                            "GroupID",
+                                                            "666",
+                                                            "777");
+    will_return(__wrap_sysconf_edit_group, &edited_group);
+    will_return(__wrap_sysconf_edit_group, 0);
+
+    will_return(__wrap_sysconf_edit_user, &expected_test_user);
+    will_return(__wrap_sysconf_edit_user, 0);
+
+    _edit_group_id_on_system("dm:object-changed", p_event_variant, NULL);
+
+    amxd_object_delete(&p_user_dm_obj);
+    amxd_object_delete(&p_group_dm_obj);
     amxc_var_delete(&p_event_variant);
 }

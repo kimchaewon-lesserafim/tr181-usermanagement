@@ -77,6 +77,7 @@ void init_groupdata(groupdata_t* const to_init) {
 
     to_init->group_id = 0;
     to_init->groupname = NULL;
+    to_init->previous_groupname = NULL;
     to_init->role_paths = NULL;
 
 exit:
@@ -84,6 +85,19 @@ exit:
 }
 
 void clean_groupdata(UNUSED groupdata_t* const to_clean) {
+}
+
+void fill_groupdata_from_dm(groupdata_t* groupdata, amxd_object_t* p_group_object) {
+    SAH_TRACEZ_IN(ME);
+    when_null(groupdata, exit);
+    when_null(p_group_object, exit);
+
+    groupdata->group_id = GET_UINT32(amxd_object_get_param_value(p_group_object, DM_GROUPID), NULL);
+    groupdata->groupname = GET_CHAR(amxd_object_get_param_value(p_group_object, DM_GROUPAME), NULL);
+    groupdata->role_paths = GET_CHAR(amxd_object_get_param_value(p_group_object, DM_ROLE_PARTICIPATION_NAME), NULL);
+exit:
+    SAH_TRACEZ_OUT(ME);
+    return;
 }
 
 int32_t fill_groupdata(groupdata_t* const to_fill,
@@ -102,6 +116,21 @@ int32_t fill_groupdata(groupdata_t* const to_fill,
 exit:
     SAH_TRACEZ_OUT(ME);
     return rv;
+}
+
+int32_t fill_groupdata_role_paths(groupdata_t* to_fill, const amxc_var_t* const p_role_paths) {
+    SAH_TRACEZ_IN(ME);
+    int retval = -1;
+
+    when_null_trace(to_fill, exit, ERROR, "No groupdata provided");
+    when_null_trace(p_role_paths, exit, INFO, "No groupdata to role paths provided");
+
+    to_fill->role_paths = GET_CHAR(p_role_paths, NULL);
+    retval = 0;
+
+exit:
+    SAH_TRACEZ_OUT(ME);
+    return retval;
 }
 
 uint32_t get_group_gid(const char* group_path, amxd_status_t* status) {

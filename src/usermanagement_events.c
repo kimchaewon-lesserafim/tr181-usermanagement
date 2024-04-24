@@ -122,7 +122,7 @@ exit:
     return group;
 }
 
-static bool is_internal_dm_update(const amxd_object_t* p_user_object, const amxc_var_t* edit_event_data) {
+static bool is_internal_dm_update(const amxd_object_t* p_object, const amxc_var_t* edit_event_data) {
     SAH_TRACEZ_IN(ME);
     // The purpose of this function is to prevent an infinite loopback of events.
     // The plugin modifies itself as it computes hashed passwords based on the clear password given.
@@ -134,7 +134,7 @@ static bool is_internal_dm_update(const amxd_object_t* p_user_object, const amxc
     bool is_internal = GETP_BOOL(edit_event_data, "parameters.IsInternalUpdateTrigger.to");
 
     when_false(is_internal, exit);
-    internal_update_param = amxd_object_get_param_def(p_user_object, "IsInternalUpdateTrigger");
+    internal_update_param = amxd_object_get_param_def(p_object, "IsInternalUpdateTrigger");
     when_null_trace(internal_update_param, exit, ERROR, "User IsInternalUpdateTrigger is NULL");
     amxc_var_set(bool, &internal_update, false);
     amxd_param_set_value(internal_update_param, &internal_update);
@@ -598,7 +598,7 @@ void _edit_user_role_participation_on_system(const char* const event_name,
     fill_userdata_role_paths(&userdata, GET_ARG(event_data, "parameters.RoleParticipation.to"));
 
     when_true_trace(userdata_is_empty(userdata), exit, ERROR, "User data is empty");
-    SAH_TRACEZ_INFO(ME, "Update sysconf for %s.", userdata.username);
+    SAH_TRACEZ_INFO(ME, "Update sysconf for user: %s", userdata.username);
     when_false_trace(sysconf_edit_user(&userdata) == 0, exit, ERROR, "Failed to edit User on system");
 
     if(STRING_EMPTY(userdata.role_paths)) {
@@ -635,7 +635,7 @@ void _edit_user_group_participation_on_system(const char* const event_name,
     fill_userdata_groups(&userdata, GETP_ARG(event_data, "parameters.GroupParticipation.to"));
 
     when_true_trace(userdata_is_empty(userdata), exit, ERROR, "User data is empty");
-    SAH_TRACEZ_INFO(ME, "Update sysconf for %s.", userdata.username);
+    SAH_TRACEZ_INFO(ME, "Update sysconf for user: %s.", userdata.username);
     when_false_trace(sysconf_edit_user(&userdata) == 0, exit, ERROR, "Failed to edit User on system");
 
     gid = get_group_gid(DM_USER_GROUP_PARTICIPATION_DEFAULT, &status);
@@ -723,7 +723,7 @@ void _edit_user_name_on_system(const char* const event_name,
         SAH_TRACEZ_INFO(ME, "Username change from: %s to: %s", userdata.previous_username, userdata.username);
     }
 
-    SAH_TRACEZ_INFO(ME, "Update sysconf for %s", userdata.username);
+    SAH_TRACEZ_INFO(ME, "Update sysconf for user: %s", userdata.username);
     when_false_trace(sysconf_edit_user(&userdata) == 0, exit, ERROR, "Failed to edit User on system");
 
 exit:
@@ -785,7 +785,7 @@ void _edit_user_home_directory_on_system(UNUSED const char* const event_name,
     }
 
     userdata.home_dir = to;
-    SAH_TRACEZ_INFO(ME, "Update sysconf for %s.", userdata.username);
+    SAH_TRACEZ_INFO(ME, "Update sysconf for for user: %s", userdata.username);
     when_false_trace(sysconf_edit_user(&userdata) == 0, exit, ERROR, "Failed to edit User on system");
 
 exit:
@@ -835,7 +835,7 @@ void _edit_user_on_system(const char* const event_name,
 
     when_true_trace(userdata_is_empty(userdata), exit, ERROR, "User data is empty");
 
-    SAH_TRACEZ_INFO(ME, "Update sysconf for %s.", userdata.username);
+    SAH_TRACEZ_INFO(ME, "Update sysconf for for user: %s", userdata.username);
     when_false_trace(sysconf_edit_user(&userdata) == 0, exit, ERROR, "Failed to edit User on system");
 
     if(userdata.update_dm_is_needed) {
@@ -885,6 +885,144 @@ void _del_user_from_system(const char* const event_name,
 
     clean_userdata(&userdata);
 exit:
+    SAH_TRACEZ_OUT(ME);
+}
+
+void _edit_group_name_on_system(const char* const event_name,
+                                const amxc_var_t* event_data,
+                                UNUSED void* const priv) {
+    SAH_TRACEZ_IN(ME);
+    groupdata_t groupdata = {0};
+    amxd_object_t* p_group_object = NULL;
+    const amxc_var_t* group_var = NULL;
+
+    TRACE_I_EVENT("_edit_group_name_on_system", event_name);
+
+    init_groupdata(&groupdata);
+
+    if(strcmp(event_name, OBJECT_CHANGED_EVENT_NAME) != 0) {
+        TRACE_W_WKOE(OBJECT_CHANGED_EVENT_NAME, event_name);
+        goto exit;
+    }
+
+    p_group_object = amxd_dm_signal_get_object(usermanagement_get_dm(), event_data);
+    when_true_trace(is_internal_dm_update(p_group_object, event_data), exit, INFO, "internal update, nothing to do");
+
+    fill_groupdata_from_dm(&groupdata, p_group_object);
+    group_var = GETP_ARG(event_data, "parameters.Groupname");
+    groupdata.groupname = GET_CHAR(group_var, "to");
+    groupdata.previous_groupname = GET_CHAR(group_var, "from");
+
+    if(!STRING_EMPTY(groupdata.previous_groupname)) {
+        SAH_TRACEZ_INFO(ME, "Groupname change from: %s to: %s", groupdata.previous_groupname, groupdata.groupname);
+    }
+
+    SAH_TRACEZ_INFO(ME, "Update sysconf for group: %s", groupdata.groupname);
+    when_failed_trace(sysconf_edit_group(&groupdata), exit, ERROR, "Failed to edit Group on system");
+
+exit:
+    clean_groupdata(&groupdata);
+    SAH_TRACEZ_OUT(ME);
+    return;
+}
+
+static amxd_status_t update_group_user_members(const char* group_path) {
+    amxd_status_t status = amxd_status_unknown_error;
+    amxd_object_t* p_user_object = amxd_dm_findf(usermanagement_get_dm(), "Users.User.");
+
+    when_null_trace(group_path, exit, ERROR, "group_path is NULL");
+
+    amxd_object_for_each(instance, it, p_user_object) {
+        amxd_object_t* instance = amxc_container_of(it, amxd_object_t, it);
+        const char* group_list = GET_CHAR(amxd_object_get_param_value(instance, DM_GROUP_PARTICIPATION_NAME), NULL);
+        if(STRING_EMPTY(group_list)) {
+            continue;
+        }
+
+        if(strstr(group_list, group_path) != NULL) {
+            userdata_t userdata = {0};
+            init_userdata(&userdata);
+            fill_user_data_from_dm(&userdata, instance);
+            SAH_TRACEZ_INFO(ME, "Update sysconf for user: %s", userdata.username);
+            sysconf_edit_user(&userdata);
+            clean_userdata(&userdata);
+        }
+    }
+
+    status = amxd_status_ok;
+
+exit:
+    return status;
+}
+
+void _edit_group_id_on_system(const char* const event_name,
+                              const amxc_var_t* event_data,
+                              UNUSED void* const priv) {
+    SAH_TRACEZ_IN(ME);
+    groupdata_t groupdata = {0};
+    amxd_object_t* p_group_object = NULL;
+    char* group_path = NULL;
+
+    TRACE_I_EVENT("_edit_group_id_on_system", event_name);
+
+    init_groupdata(&groupdata);
+
+    if(strcmp(event_name, OBJECT_CHANGED_EVENT_NAME) != 0) {
+        TRACE_W_WKOE(OBJECT_CHANGED_EVENT_NAME, event_name);
+        goto exit;
+    }
+
+    p_group_object = amxd_dm_signal_get_object(usermanagement_get_dm(), event_data);
+    when_true_trace(is_internal_dm_update(p_group_object, event_data), exit, INFO, "internal update, nothing to do");
+
+    group_path = amxd_object_get_path(p_group_object, AMXD_OBJECT_NAMED);
+    when_null(group_path, exit);
+
+    fill_groupdata_from_dm(&groupdata, p_group_object);
+    groupdata.group_id = GETP_UINT32(event_data, "parameters.GroupID.to");
+
+    SAH_TRACEZ_INFO(ME, "Update sysconf for group: %s", groupdata.groupname);
+    when_failed_trace(sysconf_edit_group(&groupdata), exit, ERROR, "Failed to edit Group on system");
+
+    update_group_user_members(group_path);
+exit:
+    free(group_path);
+    clean_groupdata(&groupdata);
+    SAH_TRACEZ_OUT(ME);
+    return;
+}
+
+void _edit_group_role_participation_on_system(const char* const event_name,
+                                              const amxc_var_t* event_data,
+                                              UNUSED void* const priv) {
+    SAH_TRACEZ_IN(ME);
+    groupdata_t groupdata = {0};
+    amxd_object_t* p_group_object = NULL;
+
+    TRACE_I_EVENT("edit_group_role_participation_on_system", event_name);
+    init_groupdata(&groupdata);
+
+    if(strcmp(event_name, OBJECT_CHANGED_EVENT_NAME) != 0) {
+        TRACE_W_WKOE(OBJECT_CHANGED_EVENT_NAME, event_name);
+        goto exit;
+    }
+
+    p_group_object = amxd_dm_signal_get_object(usermanagement_get_dm(), event_data);
+
+    when_true_trace(is_internal_dm_update(p_group_object, event_data), exit, INFO, "internal update, nothing to do");
+
+    fill_groupdata_from_dm(&groupdata, p_group_object);
+    fill_groupdata_role_paths(&groupdata, GET_ARG(event_data, "parameters.RoleParticipation.to"));
+
+    SAH_TRACEZ_INFO(ME, "Update sysconf for group: %s", groupdata.groupname);
+    when_failed_trace(sysconf_edit_group(&groupdata), exit, ERROR, "Failed to edit User on system");
+
+    if(STRING_EMPTY(groupdata.role_paths)) {
+        dm_overload_role_empty_fields(p_group_object, groupdata.groupname);
+    }
+
+exit:
+    clean_groupdata(&groupdata);
     SAH_TRACEZ_OUT(ME);
 }
 

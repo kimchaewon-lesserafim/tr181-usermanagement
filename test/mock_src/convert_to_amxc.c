@@ -107,6 +107,43 @@ amxc_var_t* convert_group_to_amxc_var(const group_dm_object_t* p_group, bool ena
     return p_variant;
 }
 
+/**
+ * @brief Produce the variant required to invoke the edition C dm:object-changed callback for groups.
+ *
+ * @param p_user dm group object
+ * @param param_name parameter name on which dm:object-changed appears
+ * @param before old param value
+ * @param after new param value
+ * @return variant that will be used to call C dm:object-changed callback
+ */
+amxc_var_t* convert_group_to_amxc_var_edit_string(const group_dm_object_t* p_group, const char* param_name, const char* before, const char* after) {
+    amxc_var_t* p_variant;
+    amxc_string_t path;
+    amxc_string_t index_path;
+
+    amxc_string_init(&path, 0);
+    amxc_string_init(&index_path, 0);
+
+    amxc_var_new(&p_variant);
+    amxc_var_set_type(p_variant, AMXC_VAR_ID_HTABLE);
+
+    amxc_string_setf(&path, "Users.Group.%s", p_group->m_alias);
+    amxc_string_setf(&index_path, "Users.Group.%d", p_group->m_index);
+
+    amxc_var_add_key(cstring_t, p_variant, "object", amxc_string_get(&path, 0));
+    amxc_var_add_key(cstring_t, p_variant, "path", amxc_string_get(&index_path, 0));
+
+    amxc_var_t* param_variant = amxc_var_add_key(amxc_htable_t, p_variant, "parameters", NULL);
+    amxc_var_t* change_variant = amxc_var_add_key(amxc_htable_t, param_variant, param_name, NULL);
+    amxc_var_add_key(cstring_t, change_variant, "from", before);
+    amxc_var_add_key(cstring_t, change_variant, "to", after);
+
+    amxc_string_clean(&path);
+    amxc_string_clean(&index_path);
+
+    return p_variant;
+}
+
 void fill_user_parameters(amxc_var_t* const p_to_fill, const user_dm_object_t* p_user) {
     amxc_var_add_key(cstring_t, p_to_fill, "Alias", p_user->m_alias);
     amxc_var_add_key(uint32_t, p_to_fill, "UserID", p_user->m_user_id);
@@ -148,30 +185,39 @@ amxc_var_t* convert_user_to_amxc_var(const user_dm_object_t* p_user) {
     return p_variant;
 }
 
+/**
+ * @brief Produce the variant required to invoke the edition C dm:object-changed callback for users.
+ *
+ * @param p_user dm user object
+ * @param param_name parameter name on which dm:object-changed appears
+ * @param before old param value
+ * @param after new param value
+ * @return variant that will be used to call C dm:object-changed callback
+ */
 amxc_var_t* convert_user_to_amxc_var_edit_string(const user_dm_object_t* p_user, const char* param_name, const char* before, const char* after) {
     amxc_var_t* p_variant;
+    amxc_string_t path;
+    amxc_string_t index_path;
+
+    amxc_string_init(&path, 0);
+    amxc_string_init(&index_path, 0);
 
     amxc_var_new(&p_variant);
     amxc_var_set_type(p_variant, AMXC_VAR_ID_HTABLE);
 
-    const char* prefix = "Users.User.";
-    int path_size = strlen(prefix) + strlen(p_user->m_alias);
-    char* path = calloc(path_size + 1, sizeof(char));
-    memcpy(path, prefix, strlen(prefix));
-    memcpy(path + strlen(prefix), p_user->m_alias, strlen(p_user->m_alias));
-    char* index_path = calloc(strlen(prefix) + 16, sizeof(char));
-    sprintf(index_path, "Users.User.%d.", p_user->m_index);
+    amxc_string_setf(&path, "Users.User.%s", p_user->m_alias);
+    amxc_string_setf(&index_path, "Users.User.%d", p_user->m_index);
 
-    amxc_var_add_key(cstring_t, p_variant, "object", path);
-    amxc_var_add_key(cstring_t, p_variant, "path", index_path);
+    amxc_var_add_key(cstring_t, p_variant, "object", amxc_string_get(&path, 0));
+    amxc_var_add_key(cstring_t, p_variant, "path", amxc_string_get(&index_path, 0));
 
     amxc_var_t* param_variant = amxc_var_add_key(amxc_htable_t, p_variant, "parameters", NULL);
     amxc_var_t* change_variant = amxc_var_add_key(amxc_htable_t, param_variant, param_name, NULL);
     amxc_var_add_key(cstring_t, change_variant, "from", before);
     amxc_var_add_key(cstring_t, change_variant, "to", after);
 
-    free(path);
-    free(index_path);
+    amxc_string_clean(&path);
+    amxc_string_clean(&index_path);
 
     return p_variant;
 }
