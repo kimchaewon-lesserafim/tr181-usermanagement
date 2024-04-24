@@ -1,3 +1,9 @@
+tr181-usermanagement (0.23.0) unstable; urgency=medium
+
+  * Issue: HOP-5914- Make Group[name/id] and RoleParticipation writable
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 24 Apr 2024 15:36:14 +0000
+
 tr181-usermanagement (0.22.0) unstable; urgency=medium
 
   * - Make Username and RoleName writable

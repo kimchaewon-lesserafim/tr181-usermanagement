@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.23.0 - 2024-04-24(15:36:13 +0000)
+
+### New
+
+- Issue: HOP-5914- Make Group[name/id] and RoleParticipation writable
+
 ## Release v0.22.0 - 2024-04-22(11:51:19 +0000)
 
 ### New
