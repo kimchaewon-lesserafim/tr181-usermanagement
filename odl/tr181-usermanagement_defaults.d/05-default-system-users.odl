@@ -47,7 +47,7 @@
             parameter GroupParticipation="Users.Group.chrony-group.";
             parameter StaticUser=true;
             parameter Shell="Users.SupportedShell.false-shell.";
-            parameter '${prefix_}HomeDirectory'="/var/run/chrony";
+            parameter '${prefix_}HomeDirectory'="/var";
         }
         instance add(0, "dnsmasq-user", Username="dnsmasq", UserID=453) {
             parameter Enable=true;
@@ -55,7 +55,7 @@
             parameter GroupParticipation="Users.Group.dnsmasq-group.";
             parameter StaticUser=true;
             parameter Shell="Users.SupportedShell.false-shell.";
-            parameter '${prefix_}HomeDirectory'="/var/run/dnsmasq";
+            parameter '${prefix_}HomeDirectory'="/var";
         }
         instance add(0, "mosquitto-user", Username="mosquitto", UserID=200) {
             parameter Enable=true;
@@ -63,7 +63,7 @@
             parameter GroupParticipation="Users.Group.mosquitto-group.";
             parameter StaticUser=true;
             parameter Shell="Users.SupportedShell.false-shell.";
-            parameter '${prefix_}HomeDirectory'="/var/run/mosquitto";
+            parameter '${prefix_}HomeDirectory'="/var";
         }
     }
 }
