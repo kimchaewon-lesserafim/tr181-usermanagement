@@ -1,3 +1,9 @@
+tr181-usermanagement (0.23.1) unstable; urgency=medium
+
+  * - Use '/var' homedir for chrony, dnsmasq and mosquitto
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 25 Apr 2024 10:59:08 +0000
+
 tr181-usermanagement (0.23.0) unstable; urgency=medium
 
   * Issue: HOP-5914- Make Group[name/id] and RoleParticipation writable

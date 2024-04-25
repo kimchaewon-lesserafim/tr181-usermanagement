@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.23.1 - 2024-04-25(10:59:08 +0000)
+
+### Fixes
+
+- - Use '/var' homedir for chrony, dnsmasq and mosquitto
+
 ## Release v0.23.0 - 2024-04-24(15:36:13 +0000)
 
 ### New
