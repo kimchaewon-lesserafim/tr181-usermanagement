@@ -93,6 +93,7 @@ int main(void) {
     };
 
     const struct CMUnitTest tests_user[] = {
+        cmocka_unit_test_setup_teardown(test_add_user_with_empty_username, test_setup_plugin, test_teardown_plugin),
         cmocka_unit_test_setup_teardown(test_add_user_with_default_hashed_password, test_setup_plugin, test_teardown_plugin),
         cmocka_unit_test_setup_teardown(test_add_user_with_default_clear_password, test_setup_plugin, test_teardown_plugin),
         cmocka_unit_test_setup_teardown(test_add_user_with_group_and_role, test_setup_plugin, test_teardown_plugin),
@@ -105,6 +106,7 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_edit_user_role_participation, test_setup_plugin, test_teardown_plugin),
         cmocka_unit_test_setup_teardown(test_edit_user_group_participation, test_setup_plugin, test_teardown_plugin),
         cmocka_unit_test_setup_teardown(test_edit_username, test_setup_plugin, test_teardown_plugin),
+        cmocka_unit_test_setup_teardown(test_edit_empty_username, test_setup_plugin, test_teardown_plugin),
         cmocka_unit_test_setup_teardown(test_edit_userid, test_setup_plugin, test_teardown_plugin),
     };
 

@@ -92,16 +92,16 @@
                        got);
 
 
-static amxd_object_t* dm_get_user_instance(const char* username) {
+static amxd_object_t* dm_get_user_instance(const char* alias) {
     SAH_TRACEZ_IN(ME);
     amxd_object_t* users = NULL;
     amxd_object_t* user = NULL;
 
-    when_null(username, exit);
+    when_null(alias, exit);
     users = amxd_dm_findf(usermanagement_get_dm(), "Users.User.");
     when_null_trace(users, exit, INFO, "Users object is NULL");
-    user = amxd_object_findf(users, "[" "Username" " == '%s']", username);
-    when_null_trace(user, exit, INFO, "Failed to find user with Username = %s", username);
+    user = amxd_object_findf(users, "[" "Alias" " == '%s']", alias);
+    when_null_trace(user, exit, INFO, "Failed to find user with Alias = %s", alias);
 exit:
     SAH_TRACEZ_OUT(ME);
     return user;
@@ -151,83 +151,139 @@ static void mark_as_internal_dm_update(amxd_trans_t* trans) {
     SAH_TRACEZ_OUT(ME);
 }
 
-static void dm_overload_group_empty_fields(amxd_object_t* p_object, UNUSED const char* name) {
+static amxd_status_t dm_transaction_open(amxd_trans_t* const trans, amxd_object_t* p_object) {
     SAH_TRACEZ_IN(ME);
-    amxd_trans_t trans;
+    amxd_status_t status = amxd_status_invalid_value;
+
+    when_null(trans, exit);
+    when_null(p_object, exit);
+
+    status = amxd_trans_init(trans);
+    when_failed(status, exit);
+    status = amxd_trans_set_attr(trans, amxd_tattr_change_priv, true);
+    when_failed(status, exit);
+    status = amxd_trans_select_object(trans, p_object);
+    when_failed(status, exit);
+
+    status = amxd_status_ok;
+exit:
+    SAH_TRACEZ_OUT(ME);
+    return status;
+}
+
+static void dm_transaction_close(amxd_trans_t* const trans) {
+    SAH_TRACEZ_IN(ME);
+    when_null(trans, exit);
+    amxd_trans_clean(trans);
+exit:
+    SAH_TRACEZ_OUT(ME);
+    return;
+}
+
+static amxd_status_t dm_transaction_apply(amxd_trans_t* trans) {
+
+    amxd_status_t status = amxd_status_invalid_value;
+    when_null(trans, exit);
+    status = amxd_trans_apply(trans, usermanagement_get_dm());
+exit:
+    SAH_TRACEZ_OUT(ME);
+    return status;
+}
+
+static void dm_overload_user_name(amxd_trans_t* trans, const userdata_t* userdata) {
+    SAH_TRACEZ_IN(ME);
+
+    when_null(trans, exit);
+    when_null(userdata, exit);
+
+    amxd_trans_set_cstring_t(trans, DM_USERNAME, userdata->username);
+    mark_as_internal_dm_update(trans);
+exit:
+    SAH_TRACEZ_OUT(ME);
+    return;
+}
+
+static void dm_overload_group_empty_fields(amxd_trans_t* trans, amxd_object_t* p_object, UNUSED const char* name) {
+    SAH_TRACEZ_IN(ME);
     amxd_param_t* groups_param = NULL;
 
-    amxd_trans_init(&trans);
-    amxd_trans_set_attr(&trans, amxd_tattr_change_priv, true);
+    when_null(trans, exit);
 
     groups_param = amxd_object_get_param_def(p_object, DM_GROUP_PARTICIPATION_NAME);
     when_null_trace(groups_param, exit, ERROR, "User %s group pariticpation is NULL", name);
-    SAH_TRACEZ_INFO(ME, "Overload group with %s for %s.", DM_USER_GROUP_PARTICIPATION_DEFAULT, name);
 
-    amxd_trans_select_object(&trans, p_object);
-    amxd_trans_set_cstring_t(&trans, DM_GROUP_PARTICIPATION_NAME, DM_USER_GROUP_PARTICIPATION_DEFAULT);
-    mark_as_internal_dm_update(&trans);
-    when_failed_trace(amxd_trans_apply(&trans, usermanagement_get_dm()), exit, ERROR, "update transaction failed for user %s", name);
+    SAH_TRACEZ_INFO(ME, "Overload group with %s for %s.", DM_USER_GROUP_PARTICIPATION_DEFAULT, name);
+    amxd_trans_set_cstring_t(trans, DM_GROUP_PARTICIPATION_NAME, DM_USER_GROUP_PARTICIPATION_DEFAULT);
+    mark_as_internal_dm_update(trans);
 
 exit:
-    amxd_trans_clean(&trans);
     SAH_TRACEZ_OUT(ME);
 }
 
-static void dm_overload_role_empty_fields(amxd_object_t* p_object, UNUSED const char* name) {
+static void dm_overload_role_empty_fields(amxd_trans_t* trans, amxd_object_t* p_object, UNUSED const char* name) {
     SAH_TRACEZ_IN(ME);
-    amxd_trans_t trans;
     amxd_param_t* roles_param = amxd_object_get_param_def(p_object, DM_ROLE_PARTICIPATION_NAME);
 
-    amxd_trans_init(&trans);
-    amxd_trans_set_attr(&trans, amxd_tattr_change_priv, true);
+    when_null(trans, exit);
 
     when_null_trace(roles_param, exit, ERROR, "User %s role pariticpation is NULL", name);
     SAH_TRACEZ_INFO(ME, "Overload role with %s for %s.", DM_USER_ROLE_PARTICIPATION_DEFAULT, name);
 
-    amxd_trans_select_object(&trans, p_object);
-    amxd_trans_set_cstring_t(&trans, DM_ROLE_PARTICIPATION_NAME, DM_USER_ROLE_PARTICIPATION_DEFAULT);
-    mark_as_internal_dm_update(&trans);
-    when_failed_trace(amxd_trans_apply(&trans, usermanagement_get_dm()), exit, ERROR, "update transaction failed for user %s", name);
+    amxd_trans_set_cstring_t(trans, DM_ROLE_PARTICIPATION_NAME, DM_USER_ROLE_PARTICIPATION_DEFAULT);
+    mark_as_internal_dm_update(trans);
 
 exit:
-    amxd_trans_clean(&trans);
     SAH_TRACEZ_OUT(ME);
 }
 
-static void dm_overload_group_fields_if_needed(amxd_object_t* p_group_object, const groupdata_t* goupdata) {
+static bool dm_overload_group_fields_if_needed(amxd_trans_t* trans, amxd_object_t* p_object, const groupdata_t* goupdata) {
     SAH_TRACEZ_IN(ME);
+    bool update_needed = false;
+
+    when_null(trans, exit);
+    when_null(p_object, exit);
+    when_null(goupdata, exit);
+
     if(STRING_EMPTY(goupdata->role_paths)) {
-        dm_overload_role_empty_fields(p_group_object, goupdata->groupname);
+        dm_overload_role_empty_fields(trans, p_object, goupdata->groupname);
+        update_needed = true;
     }
+
+exit:
     SAH_TRACEZ_OUT(ME);
+    return update_needed;
 }
 
-static void dm_overload_user_fields_if_needed(amxd_object_t* p_user_object, const userdata_t* userdata) {
+static bool dm_overload_user_fields_if_needed(amxd_trans_t* trans, amxd_object_t* p_user_object, const userdata_t* userdata) {
     SAH_TRACEZ_IN(ME);
+    bool update_needed = false;
     amxd_status_t status = amxd_status_ok;
     uint32_t gid = get_group_gid(DM_USER_GROUP_PARTICIPATION_DEFAULT, &status);
 
     if((status == amxd_status_ok) && (userdata->all_group_ids.size == 1) && (userdata->all_group_ids.list[0] == gid)) {
-        dm_overload_group_empty_fields(p_user_object, userdata->username);
+        dm_overload_group_empty_fields(trans, p_user_object, userdata->username);
+        update_needed = true;
     }
 
     if(STRING_EMPTY(userdata->role_paths)) {
-        dm_overload_role_empty_fields(p_user_object, userdata->username);
+        dm_overload_role_empty_fields(trans, p_user_object, userdata->username);
+        update_needed = true;
     }
+
     SAH_TRACEZ_OUT(ME);
+    return update_needed;
 }
 
-static int32_t dm_update_user_password(const amxd_object_t* p_user_object, UNUSED const char* username, const char* input_clear_password, const char* input_hashed_password) {
+static int32_t dm_update_user_password(amxd_trans_t* trans, const amxd_object_t* p_user_object, UNUSED const char* username,
+                                       const char* input_clear_password, const char* input_hashed_password) {
     SAH_TRACEZ_IN(ME);
     const char* password_hashed = NULL;
     amxd_param_t* password_param = NULL;
     amxd_param_t* hashed_password_param = NULL;
     const char* current_password = NULL;
     int32_t retval = -1;
-    amxd_trans_t trans;
 
-    amxd_trans_init(&trans);
-    amxd_trans_set_attr(&trans, amxd_tattr_change_priv, true);
+    when_null(trans, exit);
 
     password_param = amxd_object_get_param_def(p_user_object, DM_PASSWD_NAME);
     when_null_trace(password_param, exit, ERROR, "User %s Password is NULL", username);
@@ -235,11 +291,9 @@ static int32_t dm_update_user_password(const amxd_object_t* p_user_object, UNUSE
     hashed_password_param = amxd_object_get_param_def(p_user_object, get_hashed_password_path());
     when_null_trace(hashed_password_param, exit, ERROR, "User %s %s is NULL", get_hashed_password_path(), username);
 
-    amxd_trans_select_object(&trans, p_user_object);
-
     if(!STRING_EMPTY(current_password)) {
         SAH_TRACEZ_INFO(ME, "Clean stored password for user %s, password = \"\"", username);
-        amxd_trans_set_cstring_t(&trans, DM_PASSWD_NAME, PASSWORD_EMPTY_STR);
+        amxd_trans_set_cstring_t(trans, DM_PASSWD_NAME, PASSWORD_EMPTY_STR);
     }
 
     if(!STRING_EMPTY(input_hashed_password) && (strcmp(input_clear_password, PASSWORD_LOCKED_STR) == 0)) {
@@ -249,28 +303,24 @@ static int32_t dm_update_user_password(const amxd_object_t* p_user_object, UNUSE
     }
 
     SAH_TRACEZ_INFO(ME, "Update stored hashed password for user %s", username);
-    amxd_trans_set_cstring_t(&trans, get_hashed_password_path(), password_hashed);
-    mark_as_internal_dm_update(&trans);
-    when_failed_trace(amxd_trans_apply(&trans, usermanagement_get_dm()), exit, ERROR, "update transaction failed for user %s", username);
-
+    amxd_trans_set_cstring_t(trans, get_hashed_password_path(), password_hashed);
+    mark_as_internal_dm_update(trans);
     retval = 0;
 exit:
-    amxd_trans_clean(&trans);
     SAH_TRACEZ_OUT(ME);
     return retval;
 }
 
-static int32_t fill_password(userdata_t* p_to_fill, const amxc_var_t* const user_parameters) {
+static int32_t fill_userdata_password(userdata_t* p_to_fill, const amxc_var_t* const user_parameters) {
     SAH_TRACEZ_IN(ME);
     int32_t retval = -1;
-    const char* username = GET_CHAR(user_parameters, DM_USERNAME);
     const char* input_password = GET_CHAR(user_parameters, DM_PASSWD_NAME);
     const char* input_hashed_password = GET_CHAR(user_parameters, get_hashed_password_path());
 
-    when_str_empty(username, exit);
+    when_str_empty(p_to_fill->username, exit);
 
     if((!STRING_EMPTY(input_password) && !STRING_EMPTY(input_hashed_password))) {
-        SAH_TRACEZ_WARNING(ME, "Failed to update password of %s. Clear and hashed password parameter are exclusive", username);
+        SAH_TRACEZ_WARNING(ME, "Failed to update password of %s. Clear and hashed password parameter are exclusive", p_to_fill->username);
         goto exit;
     }
 
@@ -278,19 +328,19 @@ static int32_t fill_password(userdata_t* p_to_fill, const amxc_var_t* const user
 
     if(is_password_storage_hashed()) {
         if(!STRING_EMPTY(input_password)) {
-            p_to_fill->hashed_password = generate_password_hash(username, input_password);
-            p_to_fill->update_dm_is_needed = true;
+            p_to_fill->hashed_password = generate_password_hash(p_to_fill->username, input_password);
+            p_to_fill->password_updated = true;
         } else if(!STRING_EMPTY(input_hashed_password)) {
             p_to_fill->hashed_password = input_hashed_password;
         } else {
             p_to_fill->hashed_password = PASSWORD_LOCKED_STR;
-            p_to_fill->update_dm_is_needed = true;
+            p_to_fill->password_updated = true;
         }
     } else {
         when_false_trace(STRING_EMPTY(input_hashed_password), exit,
                          ERROR, "Failed set password, it can only be stored non hashed (clear) / Use Users.User.Password parameter instead.");
 
-        p_to_fill->hashed_password = generate_password_hash(username, input_password);
+        p_to_fill->hashed_password = generate_password_hash(p_to_fill->username, input_password);
     }
 
     retval = 0;
@@ -329,6 +379,22 @@ exit:
     return retval;
 }
 
+static int32_t fill_userdata_name_if_empty(userdata_t* userdata, const char* alias) {
+    int32_t retval = -1;
+
+    when_null(userdata, exit);
+    when_null(alias, exit);
+
+    if(STRING_EMPTY(userdata->username)) {
+        userdata->username = alias;
+        userdata->previous_username = "";
+    }
+
+    retval = 0;
+exit:
+    return retval;
+}
+
 static int32_t fill_userdata_id(userdata_t* const p_to_fill,
                                 const amxc_var_t* const p_id_params) {
     SAH_TRACEZ_IN(ME);
@@ -339,9 +405,11 @@ static int32_t fill_userdata_id(userdata_t* const p_to_fill,
 
     p_to_fill->user_id = GET_UINT32(p_id_params, DM_USERID);
     p_to_fill->username = GET_CHAR(p_id_params, DM_USERNAME);
+    p_to_fill->alias = GET_CHAR(p_id_params, DM_ALIAS);
+
+    when_failed_trace(fill_userdata_name_if_empty(p_to_fill, p_to_fill->alias), exit, ERROR, "Failed to edit User on system");
 
     retval = 0;
-
 exit:
     SAH_TRACEZ_OUT(ME);
     return retval;
@@ -375,32 +443,21 @@ static int32_t fill_userdata(userdata_t* const to_fill,
 
     root_object = amxd_dm_get_root(usermanagement_get_dm());
     user_object = amxd_object_findf(root_object, "%s", user_path);
-    fill_userdata_id(to_fill, user_parameters);
-    when_failed(fill_password(to_fill, user_parameters), exit);
 
-    p_shell_path = amxc_var_get_key(user_parameters,
-                                    "Shell",
-                                    AMXC_VAR_FLAG_DEFAULT);
-    when_failed_trace(fill_userdata_shell(to_fill, p_shell_path),
-                      exit,
-                      ERROR,
-                      "Failed to fill Shell of User");
+    when_failed_trace(fill_userdata_id(to_fill, user_parameters), exit, ERROR, "Failed to fill ID of User");
+    when_failed_trace(fill_userdata_password(to_fill, user_parameters), exit, ERROR, "Failed to fill password of User");
+
+    p_shell_path = amxc_var_get_key(user_parameters, "Shell", AMXC_VAR_FLAG_DEFAULT);
+    when_failed_trace(fill_userdata_shell(to_fill, p_shell_path), exit, ERROR, "Failed to fill Shell of User");
 
     p_home_dir = amxd_object_get_param_value(user_object, get_home_directory_path());
-    when_failed_trace(fill_userdata_homedir(to_fill, p_home_dir),
-                      exit,
-                      ERROR,
-                      "Failed to fill home directory of user");
+    when_failed_trace(fill_userdata_homedir(to_fill, p_home_dir), exit, ERROR, "Failed to fill home directory of User");
 
-    user_group_csvlist = amxc_var_get_key(user_parameters,
-                                          "GroupParticipation",
-                                          AMXC_VAR_FLAG_DEFAULT);
+    user_group_csvlist = amxc_var_get_key(user_parameters, "GroupParticipation", AMXC_VAR_FLAG_DEFAULT);
     retval = fill_userdata_groups(to_fill, user_group_csvlist);
     when_failed_trace(retval, exit, ERROR, "Failed to fill Groups of User");
 
-    user_role_csvlist = amxc_var_get_key(user_parameters,
-                                         "RoleParticipation",
-                                         AMXC_VAR_FLAG_DEFAULT);
+    user_role_csvlist = amxc_var_get_key(user_parameters, "RoleParticipation", AMXC_VAR_FLAG_DEFAULT);
     retval = fill_userdata_role_paths(to_fill, user_role_csvlist);
     when_failed_trace(retval, exit, ERROR, "Failed to fill Roles of User");
 
@@ -431,12 +488,12 @@ static int32_t fill_userdata_edit(userdata_t* p_to_fill,
         if(!STRING_EMPTY(password)) {
             p_to_fill->password = password;
             p_to_fill->hashed_password = generate_password_hash(p_to_fill->username, password);
-            p_to_fill->update_dm_is_needed = is_password_storage_hashed();
+            p_to_fill->password_updated = is_password_storage_hashed();
         } else {
             p_to_fill->password = PASSWORD_EMPTY_STR;
             if(is_password_storage_hashed()) {
                 p_to_fill->hashed_password = PASSWORD_LOCKED_STR;
-                p_to_fill->update_dm_is_needed = true;
+                p_to_fill->password_updated = true;
             } else {
                 p_to_fill->hashed_password = PASSWORD_EMPTY_STR;
             }
@@ -468,15 +525,18 @@ void _sync_user_to_system(const char* const event_name,
     SAH_TRACEZ_IN(ME);
     userdata_t userdata = {0};
     amxd_object_t* p_user_object = NULL;
+    amxd_trans_t user_tansaction;
+    bool update_needed = false;
     int rv = 0;
     TRACE_I_EVENT("sync_user_to_system", event_name);
+
+    amxd_trans_init(&user_tansaction);
+    init_userdata(&userdata);
 
     if(strcmp(event_name, INSTANCE_ADDED_EVENT_NAME) != 0) {
         TRACE_W_WKOE(INSTANCE_ADDED_EVENT_NAME, event_name);
         goto exit;
     }
-
-    init_userdata(&userdata);
 
     if(fill_userdata(&userdata, event_data) != 0) {
         SAH_TRACEZ_ERROR(ME, "Failed to fill User data. User will not be synced.");
@@ -496,24 +556,39 @@ void _sync_user_to_system(const char* const event_name,
         SAH_TRACEZ_INFO(ME, "home dir [%s] already exist for %s", userdata.home_dir, userdata.username);
     }
 
-    p_user_object = dm_get_user_instance(userdata.username);
-    when_null_trace(p_user_object, exit, INFO, "Failed to find user with Username = %s", userdata.username);
+    p_user_object = dm_get_user_instance(userdata.alias);
+    when_null_trace(p_user_object, exit, INFO, "Failed to find user with Username = %s", userdata.alias);
+    when_failed_trace(dm_transaction_open(&user_tansaction, p_user_object), exit, ERROR, "Failed to initialize transaction");
 
-    if(userdata.update_dm_is_needed) {
+    if(userdata.password_updated) {
         SAH_TRACEZ_INFO(ME, "Update password in data model for %s.", userdata.username);
-        if(dm_update_user_password(p_user_object,
+        if(dm_update_user_password(&user_tansaction,
+                                   p_user_object,
                                    userdata.username,
                                    userdata.password,
                                    userdata.hashed_password) != 0) {
             SAH_TRACEZ_ERROR(ME, "Failed to update password in data model.");
         }
+
+        update_needed |= true;
     }
 
-    dm_overload_user_fields_if_needed(p_user_object, &userdata);
 
-    clean_userdata(&userdata);
+    if(STRING_EMPTY(userdata.previous_username)) {
+        // No username provided, it has been overlooed with alias, data model must be updated
+        update_needed |= true;
+        dm_overload_user_name(&user_tansaction, &userdata);
+    }
+
+    update_needed |= dm_overload_user_fields_if_needed(&user_tansaction, p_user_object, &userdata);
+
+    if(update_needed) {
+        when_failed_trace(dm_transaction_apply(&user_tansaction), exit, ERROR, "Update transaction failed for user %s", userdata.username);
+    }
 
 exit:
+    dm_transaction_close(&user_tansaction);
+    clean_userdata(&userdata);
     SAH_TRACEZ_OUT(ME);
     return;
 }
@@ -524,10 +599,12 @@ void _sync_group_to_system(const char* const event_name,
     SAH_TRACEZ_IN(ME);
     groupdata_t group_data;
     amxd_object_t* p_group_object = NULL;
+    amxd_trans_t group_transaction;
     int rv = 0;
 
     TRACE_I_EVENT("sync_group_to_system", event_name);
 
+    amxd_trans_init(&group_transaction);
     init_groupdata(&group_data);
 
     if(strcmp(event_name, INSTANCE_ADDED_EVENT_NAME) != 0) {
@@ -547,10 +624,13 @@ void _sync_group_to_system(const char* const event_name,
     p_group_object = dm_get_group_instance(group_data.groupname);
     when_null(p_group_object, exit);
 
-    dm_overload_group_fields_if_needed(p_group_object, &group_data);
+    when_failed_trace(dm_transaction_open(&group_transaction, p_group_object), exit, ERROR, "Failed to initialize transaction");
+    if(dm_overload_group_fields_if_needed(&group_transaction, p_group_object, &group_data)) {
+        when_failed_trace(dm_transaction_apply(&group_transaction), exit, ERROR, "Update transaction failed for group %s", group_data.groupname);
+    }
 
 exit:
-
+    dm_transaction_close(&group_transaction);
     clean_groupdata(&group_data);
     SAH_TRACEZ_OUT(ME);
 }
@@ -573,8 +653,11 @@ void _edit_user_role_participation_on_system(const char* const event_name,
     SAH_TRACEZ_IN(ME);
     userdata_t userdata = {0};
     amxd_object_t* p_user_object = NULL;
+    amxd_trans_t user_tansaction;
 
     TRACE_I_EVENT("edit_user_role_participation", event_name);
+
+    amxd_trans_init(&user_tansaction);
     init_userdata(&userdata);
 
     if(strcmp(event_name, OBJECT_CHANGED_EVENT_NAME) != 0) {
@@ -594,10 +677,13 @@ void _edit_user_role_participation_on_system(const char* const event_name,
     when_false_trace(sysconf_edit_user(&userdata) == 0, exit, ERROR, "Failed to edit User on system");
 
     if(STRING_EMPTY(userdata.role_paths)) {
-        dm_overload_role_empty_fields(p_user_object, userdata.username);
+        when_failed_trace(dm_transaction_open(&user_tansaction, p_user_object), exit, ERROR, "Failed to initialize transaction");
+        dm_overload_role_empty_fields(&user_tansaction, p_user_object, userdata.username);
+        when_failed_trace(dm_transaction_apply(&user_tansaction), exit, ERROR, "Update transaction failed for user %s", userdata.username);
     }
 
 exit:
+    dm_transaction_close(&user_tansaction);
     clean_userdata(&userdata);
     SAH_TRACEZ_OUT(ME);
 }
@@ -608,10 +694,13 @@ void _edit_user_group_participation_on_system(const char* const event_name,
     SAH_TRACEZ_IN(ME);
     userdata_t userdata = {0};
     amxd_object_t* p_user_object = NULL;
+    amxd_trans_t user_tansaction;
     amxd_status_t status = amxd_status_ok;
     uint32_t gid = 0;
 
     TRACE_I_EVENT("edit_user_group_participation", event_name);
+
+    amxd_trans_init(&user_tansaction);
     init_userdata(&userdata);
 
     if(strcmp(event_name, OBJECT_CHANGED_EVENT_NAME) != 0) {
@@ -632,10 +721,13 @@ void _edit_user_group_participation_on_system(const char* const event_name,
 
     gid = get_group_gid(DM_USER_GROUP_PARTICIPATION_DEFAULT, &status);
     if((status == amxd_status_ok) && (userdata.all_group_ids.size == 1) && (userdata.all_group_ids.list[0] == gid)) {
-        dm_overload_group_empty_fields(p_user_object, userdata.username);
+        when_failed_trace(dm_transaction_open(&user_tansaction, p_user_object), exit, ERROR, "Failed to initialize transaction");
+        dm_overload_group_empty_fields(&user_tansaction, p_user_object, userdata.username);
+        when_failed_trace(dm_transaction_apply(&user_tansaction), exit, ERROR, "Update transaction failed for user %s", userdata.username);
     }
 
 exit:
+    dm_transaction_close(&user_tansaction);
     clean_userdata(&userdata);
     SAH_TRACEZ_OUT(ME);
 }
@@ -692,10 +784,13 @@ void _edit_user_name_on_system(const char* const event_name,
     SAH_TRACEZ_IN(ME);
     userdata_t userdata = {0};
     amxd_object_t* p_user_object = NULL;
+    amxd_trans_t user_tansaction;
     const amxc_var_t* username_var = NULL;
+    bool update_needed = false;
 
     TRACE_I_EVENT("edit_user_name_on_system", event_name);
 
+    amxd_trans_init(&user_tansaction);
     init_userdata(&userdata);
 
     if(strcmp(event_name, OBJECT_CHANGED_EVENT_NAME) != 0) {
@@ -711,14 +806,24 @@ void _edit_user_name_on_system(const char* const event_name,
     userdata.username = GET_CHAR(username_var, "to");
     userdata.previous_username = GET_CHAR(username_var, "from");
 
-    if(!STRING_EMPTY(userdata.previous_username)) {
-        SAH_TRACEZ_INFO(ME, "Username change from: %s to: %s", userdata.previous_username, userdata.username);
+    if(STRING_EMPTY(userdata.username)) {
+        SAH_TRACEZ_INFO(ME, "Username provided is empty, use the alias");
+        userdata.username = GET_CHAR(amxd_object_get_param_value(p_user_object, "Alias"), NULL);
+        when_null_trace(userdata.username, exit, ERROR, "Internal error, alias is empty");
+        update_needed = true;
     }
 
-    SAH_TRACEZ_INFO(ME, "Update sysconf for user: %s", userdata.username);
+    SAH_TRACEZ_INFO(ME, "Update sysconf for user: %s (previous = %s)", userdata.username, userdata.previous_username);
     when_false_trace(sysconf_edit_user(&userdata) == 0, exit, ERROR, "Failed to edit User on system");
 
+    if(update_needed) {
+        when_failed_trace(dm_transaction_open(&user_tansaction, p_user_object), exit, ERROR, "Failed to initialize transaction");
+        dm_overload_user_name(&user_tansaction, &userdata);
+        when_failed_trace(dm_transaction_apply(&user_tansaction), exit, ERROR, "Update transaction failed for user %s", userdata.username);
+    }
+
 exit:
+    dm_transaction_close(&user_tansaction);
     clean_userdata(&userdata);
     SAH_TRACEZ_OUT(ME);
     return;
@@ -780,10 +885,12 @@ void _edit_user_on_system(const char* const event_name,
     SAH_TRACEZ_IN(ME);
     userdata_t userdata = {0};
     amxd_object_t* p_user_object = NULL;
+    amxd_trans_t user_tansaction;
     const amxc_htable_t* p_parameters = NULL;
 
     TRACE_I_EVENT("edit_user_on_system", event_name);
 
+    amxd_trans_init(&user_tansaction);
     init_userdata(&userdata);
 
     if(strcmp(event_name, OBJECT_CHANGED_EVENT_NAME) != 0) {
@@ -818,13 +925,16 @@ void _edit_user_on_system(const char* const event_name,
     SAH_TRACEZ_INFO(ME, "Update sysconf for for user: %s", userdata.username);
     when_false_trace(sysconf_edit_user(&userdata) == 0, exit, ERROR, "Failed to edit User on system");
 
-    if(userdata.update_dm_is_needed) {
-        SAH_TRACEZ_INFO(ME, "Update data model for %s.", userdata.username);
-        when_failed_trace(dm_update_user_password(p_user_object, userdata.username, userdata.password, userdata.hashed_password),
+    if(userdata.password_updated) {
+        when_failed_trace(dm_transaction_open(&user_tansaction, p_user_object), exit, ERROR, "Failed to initialize transaction");
+        SAH_TRACEZ_INFO(ME, "Update data model password for %s.", userdata.username);
+        when_failed_trace(dm_update_user_password(&user_tansaction, p_user_object, userdata.username, userdata.password, userdata.hashed_password),
                           exit, ERROR, "Failed to update password in data model");
+        when_failed_trace(dm_transaction_apply(&user_tansaction), exit, ERROR, "Update transaction failed for user %s", userdata.username);
     }
 
 exit:
+    dm_transaction_close(&user_tansaction);
     clean_userdata(&userdata);
     SAH_TRACEZ_OUT(ME);
     return;
@@ -978,8 +1088,11 @@ void _edit_group_role_participation_on_system(const char* const event_name,
     SAH_TRACEZ_IN(ME);
     groupdata_t groupdata = {0};
     amxd_object_t* p_group_object = NULL;
+    amxd_trans_t group_tansaction;
 
     TRACE_I_EVENT("edit_group_role_participation_on_system", event_name);
+
+    amxd_trans_init(&group_tansaction);
     init_groupdata(&groupdata);
 
     if(strcmp(event_name, OBJECT_CHANGED_EVENT_NAME) != 0) {
@@ -998,10 +1111,13 @@ void _edit_group_role_participation_on_system(const char* const event_name,
     when_failed_trace(sysconf_edit_group(&groupdata), exit, ERROR, "Failed to edit User on system");
 
     if(STRING_EMPTY(groupdata.role_paths)) {
-        dm_overload_role_empty_fields(p_group_object, groupdata.groupname);
+        when_failed_trace(dm_transaction_open(&group_tansaction, p_group_object), exit, ERROR, "Failed to initialize transaction");
+        dm_overload_role_empty_fields(&group_tansaction, p_group_object, groupdata.groupname);
+        when_failed_trace(dm_transaction_apply(&group_tansaction) != 0, exit, ERROR, "Update transaction failed for group %s", groupdata.groupname);
     }
 
 exit:
+    dm_transaction_close(&group_tansaction);
     clean_groupdata(&groupdata);
     SAH_TRACEZ_OUT(ME);
 }

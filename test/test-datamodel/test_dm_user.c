@@ -163,7 +163,49 @@ static void dm_check_password(const char* username, const char* password_expecte
     assert_string_equal(hashed_password_expected, current_hashed_password);
 }
 
-void test_add_user_with_default_hashed_password(UNUSED void** state) {
+void test_add_user_with_empty_username(UNUSED void** state) {
+    amxd_object_t* p_user_dm_obj = NULL;
+    userdata_t expected_test_user = test_user;
+    userdata_t expected_del_user = empty_user;
+    user_dm_object_t user_dm_object = test_user_dm_object;
+
+    user_dm_object.m_username = "";
+    user_dm_object.m_password = PASSWORD;
+    user_dm_object.m_hashed_password = PASSWORD_EMPTY_STR;
+
+    setup_default_dm(get_test_datamodel());
+
+    add_user_to_dm(get_test_datamodel(), &user_dm_object, &p_user_dm_obj);
+    amxc_var_t* p_event_variant = convert_user_to_amxc_var(&user_dm_object);
+
+    will_return(__wrap_crypt, PASSWORD);
+    will_return(__wrap_crypt, HASHED_PASSWORD);
+
+    expected_test_user.username = "testusr";
+    expected_test_user.password = PASSWORD;
+    expected_test_user.hashed_password = HASHED_PASSWORD;
+
+    will_return_always(__wrap_is_password_storage_hashed, true);
+    will_return(__wrap_sysconf_add_user, &expected_test_user);
+    will_return(__wrap_sysconf_add_user, 0);
+
+    _sync_user_to_system("dm:instance-added", p_event_variant, NULL);
+
+    expected_del_user.username = "testusr";
+    expected_del_user.user_id = test_user.user_id;
+
+    will_return(__wrap_sysconf_del_user, &expected_del_user);
+    will_return(__wrap_sysconf_del_user, 0);
+    amxd_object_delete(&p_user_dm_obj);
+
+    _del_user_from_system("dm:instance-removed", p_event_variant, NULL);
+
+    amxc_var_delete(&p_event_variant);
+
+    teardown_default_dm();
+}
+
+void test_add_user_with_default_hashed_password(void** state) {
     test_config_t* config = ((test_config_t*) (*state));
     amxd_object_t* p_user_dm_obj = NULL;
     userdata_t expected_test_user = test_user;
@@ -216,7 +258,7 @@ void test_add_user_with_default_hashed_password(UNUSED void** state) {
     teardown_default_dm();
 }
 
-void test_add_user_with_default_clear_password(UNUSED void** state) {
+void test_add_user_with_default_clear_password(void** state) {
     test_config_t* config = ((test_config_t*) (*state));
     amxd_object_t* p_user_dm_obj = NULL;
     userdata_t expected_test_user = test_user;
@@ -263,7 +305,7 @@ void test_add_user_with_default_clear_password(UNUSED void** state) {
     teardown_default_dm();
 }
 
-void test_add_user_with_group_and_role(UNUSED void** state) {
+void test_add_user_with_group_and_role(void** state) {
     test_config_t* config = ((test_config_t*) (*state));
     amxd_object_t* p_user_dm_obj = NULL;
     userdata_t expected_test_user = test_user;
@@ -307,7 +349,7 @@ void test_add_user_with_group_and_role(UNUSED void** state) {
     teardown_default_dm();
 }
 
-void test_add_user_with_empty_group_and_role(UNUSED void** state) {
+void test_add_user_with_empty_group_and_role(void** state) {
     test_config_t* config = ((test_config_t*) (*state));
     amxd_object_t* p_user_dm_obj = NULL;
     userdata_t expected_test_user = test_user;
@@ -358,7 +400,7 @@ void test_add_user_with_empty_group_and_role(UNUSED void** state) {
     teardown_default_dm();
 }
 
-void test_edit_user_password(UNUSED void** state) {
+void test_edit_user_password(void** state) {
     test_config_t* config = ((test_config_t*) (*state));
     userdata_t edited_user = test_user;
     userdata_t expected_user;
@@ -411,7 +453,7 @@ void test_edit_user_password(UNUSED void** state) {
 }
 
 
-void test_edit_user_password_empty(UNUSED void** state) {
+void test_edit_user_password_empty(void** state) {
     test_config_t* config = ((test_config_t*) (*state));
     userdata_t edited_user = test_user;
     userdata_t expected_user;
@@ -464,7 +506,7 @@ void test_edit_user_password_empty(UNUSED void** state) {
     teardown_default_dm();
 }
 
-void test_edit_user_hashed_password(UNUSED void** state) {
+void test_edit_user_hashed_password(void** state) {
     test_config_t* config = ((test_config_t*) (*state));
     userdata_t edited_user = test_user;
     userdata_t expected_user;
@@ -682,6 +724,35 @@ void test_edit_username(UNUSED void** state) {
                                                                        "Username",
                                                                        "test-user",
                                                                        NEW_USERNAME);
+    will_return(__wrap_sysconf_edit_user, &edited_user);
+    will_return(__wrap_sysconf_edit_user, 0);
+
+    _edit_user_name_on_system("dm:object-changed", p_event_variant, NULL);
+
+    amxc_var_delete(&p_event_variant);
+
+    amxd_object_delete(&p_user_dm_obj);
+
+    teardown_default_dm();
+}
+
+void test_edit_empty_username(UNUSED void** state) {
+
+    userdata_t edited_user = test_user;
+    user_dm_object_t edited_user_dm_object = test_user_dm_object;
+    amxd_object_t* p_user_dm_obj = NULL;
+
+    setup_default_dm(get_test_datamodel());
+
+    edited_user.hashed_password = "";
+    edited_user.username = "testusr";
+    edited_user.previous_username = "test-user";
+
+    add_user_to_dm(get_test_datamodel(), &edited_user_dm_object, &p_user_dm_obj);
+    amxc_var_t* p_event_variant = convert_user_to_amxc_var_edit_string(&test_user_dm_object,
+                                                                       "Username",
+                                                                       "test-user",
+                                                                       "");
     will_return(__wrap_sysconf_edit_user, &edited_user);
     will_return(__wrap_sysconf_edit_user, 0);
 

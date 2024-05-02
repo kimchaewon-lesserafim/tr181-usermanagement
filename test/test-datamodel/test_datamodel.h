@@ -92,6 +92,8 @@ void test_usermanagement_stop(void** state);
 
 void test_entrypoint_unhandled_reason(void** state);
 
+void test_add_user_with_empty_username(void** state);
+
 void test_add_user_with_default_hashed_password(void** state);
 
 void test_add_user_with_default_clear_password(void** state);
@@ -125,6 +127,8 @@ void test_edit_user_role_participation(void** state);
 void test_edit_user_group_participation(void** state);
 
 void test_edit_username(void** state);
+
+void test_edit_empty_username(void** state);
 
 void test_edit_userid(void** state);
 

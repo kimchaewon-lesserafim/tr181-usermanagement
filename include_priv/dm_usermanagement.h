@@ -72,6 +72,7 @@ extern "C" {
 #include <amxp/amxp.h>
 #include <amxd/amxd_dm.h>
 
+#define DM_ALIAS "Alias"
 #define DM_USERID "UserID"
 #define DM_USERNAME "Username"
 #define DM_PASSWD_NAME "Password"

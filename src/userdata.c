@@ -77,11 +77,12 @@ void init_userdata(userdata_t* const to_init) {
 
     when_null_trace(to_init, exit, ERROR, "No userdata to initialize provided");
 
+    to_init->alias = NULL;
     to_init->user_id = 0;
     to_init->username = NULL;
     to_init->previous_username = NULL;
     to_init->hashed_password = NULL;
-    to_init->update_dm_is_needed = false;
+    to_init->password_updated = false;
     to_init->password = NULL;
     to_init->home_dir = NULL;
     to_init->shell_path = NULL;
@@ -115,7 +116,7 @@ void fill_user_data_from_dm(userdata_t* userdata, amxd_object_t* p_user_object) 
     userdata->username = GET_CHAR(amxd_object_get_param_value(p_user_object, DM_USERNAME), NULL);
     userdata->password = GET_CHAR(amxd_object_get_param_value(p_user_object, DM_PASSWD_NAME), NULL);
     userdata->hashed_password = GET_CHAR(amxd_object_get_param_value(p_user_object, get_hashed_password_path()), NULL);
-    userdata->update_dm_is_needed = false;
+    userdata->password_updated = false;
     userdata->home_dir = GET_CHAR(amxd_object_get_param_value(p_user_object, get_home_directory_path()), NULL);
     userdata->role_paths = GET_CHAR(amxd_object_get_param_value(p_user_object, DM_ROLE_PARTICIPATION_NAME), NULL);
     fill_userdata_shell(userdata, amxd_object_get_param_value(p_user_object, DM_SHELL_NAME));

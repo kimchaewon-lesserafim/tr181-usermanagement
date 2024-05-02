@@ -58,9 +58,8 @@
              *
              * @version 1.0
              */
-            %mutable %unique %key %persistent string Username {
+            %unique %persistent string Username {
                 on action validate call check_maximum_length 64;
-                on action validate call check_minimum_length 1;
                 on action validate call check_uniq "Username";
             }
 
