@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.23.3 - 2024-05-06(08:30:36 +0000)
+
+### Fixes
+
+- - Add possibility to create users without providing Username (and optimize transactions)
+
 ## Release v0.23.2 - 2024-04-25(11:08:47 +0000)
 
 ### Fixes
