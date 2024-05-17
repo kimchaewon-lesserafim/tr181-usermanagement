@@ -7,7 +7,6 @@ name="tr181-usermanagement"
 case $1 in
     start|boot)
         tr181-usermanagement -D
-        amx_wait_for Users.
         ;;
     stop|shutdown)
         if [ -f /var/run/${name}.pid ]; then
