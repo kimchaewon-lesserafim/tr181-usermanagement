@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.23.4 - 2024-05-22(07:19:43 +0000)
+
+### Fixes
+
+- Remove wait for Users. in init script
+
 ## Release v0.23.3 - 2024-05-06(08:30:36 +0000)
 
 ### Fixes
