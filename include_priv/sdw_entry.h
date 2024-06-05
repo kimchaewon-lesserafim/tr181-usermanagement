@@ -67,13 +67,10 @@ extern "C" {
 #endif
 
 #include "db_entry.h"
+#include "user_entry.h"
 #include "usermanagement_util.h"
 
 #include <shadow.h>
-
-#define SHADOWNAME_NAME "Username"
-#define PREVIOUS_SHADOWNAME_NAME "PreviousUsername"
-#define SHADOWPASSWD_NAME "Password"
 
 #define SHADOW_FILENAME "/etc/shadow"
 

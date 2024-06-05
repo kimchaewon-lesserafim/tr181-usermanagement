@@ -139,8 +139,8 @@ static bool sdw_entry_entry_matches(const db_entry_t* p_this,
     SAH_TRACEZ_IN(ME);
     bool rv = false;
     sdw_entry_t* sdw_entry = (sdw_entry_t*) p_this;
-    const char* const username = GET_CHAR(p_data, SHADOWNAME_NAME);
-    const char* const previous_username = GET_CHAR(p_data, PREVIOUS_SHADOWNAME_NAME);
+    const char* const username = GET_CHAR(p_data, USERNAME_NAME);
+    const char* const previous_username = GET_CHAR(p_data, PREVIOUS_USERNAME_NAME);
 
     when_null_trace(sdw_entry, exit, ERROR, "No shadow database entry found");
     when_null_trace(sdw_entry->mp_spent, exit, ERROR, "No shadow structure found");
@@ -177,8 +177,8 @@ static int32_t sdw_entry_entry_update(db_entry_t* p_this,
     SAH_TRACEZ_IN(ME);
     sdw_entry_t* sdw_entry = (sdw_entry_t*) p_this;
     shadow_sys_t* new_entry = NULL;
-    const char* const username = GET_CHAR(p_data, SHADOWNAME_NAME);
-    const char* const password = GET_CHAR(p_data, SHADOWPASSWD_NAME);
+    const char* const username = GET_CHAR(p_data, USERNAME_NAME);
+    const char* const password = GET_CHAR(p_data, PASSWORD_NAME);
 
     when_null_trace(sdw_entry, exit, ERROR, "No shadow database entry found");
     when_null_trace(username, exit, ERROR, "username given is NULL");
@@ -201,8 +201,8 @@ static int32_t sdw_entry_entry_create_new(db_entry_t* p_this,
     SAH_TRACEZ_IN(ME);
     sdw_entry_t* sdw_entry = (sdw_entry_t*) p_this;
     shadow_sys_t* new_entry = NULL;
-    const char* const username = GET_CHAR(p_data, SHADOWNAME_NAME);
-    const char* const password = GET_CHAR(p_data, SHADOWPASSWD_NAME);
+    const char* const username = GET_CHAR(p_data, USERNAME_NAME);
+    const char* const password = GET_CHAR(p_data, PASSWORD_NAME);
 
     when_null_trace(sdw_entry, exit, ERROR, "No shadow database entry found");
     when_null_trace(username, exit, ERROR, "username given is NULL");

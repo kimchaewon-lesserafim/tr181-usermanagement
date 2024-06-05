@@ -67,6 +67,7 @@
 #include "grp_entry.h"
 #include "pwd_entry.h"
 #include "sdw_entry.h"
+#include "user_entry.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -436,7 +437,7 @@ static void sysconf_fill_userdata_variant(const userdata_t* p_user_data,
 
     amxc_var_add_key(uint32_t, p_data, USERID_NAME, p_user_data->user_id);
     if(p_user_data->hashed_password != NULL) {
-        amxc_var_add_key(cstring_t, p_data, SHADOWPASSWD_NAME, p_user_data->hashed_password);
+        amxc_var_add_key(cstring_t, p_data, PASSWORD_NAME, p_user_data->hashed_password);
     }
     if(p_user_data->all_group_ids.list != NULL) {
         amxc_var_add_key(uint32_t, p_data, USERGROUPID_NAME, p_user_data->primary_group_id);

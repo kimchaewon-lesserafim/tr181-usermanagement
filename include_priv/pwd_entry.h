@@ -67,16 +67,10 @@ extern "C" {
 #endif
 
 #include "db_entry.h"
+#include "user_entry.h"
 #include "usermanagement_util.h"
 
 #include <pwd.h>
-
-#define USERID_NAME "UserID"
-#define USERNAME_NAME "Username"
-#define PREVIOUS_USERNAME_NAME "PreviousUsername"
-#define USERGROUPID_NAME "PrimaryGroup"
-#define USERHOMEDIR_NAME "HomeDirectory"
-#define USERSHELL_NAME "Shell"
 
 typedef struct passwd passwd_sys_t;
 
