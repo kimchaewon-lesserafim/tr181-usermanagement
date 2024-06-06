@@ -229,6 +229,13 @@ exit:
     return password_formatted;
 }
 
+static bool is_user_enabled(amxd_object_t* p_user_object) {
+    SAH_TRACEZ_IN(ME);
+    bool state = GET_BOOL(amxd_object_get_param_value(p_user_object, DM_ENABLE_NAME), NULL);
+    SAH_TRACEZ_OUT(ME);
+    return state;
+}
+
 amxd_status_t _CheckCredentialsDiagnostics(UNUSED amxd_object_t* object, UNUSED amxd_function_t* func, amxc_var_t* args, UNUSED amxc_var_t* ret) {
     SAH_TRACEZ_IN(ME);
     amxd_status_t ret_status = amxd_status_ok;
@@ -269,6 +276,14 @@ amxd_status_t _CheckCredentialsDiagnostics(UNUSED amxd_object_t* object, UNUSED 
     if(p_user_object == NULL) {
         SAH_TRACEZ_ERROR(ME, "Failed to find user with Username = %s.", input_username);
         amxc_var_add_key(cstring_t, args, STATUS_KEY, CREDENTIAL_STATUS(credentials_missing));
+        goto exit;
+    }
+
+    //Check is the user is enabled
+    if(!is_user_enabled(p_user_object)) {
+        SAH_TRACEZ_WARNING(ME, "Warning user %s is disabled", input_username);
+        amxc_var_add_key(cstring_t, args, STATUS_KEY, CREDENTIAL_STATUS(error_other));
+        ret_status = amxd_status_ok;
         goto exit;
     }
 

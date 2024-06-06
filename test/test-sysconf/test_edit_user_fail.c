@@ -84,6 +84,7 @@ void test_change_user_nonexistent_shell(UNUSED void** state) {
     edit_data.home_dir = NULL;
     edit_data.shell_path = "/this/path/does/not/exist";
     edit_data.role_paths = NULL;
+    edit_data.enable = true;
 
     assert_int_not_equal(sysconf_edit_user(&edit_data), 0);
 
@@ -111,6 +112,7 @@ void test_change_user_nonexistent_groups(UNUSED void** state) {
     edit_data.home_dir = NULL;
     edit_data.shell_path = NULL;
     edit_data.role_paths = NULL;
+    edit_data.enable = true;
 
     assert_int_not_equal(sysconf_edit_user(&edit_data), 0);
 

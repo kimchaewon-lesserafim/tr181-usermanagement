@@ -449,6 +449,8 @@ static void sysconf_fill_userdata_variant(const userdata_t* p_user_data,
         amxc_var_add_key(cstring_t, p_data, USERHOMEDIR_NAME, p_user_data->home_dir);
     }
 
+    amxc_var_add_key(bool, p_data, ENABLE_NAME, p_user_data->enable);
+
 exit:
     SAH_TRACEZ_OUT(ME);
 }

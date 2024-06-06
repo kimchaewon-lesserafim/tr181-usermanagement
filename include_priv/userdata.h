@@ -95,6 +95,7 @@ typedef struct _userdata_t {
     const char* home_dir;
     const char* shell_path;
     const char* role_paths;
+    bool enable;
 } userdata_t;
 
 void init_userdata(userdata_t* const to_init);

@@ -70,6 +70,7 @@ extern "C" {
 #define USERNAME_NAME "Username"
 #define PASSWORD_NAME "Password"
 #define PREVIOUS_USERNAME_NAME "PreviousUsername"
+#define ENABLE_NAME "Enable"
 #define USERGROUPID_NAME "PrimaryGroup"
 #define USERHOMEDIR_NAME "HomeDirectory"
 #define USERSHELL_NAME "Shell"

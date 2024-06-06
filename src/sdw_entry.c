@@ -172,6 +172,15 @@ exit:
     return;
 }
 
+static bool is_first_special_char(const char* password) {
+
+    if(password == NULL) {
+        return false;
+    }
+
+    return (*password == PASSWORD_DISABLE_STR[0]) || (*password == PASSWORD_LOCKED_STR[0]);
+}
+
 static int32_t sdw_entry_entry_update(db_entry_t* p_this,
                                       const amxc_var_t* p_data) {
     SAH_TRACEZ_IN(ME);
@@ -179,21 +188,45 @@ static int32_t sdw_entry_entry_update(db_entry_t* p_this,
     shadow_sys_t* new_entry = NULL;
     const char* const username = GET_CHAR(p_data, USERNAME_NAME);
     const char* const password = GET_CHAR(p_data, PASSWORD_NAME);
+    bool user_enable = GET_BOOL(p_data, ENABLE_NAME);
 
     when_null_trace(sdw_entry, exit, ERROR, "No shadow database entry found");
     when_null_trace(username, exit, ERROR, "username given is NULL");
 
     new_entry = (shadow_sys_t*) calloc(1, sizeof(shadow_sys_t));
-    when_null_trace(new_entry, exit, ERROR, "Failed to allocate new shadow entry");
+    when_null_oom(new_entry, exit_and_free, "new_entry");
 
     sdw_entry_set_default_shadow_values(new_entry);
     new_entry->sp_namp = strdup(username);
-    new_entry->sp_pwdp = strdup(password != NULL ? password:PASSWORD_LOCKED_STR);
+    when_null_oom(new_entry->sp_namp, exit_and_free, "username");
 
+    if(password == NULL) {
+        new_entry->sp_pwdp = strdup(PASSWORD_LOCKED_STR);
+    } else if(user_enable || is_first_special_char(password)) {
+        new_entry->sp_pwdp = strdup(password);
+    } else {
+        size_t total_len = strlen(PASSWORD_DISABLE_STR) + strlen(password) + 1;
+        new_entry->sp_pwdp = (char*) calloc(total_len, sizeof(char));
+        if(new_entry->sp_pwdp != NULL) {
+            snprintf(new_entry->sp_pwdp, total_len, "%s%s", PASSWORD_DISABLE_STR, password);
+        }
+    }
+
+    when_null_oom(new_entry->sp_pwdp, exit_and_free, "password");
     sdw_entry_set_spent(sdw_entry, new_entry, true);
+
 exit:
     SAH_TRACEZ_OUT(ME);
     return 0;
+
+exit_and_free:
+    if(new_entry != NULL) {
+        free(new_entry->sp_namp);
+        free(new_entry->sp_pwdp);
+        free(new_entry);
+    }
+    SAH_TRACEZ_OUT(ME);
+    return -1;
 }
 
 static int32_t sdw_entry_entry_create_new(db_entry_t* p_this,
@@ -203,21 +236,43 @@ static int32_t sdw_entry_entry_create_new(db_entry_t* p_this,
     shadow_sys_t* new_entry = NULL;
     const char* const username = GET_CHAR(p_data, USERNAME_NAME);
     const char* const password = GET_CHAR(p_data, PASSWORD_NAME);
+    bool user_enable = GET_BOOL(p_data, ENABLE_NAME);
 
     when_null_trace(sdw_entry, exit, ERROR, "No shadow database entry found");
     when_null_trace(username, exit, ERROR, "username given is NULL");
 
     new_entry = (shadow_sys_t*) calloc(1, sizeof(shadow_sys_t));
-    when_null_trace(new_entry, exit, ERROR, "Failed to allocate new shadow entry");
+    when_null_oom(new_entry, exit_and_free, "new_entry");
 
     sdw_entry_set_default_shadow_values(new_entry);
     new_entry->sp_namp = strdup(username);
-    new_entry->sp_pwdp = strdup(password != NULL ? password:PASSWORD_LOCKED_STR);
+    if(password == NULL) {
+        new_entry->sp_pwdp = strdup(PASSWORD_LOCKED_STR);
+    } else if(user_enable || is_first_special_char(password)) {
+        new_entry->sp_pwdp = strdup(password);
+    } else {
+        size_t total_len = strlen(password) + strlen(PASSWORD_DISABLE_STR) + 1;
+        new_entry->sp_pwdp = (char*) calloc(total_len, sizeof(char));
+        if(new_entry->sp_pwdp != NULL) {
+            snprintf(new_entry->sp_pwdp, total_len, "%s%s", PASSWORD_DISABLE_STR, password);
+        }
+    }
 
+    when_null_oom(new_entry->sp_pwdp, exit_and_free, "password");
     sdw_entry_set_spent(sdw_entry, new_entry, true);
+
 exit:
     SAH_TRACEZ_OUT(ME);
     return 0;
+
+exit_and_free:
+    if(new_entry != NULL) {
+        free(new_entry->sp_namp);
+        free(new_entry->sp_pwdp);
+        free(new_entry);
+    }
+    SAH_TRACEZ_OUT(ME);
+    return -1;
 }
 
 static int32_t sdw_entry_stream_open(db_entry_t* p_this) {

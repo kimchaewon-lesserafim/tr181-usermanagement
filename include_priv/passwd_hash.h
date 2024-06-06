@@ -76,6 +76,7 @@ extern "C" {
 
 #define PASSWORD_EMPTY_STR ""
 #define PASSWORD_LOCKED_STR "*"
+#define PASSWORD_DISABLE_STR "!"
 #define PASSWD_INVALID_STR "\x7f"
 
 #define HASH_ALGORITHM_LENGTH 5   // $hash_algo$

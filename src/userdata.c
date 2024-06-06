@@ -90,6 +90,7 @@ void init_userdata(userdata_t* const to_init) {
     to_init->primary_group_id = 0;
     to_init->all_group_ids.size = 0;
     to_init->all_group_ids.list = NULL;
+    to_init->enable = false;
 
 exit:
     SAH_TRACEZ_OUT(ME);
@@ -119,6 +120,7 @@ void fill_user_data_from_dm(userdata_t* userdata, amxd_object_t* p_user_object) 
     userdata->password_updated = false;
     userdata->home_dir = GET_CHAR(amxd_object_get_param_value(p_user_object, get_home_directory_path()), NULL);
     userdata->role_paths = GET_CHAR(amxd_object_get_param_value(p_user_object, DM_ROLE_PARTICIPATION_NAME), NULL);
+    userdata->enable = GET_BOOL(amxd_object_get_param_value(p_user_object, DM_ENABLE_NAME), NULL);
     fill_userdata_shell(userdata, amxd_object_get_param_value(p_user_object, DM_SHELL_NAME));
     fill_userdata_groups(userdata, amxd_object_get_param_value(p_user_object, DM_GROUP_PARTICIPATION_NAME));
 exit:

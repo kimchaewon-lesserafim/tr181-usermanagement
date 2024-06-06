@@ -82,6 +82,7 @@ static userdata_t testuser_one = {
     .primary_group_id = TESTUSER_ONE_PRIM_GID,
     .all_group_ids.size = 1,
     .all_group_ids.list = TESTUSER_ONE_GROUPS_PTR,
+    .enable = true,
 };
 
 static userdata_t testuser_two = {
@@ -94,7 +95,8 @@ static userdata_t testuser_two = {
     .shell_path = TESTUSER_TWO_SHELL,
     .primary_group_id = TESTUSER_TWO_PRIM_GID,
     .all_group_ids.size = TESTUSER_TWO_GROUPS_SIZE,
-    .all_group_ids.list = TESTUSER_TWO_GROUPS_PTR
+    .all_group_ids.list = TESTUSER_TWO_GROUPS_PTR,
+    .enable = true,
 };
 
 groupdata_t* get_testgroup_one() {

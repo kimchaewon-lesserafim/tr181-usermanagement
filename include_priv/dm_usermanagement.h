@@ -79,6 +79,8 @@ extern "C" {
 #define DM_GROUP_PARTICIPATION_NAME "GroupParticipation"
 #define DM_ROLE_PARTICIPATION_NAME "RoleParticipation"
 #define DM_SHELL_NAME "Shell"
+#define DM_ENABLE_NAME "Enable"
+
 
 #define DM_GROUPID "GroupID"
 #define DM_GROUPAME "Groupname"
@@ -97,6 +99,7 @@ void _edit_user_id_on_system(const char* const event_name, const amxc_var_t* eve
 void _edit_user_role_participation_on_system(const char* const event_name, const amxc_var_t* event_data, void* const priv);
 void _edit_user_group_participation_on_system(const char* const event_name, const amxc_var_t* event_data, void* const priv);
 void _edit_user_home_directory_on_system(const char* const event_name, const amxc_var_t* event_data, void* const priv);
+void _edit_user_enable(const char* const event_name, const amxc_var_t* event_data, void* const priv);
 void _del_user_from_system(const char* const event_name, const amxc_var_t* event_data, void* const priv);
 
 void _sync_group_to_system(const char* const event_name, const amxc_var_t* event_data, void* const priv);

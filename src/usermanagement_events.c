@@ -415,6 +415,20 @@ exit:
     return retval;
 }
 
+static int32_t fill_userdata_enable(userdata_t* const p_to_fill,
+                                    const amxc_var_t* const p_id_params) {
+    SAH_TRACEZ_IN(ME);
+    int32_t retval = -1;
+
+    when_null_trace(p_to_fill, exit, ERROR, "No userdata provided");
+    when_null_trace(p_id_params, exit, ERROR, "No user ID information provided");
+    p_to_fill->enable = GET_BOOL(p_id_params, DM_ENABLE_NAME);
+    retval = 0;
+exit:
+    SAH_TRACEZ_OUT(ME);
+    return retval;
+}
+
 static int32_t fill_userdata(userdata_t* const to_fill,
                              const amxc_var_t* const data) {
     SAH_TRACEZ_IN(ME);
@@ -446,6 +460,7 @@ static int32_t fill_userdata(userdata_t* const to_fill,
 
     when_failed_trace(fill_userdata_id(to_fill, user_parameters), exit, ERROR, "Failed to fill ID of User");
     when_failed_trace(fill_userdata_password(to_fill, user_parameters), exit, ERROR, "Failed to fill password of User");
+    when_failed_trace(fill_userdata_enable(to_fill, user_parameters), exit, ERROR, "Failed to fill state (enable) of User");
 
     p_shell_path = amxc_var_get_key(user_parameters, "Shell", AMXC_VAR_FLAG_DEFAULT);
     when_failed_trace(fill_userdata_shell(to_fill, p_shell_path), exit, ERROR, "Failed to fill Shell of User");
@@ -676,6 +691,34 @@ void _edit_user_role_participation_on_system(const char* const event_name,
 
 exit:
     dm_transaction_close(&user_tansaction);
+    clean_userdata(&userdata);
+    SAH_TRACEZ_OUT(ME);
+}
+
+void _edit_user_enable(const char* const event_name,
+                       const amxc_var_t* event_data,
+                       UNUSED void* const priv) {
+    SAH_TRACEZ_IN(ME);
+    userdata_t userdata = {0};
+    amxd_object_t* p_user_object = NULL;
+
+    TRACE_I_EVENT("edit_user_enable", event_name);
+
+    init_userdata(&userdata);
+    if(strcmp(event_name, OBJECT_CHANGED_EVENT_NAME) != 0) {
+        TRACE_W_WKOE(OBJECT_CHANGED_EVENT_NAME, event_name);
+        goto exit;
+    }
+
+    p_user_object = amxd_dm_signal_get_object(usermanagement_get_dm(), event_data);
+
+    when_true_trace(is_internal_dm_update(p_user_object, event_data), exit, INFO, "internal update, nothing to do");
+
+    fill_user_data_from_dm(&userdata, p_user_object);
+    when_true_trace(userdata_is_empty(userdata), exit, ERROR, "User data is empty");
+    SAH_TRACEZ_INFO(ME, "Update sysconf for user: %s", userdata.username);
+    when_false_trace(sysconf_edit_user(&userdata) == 0, exit, ERROR, "Failed to edit User on system");
+exit:
     clean_userdata(&userdata);
     SAH_TRACEZ_OUT(ME);
 }
@@ -1098,6 +1141,7 @@ void _edit_group_role_participation_on_system(const char* const event_name,
 
     fill_groupdata_from_dm(&groupdata, p_group_object);
     fill_groupdata_role_paths(&groupdata, GET_ARG(event_data, "parameters.RoleParticipation.to"));
+
 
     SAH_TRACEZ_INFO(ME, "Update sysconf for group: %s", groupdata.groupname);
     when_failed_trace(sysconf_edit_group(&groupdata), exit, ERROR, "Failed to edit User on system");

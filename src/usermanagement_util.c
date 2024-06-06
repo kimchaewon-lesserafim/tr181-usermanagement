@@ -154,6 +154,7 @@ bool check_if_parameters_have_dedicated_handler(const amxc_htable_t* p_parameter
         amxc_llist_init(_parameters_with_dedicated_handler);
         parameter_handler_add(_parameters_with_dedicated_handler, DM_USERNAME);
         parameter_handler_add(_parameters_with_dedicated_handler, DM_USERID);
+        parameter_handler_add(_parameters_with_dedicated_handler, DM_ENABLE_NAME);
         parameter_handler_add(_parameters_with_dedicated_handler, DM_GROUP_PARTICIPATION_NAME);
         parameter_handler_add(_parameters_with_dedicated_handler, DM_ROLE_PARTICIPATION_NAME);
         parameter_handler_add(_parameters_with_dedicated_handler, get_home_directory_path());
