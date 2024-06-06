@@ -504,14 +504,8 @@ static int32_t fill_userdata_edit(userdata_t* p_to_fill,
         p_to_fill->hashed_password = GET_CHAR(p_new_value_var, NULL);
         p_to_fill->password = PASSWORD_EMPTY_STR;
         retval = 0;
-    } else if(strcmp(field_name, "GroupParticipation") == 0) {
-        retval = fill_userdata_groups(p_to_fill, p_new_value_var);
     } else if(strcmp(field_name, "Shell") == 0) {
         retval = fill_userdata_shell(p_to_fill, p_new_value_var);
-    } else if(strcmp(field_name, get_home_directory_path()) == 0) {
-        retval = fill_userdata_homedir(p_to_fill, p_new_value_var);
-    } else if(strcmp(field_name, "RoleParticipation") == 0) {
-        retval = fill_userdata_role_paths(p_to_fill, p_new_value_var);
     }
 
 exit:
@@ -670,8 +664,6 @@ void _edit_user_role_participation_on_system(const char* const event_name,
     when_true_trace(is_internal_dm_update(p_user_object, event_data), exit, INFO, "internal update, nothing to do");
 
     fill_user_data_from_dm(&userdata, p_user_object);
-    fill_userdata_role_paths(&userdata, GET_ARG(event_data, "parameters.RoleParticipation.to"));
-
     when_true_trace(userdata_is_empty(userdata), exit, ERROR, "User data is empty");
     SAH_TRACEZ_INFO(ME, "Update sysconf for user: %s", userdata.username);
     when_false_trace(sysconf_edit_user(&userdata) == 0, exit, ERROR, "Failed to edit User on system");
