@@ -88,7 +88,6 @@
              */
             %persistent string '${prefix_}HashedPassword' = "" {
                 on action read call hide_value;
-                on action validate call check_hashed_password;
             }
 
             /*

@@ -274,36 +274,15 @@ static bool dm_overload_user_fields_if_needed(amxd_trans_t* trans, amxd_object_t
     return update_needed;
 }
 
-static int32_t dm_update_user_password(amxd_trans_t* trans, const amxd_object_t* p_user_object, UNUSED const char* username,
+static int32_t dm_update_user_password(amxd_trans_t* trans, UNUSED const char* username,
                                        const char* input_clear_password, const char* input_hashed_password) {
     SAH_TRACEZ_IN(ME);
-    const char* password_hashed = NULL;
-    amxd_param_t* password_param = NULL;
-    amxd_param_t* hashed_password_param = NULL;
-    const char* current_password = NULL;
     int32_t retval = -1;
 
     when_null(trans, exit);
-
-    password_param = amxd_object_get_param_def(p_user_object, DM_PASSWD_NAME);
-    when_null_trace(password_param, exit, ERROR, "User %s Password is NULL", username);
-    current_password = amxc_var_constcast(cstring_t, &password_param->value);
-    hashed_password_param = amxd_object_get_param_def(p_user_object, get_hashed_password_path());
-    when_null_trace(hashed_password_param, exit, ERROR, "User %s %s is NULL", get_hashed_password_path(), username);
-
-    if(!STRING_EMPTY(current_password)) {
-        SAH_TRACEZ_INFO(ME, "Clean stored password for user %s, password = \"\"", username);
-        amxd_trans_set_cstring_t(trans, DM_PASSWD_NAME, PASSWORD_EMPTY_STR);
-    }
-
-    if(!STRING_EMPTY(input_hashed_password) && (strcmp(input_clear_password, PASSWORD_LOCKED_STR) == 0)) {
-        password_hashed = PASSWORD_EMPTY_STR;
-    } else {
-        password_hashed = input_hashed_password;
-    }
-
     SAH_TRACEZ_INFO(ME, "Update stored hashed password for user %s", username);
-    amxd_trans_set_cstring_t(trans, get_hashed_password_path(), password_hashed);
+    amxd_trans_set_cstring_t(trans, DM_PASSWD_NAME, input_clear_password);
+    amxd_trans_set_cstring_t(trans, get_hashed_password_path(), input_hashed_password);
     mark_as_internal_dm_update(trans);
     retval = 0;
 exit:
@@ -319,28 +298,25 @@ static int32_t fill_userdata_password(userdata_t* p_to_fill, const amxc_var_t* c
 
     when_str_empty(p_to_fill->username, exit);
 
-    if((!STRING_EMPTY(input_password) && !STRING_EMPTY(input_hashed_password))) {
+    if(((!STRING_EMPTY(input_password) && (strcmp(input_password, PASSWORD_SPECIAL_STR) == 0)) &&
+        !STRING_EMPTY(input_hashed_password))) {
         SAH_TRACEZ_WARNING(ME, "Failed to update password of %s. Clear and hashed password parameter are exclusive", p_to_fill->username);
         goto exit;
     }
 
-    p_to_fill->password = input_password;
+    // initialized the password
+    p_to_fill->password = PASSWORD_SPECIAL_STR;
+    p_to_fill->password_updated = true;
 
-    if(is_password_storage_hashed()) {
-        if(!STRING_EMPTY(input_password)) {
-            p_to_fill->hashed_password = generate_password_hash(p_to_fill->username, input_password);
-            p_to_fill->password_updated = true;
-        } else if(!STRING_EMPTY(input_hashed_password)) {
-            p_to_fill->hashed_password = input_hashed_password;
-        } else {
-            p_to_fill->hashed_password = PASSWORD_LOCKED_STR;
-            p_to_fill->password_updated = true;
-        }
-    } else {
-        when_false_trace(STRING_EMPTY(input_hashed_password), exit,
-                         ERROR, "Failed set password, it can only be stored non hashed (clear) / Use Users.User.Password parameter instead.");
-
+    if(!STRING_EMPTY(input_hashed_password)) {
+        // password is set using Users.User.{i}.X_PRPL-COM_HashedPassword
+        // no need to update the dm here
+        p_to_fill->hashed_password = input_hashed_password;
+    } else if((strcmp(input_password, PASSWORD_SPECIAL_STR) != 0)) {
+        // password set using Users.User.{i}.Password
         p_to_fill->hashed_password = generate_password_hash(p_to_fill->username, input_password);
+    } else {
+        p_to_fill->hashed_password = input_hashed_password;
     }
 
     retval = 0;
@@ -500,24 +476,19 @@ static int32_t fill_userdata_edit(userdata_t* p_to_fill,
 
     if(strcmp(field_name, DM_PASSWD_NAME) == 0) {
         const char* password = GET_CHAR(p_new_value_var, NULL);
+
+        p_to_fill->password = PASSWORD_SPECIAL_STR;
         if(!STRING_EMPTY(password)) {
-            p_to_fill->password = password;
             p_to_fill->hashed_password = generate_password_hash(p_to_fill->username, password);
-            p_to_fill->password_updated = is_password_storage_hashed();
+            p_to_fill->password_updated = true;
         } else {
-            p_to_fill->password = PASSWORD_EMPTY_STR;
-            if(is_password_storage_hashed()) {
-                p_to_fill->hashed_password = PASSWORD_LOCKED_STR;
-                p_to_fill->password_updated = true;
-            } else {
-                p_to_fill->hashed_password = PASSWORD_EMPTY_STR;
-            }
+            p_to_fill->hashed_password = PASSWORD_EMPTY_STR;
+            p_to_fill->password_updated = true;
         }
         retval = 0;
     } else if(strcmp(field_name, get_hashed_password_path()) == 0) {
-        when_false_trace(is_password_storage_hashed(), exit, ERROR, "Password can only be store clear in the data model in this config");
         p_to_fill->hashed_password = GET_CHAR(p_new_value_var, NULL);
-        p_to_fill->password = PASSWORD_EMPTY_STR;
+        p_to_fill->password = PASSWORD_SPECIAL_STR;
         retval = 0;
     } else if(strcmp(field_name, "Shell") == 0) {
         retval = fill_userdata_shell(p_to_fill, p_new_value_var);
@@ -572,7 +543,6 @@ void _sync_user_to_system(const char* const event_name,
     if(userdata.password_updated) {
         SAH_TRACEZ_INFO(ME, "Update password in data model for %s.", userdata.username);
         if(dm_update_user_password(&user_tansaction,
-                                   p_user_object,
                                    userdata.username,
                                    userdata.password,
                                    userdata.hashed_password) != 0) {
@@ -963,7 +933,7 @@ void _edit_user_on_system(const char* const event_name,
     if(userdata.password_updated) {
         when_failed_trace(dm_transaction_open(&user_tansaction, p_user_object), exit, ERROR, "Failed to initialize transaction");
         SAH_TRACEZ_INFO(ME, "Update data model password for %s.", userdata.username);
-        when_failed_trace(dm_update_user_password(&user_tansaction, p_user_object, userdata.username, userdata.password, userdata.hashed_password),
+        when_failed_trace(dm_update_user_password(&user_tansaction, userdata.username, userdata.password, userdata.hashed_password),
                           exit, ERROR, "Failed to update password in data model");
         when_failed_trace(dm_transaction_apply(&user_tansaction), exit, ERROR, "Update transaction failed for user %s", userdata.username);
     }

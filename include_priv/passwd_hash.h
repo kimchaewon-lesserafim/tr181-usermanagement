@@ -74,10 +74,14 @@ extern "C" {
 #define PASSWORD_HASH_ALGO_STR "6"
 #endif
 
-#define PASSWORD_EMPTY_STR ""
-#define PASSWORD_LOCKED_STR "*"
-#define PASSWORD_DISABLE_STR "!"
-#define PASSWD_INVALID_STR "\x7f"
+// Related to special value use in /etc/shadow sysconf file.
+#define PASSWORD_EMPTY_STR ""     // use to set user without password
+#define PASSWORD_LOCKED_STR "*"   // use to lock a account in /etc/shadow
+#define PASSWORD_DISABLE_STR "!"  // use to disable a user in /etc/shadow
+
+// Data model particular values
+#define PASSWORD_SPECIAL_STR "\a" // Use unpritable string to be able the be triggered when clear password is erase by the pluggin
+#define PASSWD_INVALID_STR "\x7f" // can be use in the default odl to lock the user, it will result with "*" in /etc/shadow
 
 #define HASH_ALGORITHM_LENGTH 5   // $hash_algo$
 #define SALT_LENGTH 64
@@ -88,15 +92,6 @@ typedef struct password_descriptor {
     char* salt;
     char* hash;
 } password_descriptor_t;
-
-/**
- * Check if the password should be stored in the data model hashed
- *
- * The value is evaluated at buildtime.
- *
- * @return a boolean value indicating whether the password should be stored hashed or not
- **/
-bool is_password_storage_hashed(void);
 
 /**
  * Generate a password hash suited for the /etc/shadow file

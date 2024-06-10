@@ -125,7 +125,7 @@ const char* string_check_credentials_status[check_credentials_num_of_status] = {
  */
 static cstring_t get_password_from_user(amxd_object_t* p_user_object, amxd_status_t* ret_status) {
     SAH_TRACEZ_IN(ME);
-    const char* parameter = is_password_storage_hashed() ? get_hashed_password_path():DM_PASSWD_NAME;
+    const char* parameter = get_hashed_password_path();
     const cstring_t user_password = GET_CHAR(amxd_object_get_param_value(p_user_object, parameter), NULL);
     if(user_password == NULL) {
         SAH_TRACEZ_ERROR(ME, "User's password is NULL.");
@@ -190,34 +190,24 @@ static const cstring_t compute_password(bool is_hashed, const cstring_t input_pa
 
     when_null_trace(args, exit, ERROR, "args object is NULL.");
 
-    if(!is_password_storage_hashed()) {
-        if(is_hashed) {
-            SAH_TRACEZ_ERROR(ME, "Failed set password, it can only be stored non hashed (clear) / IsHashed must be set to false.");
-            amxc_var_add_key(cstring_t, args, STATUS_KEY, CREDENTIAL_STATUS(error_invalid_input));
-            goto exit;
-        } else {
-            password_formatted = input_password;
-        }
+    if(is_hashed) {
+        password_formatted = input_password;
     } else {
-        if(is_hashed) {
-            password_formatted = input_password;
-        } else {
-            password_descriptor = extract_password_descriptor(user_password_expected);
-            if(password_descriptor == NULL) {
-                SAH_TRACEZ_ERROR(ME, "Failed to retrieved algo / salt / hash from stored password");
-                amxc_var_add_key(cstring_t, args, STATUS_KEY, CREDENTIAL_STATUS(error_other));
-                goto exit;
-            }
-
-            if((password_descriptor->algo == NULL) && (password_descriptor->salt == NULL)) {
-                SAH_TRACEZ_ERROR(ME, "Failed to retrieved algo / salt / hash from stored password");
-                amxc_var_add_key(cstring_t, args, STATUS_KEY, CREDENTIAL_STATUS(error_other));
-                goto exit;
-            }
-
-            snprintf(option, HASH_ALGORITHM_LENGTH + SALT_LENGTH, "$%s$%s", password_descriptor->algo, password_descriptor->salt);
-            password_formatted = crypt(input_password, option);
+        password_descriptor = extract_password_descriptor(user_password_expected);
+        if(password_descriptor == NULL) {
+            SAH_TRACEZ_ERROR(ME, "Failed to retrieved algo / salt / hash from stored password");
+            amxc_var_add_key(cstring_t, args, STATUS_KEY, CREDENTIAL_STATUS(error_other));
+            goto exit;
         }
+
+        if((password_descriptor->algo == NULL) && (password_descriptor->salt == NULL)) {
+            SAH_TRACEZ_ERROR(ME, "Failed to retrieved algo / salt / hash from stored password");
+            amxc_var_add_key(cstring_t, args, STATUS_KEY, CREDENTIAL_STATUS(error_other));
+            goto exit;
+        }
+
+        snprintf(option, HASH_ALGORITHM_LENGTH + SALT_LENGTH, "$%s$%s", password_descriptor->algo, password_descriptor->salt);
+        password_formatted = crypt(input_password, option);
     }
 
 exit:
@@ -289,10 +279,29 @@ amxd_status_t _CheckCredentialsDiagnostics(UNUSED amxd_object_t* object, UNUSED 
 
     //Compare the passwords
     user_password_expected = get_password_from_user(p_user_object, &ret_status);
-    if(ret_status != amxd_status_ok) {
+    if((ret_status != amxd_status_ok) || (user_password_expected == NULL)) {
         SAH_TRACEZ_ERROR(ME, "Failed to get the Password parameter from the User object.");
         amxc_var_add_key(cstring_t, args, STATUS_KEY, CREDENTIAL_STATUS(error_other));
         ret_status = amxd_status_ok;
+        goto exit;
+    }
+
+    // manage case where the user is disabled or locked
+    if((*user_password_expected == PASSWORD_LOCKED_STR[0]) || (*user_password_expected == PASSWORD_DISABLE_STR[0])) {
+        SAH_TRACEZ_WARNING(ME, "Warning user %s is locked or disabled", input_username);
+        amxc_var_add_key(cstring_t, args, STATUS_KEY, CREDENTIAL_STATUS(password_incorrect));
+        ret_status = amxd_status_ok;
+        goto exit;
+    }
+
+    //Case user with empty password
+    if(STRING_EMPTY(user_password_expected)) {
+        // given password is also empty
+        if(STRING_EMPTY(input_password)) {
+            amxc_var_add_key(cstring_t, args, STATUS_KEY, CREDENTIAL_STATUS(credentials_good));
+        } else {
+            amxc_var_add_key(cstring_t, args, STATUS_KEY, CREDENTIAL_STATUS(password_incorrect));
+        }
         goto exit;
     }
 

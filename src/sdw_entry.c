@@ -172,13 +172,13 @@ exit:
     return;
 }
 
-static bool is_first_special_char(const char* password) {
+static bool is_disable_user(const char* password) {
 
     if(password == NULL) {
         return false;
     }
 
-    return (*password == PASSWORD_DISABLE_STR[0]) || (*password == PASSWORD_LOCKED_STR[0]);
+    return (*password == PASSWORD_DISABLE_STR[0]);
 }
 
 static int32_t sdw_entry_entry_update(db_entry_t* p_this,
@@ -202,7 +202,7 @@ static int32_t sdw_entry_entry_update(db_entry_t* p_this,
 
     if(password == NULL) {
         new_entry->sp_pwdp = strdup(PASSWORD_LOCKED_STR);
-    } else if(user_enable || is_first_special_char(password)) {
+    } else if(user_enable || is_disable_user(password)) {
         new_entry->sp_pwdp = strdup(password);
     } else {
         size_t total_len = strlen(PASSWORD_DISABLE_STR) + strlen(password) + 1;
@@ -248,7 +248,7 @@ static int32_t sdw_entry_entry_create_new(db_entry_t* p_this,
     new_entry->sp_namp = strdup(username);
     if(password == NULL) {
         new_entry->sp_pwdp = strdup(PASSWORD_LOCKED_STR);
-    } else if(user_enable || is_first_special_char(password)) {
+    } else if(user_enable || is_disable_user(password)) {
         new_entry->sp_pwdp = strdup(password);
     } else {
         size_t total_len = strlen(password) + strlen(PASSWORD_DISABLE_STR) + 1;

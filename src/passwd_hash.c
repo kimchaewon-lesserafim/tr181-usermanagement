@@ -69,14 +69,6 @@
 
 #define ME "passwd"
 
-bool is_password_storage_hashed(void) {
-#ifdef DISABLE_PASSWORD_HASHED_FORMAT_STORAGE
-    return false;
-#else
-    return true;
-#endif
-}
-
 static bool generate_salt(char salt[SALT_LENGTH]) {
     SAH_TRACEZ_IN(ME);
     bool rc = false;
