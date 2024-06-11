@@ -118,6 +118,7 @@ UNUSED static gid_t testuser_two_gid_list[2] = {
 #define TESTUSER_TWO_SHELL "/bin/true"
 #define TESTUSER_TWO_PASSWD_ENTRY "testuser_two:x:888:666:testuser_two:/:/bin/true"
 
+#define TESTUSER_THREE_ID 333
 #define TESTUSER_THREE_NAME "testuser_three"
 #define TESTUSER_THREE_PASSWORD "qwerty"
 #define TESTUSER_THREE_HASHED_PASSWORD "$6$ab$TT/fUGaPFjQWSXe2Dyelvm899lgsAsiUMjAenZbF0gbXMikktHkPKd1.YluavuJbOcLQuGN9i1oggyKdePE3o/"

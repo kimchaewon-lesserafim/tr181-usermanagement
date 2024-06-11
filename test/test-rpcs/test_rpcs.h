@@ -84,6 +84,8 @@ void test_check_credential_wrong_hashed_password(void** state);
 void test_check_credential_allowed_user(void** state);
 void test_check_credential_allowed_user_hashed_password(void** state);
 
+void test_check_credential_disabled_user(void** state);
+
 void test_create_new_user_with_clear_password(void** state);
 void test_create_new_user_with_hashed_password(void** state);
 

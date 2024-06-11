@@ -89,7 +89,11 @@ void test_add_user_passwd(UNUSED void** state);
 
 void test_add_user_shadow(UNUSED void** state);
 
+void test_add_user_disabled_shadow(UNUSED void** state);
+
 void test_add_user_invalid_passwd_shadow(UNUSED void** state);
+
+void test_add_user_disabled_invalid_passwd_shadow(UNUSED void** state);
 
 void test_add_user_same_id(UNUSED void** state);
 

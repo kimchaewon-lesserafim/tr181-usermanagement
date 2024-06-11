@@ -141,6 +141,22 @@ static user_dm_object_t test_user_2_dm_object = {
     .m_language = "",
 };
 
+static user_dm_object_t test_user_3_dm_object = {
+    .m_alias = NULL,
+    .m_index = 0,
+    .m_user_id = TESTUSER_THREE_ID,
+    .m_username = TESTUSER_THREE_NAME,
+    .m_password = NULL,
+    .m_hashed_password = NULL,
+    .m_group_participation = DEFAULT_GROUP_PATH,
+    .m_role_participation = "",
+    .m_shell = DEFAULT_SHELL_PATH,
+    .m_homedir = "/",
+    .m_enable = false,
+    .m_static_user = false,
+    .m_language = "",
+};
+
 static amxd_dm_t dm;
 static amxo_parser_t parser;
 static amxc_var_t args;
@@ -286,9 +302,12 @@ int setup(UNUSED void** state) {
     test_user_1_dm_object.m_password = NULL;
     test_user_2_dm_object.m_hashed_password = PASSWORD_HASHED;
     test_user_2_dm_object.m_password = NULL;
+    test_user_3_dm_object.m_hashed_password = "!" PASSWORD_HASHED;
+    test_user_3_dm_object.m_password = NULL;
 
     assert_int_equal(users_add_method(&test_user_1_dm_object), amxd_status_ok);
     assert_int_equal(users_add_method(&test_user_2_dm_object), amxd_status_ok);
+    assert_int_equal(users_add_method(&test_user_3_dm_object), amxd_status_ok);
     return 0;
 }
 
@@ -434,6 +453,13 @@ void test_check_credential_allowed_user_hashed_password(UNUSED void** state) {
     common_end_test();
 }
 
+void test_check_credential_disabled_user(UNUSED void** state) {
+
+    assert_int_equal(users_check_credentials(TESTUSER_THREE_NAME, TESTUSER_THREE_PASSWORD, false), amxd_status_ok);
+    assert_string_equal(CHAR(GET_KEY(&args, STATUS_KEY)), CREDENTIAL_STATUS(error_other));
+
+    common_end_test();
+}
 
 amxd_status_t __wrap_amxd_trans_apply(UNUSED amxd_trans_t* const trans,
                                       UNUSED amxd_dm_t* const dm) {

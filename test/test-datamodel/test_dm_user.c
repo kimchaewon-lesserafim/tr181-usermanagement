@@ -725,3 +725,64 @@ void test_edit_userid(UNUSED void** state) {
 
     teardown_default_dm();
 }
+
+void test_disable_user(UNUSED void** state) {
+
+    userdata_t edited_user = test_user;
+    user_dm_object_t edited_user_dm_object = test_user_dm_object;
+    amxd_object_t* p_user_dm_obj = NULL;
+
+    setup_default_dm(get_test_datamodel());
+
+    edited_user_dm_object.m_enable = true;
+
+    edited_user.hashed_password = "";
+    edited_user.enable = false;
+
+    add_user_to_dm(get_test_datamodel(), &edited_user_dm_object, &p_user_dm_obj);
+    amxc_var_t* p_event_variant = convert_user_to_amxc_var_edit_string(&test_user_dm_object,
+                                                                       "Enable",
+                                                                       "1",
+                                                                       "0");
+    will_return(__wrap_sysconf_edit_user, &edited_user);
+    will_return(__wrap_sysconf_edit_user, 0);
+
+    _edit_user_enable("dm:object-changed", p_event_variant, NULL);
+
+    amxc_var_delete(&p_event_variant);
+
+    amxd_object_delete(&p_user_dm_obj);
+
+    teardown_default_dm();
+}
+
+void test_enable_user(UNUSED void** state) {
+
+    userdata_t edited_user = test_user;
+    user_dm_object_t edited_user_dm_object = test_user_dm_object;
+    amxd_object_t* p_user_dm_obj = NULL;
+
+    setup_default_dm(get_test_datamodel());
+
+    edited_user_dm_object.m_enable = false;
+
+    edited_user.hashed_password = "";
+    edited_user.enable = true;
+
+    add_user_to_dm(get_test_datamodel(), &edited_user_dm_object, &p_user_dm_obj);
+    amxc_var_t* p_event_variant = convert_user_to_amxc_var_edit_string(&test_user_dm_object,
+                                                                       "Enable",
+                                                                       "0",
+                                                                       "1");
+    will_return(__wrap_sysconf_edit_user, &edited_user);
+    will_return(__wrap_sysconf_edit_user, 0);
+
+    _edit_user_enable("dm:object-changed", p_event_variant, NULL);
+
+    amxc_var_delete(&p_event_variant);
+
+    amxd_object_delete(&p_user_dm_obj);
+
+    teardown_default_dm();
+
+}

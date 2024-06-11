@@ -85,6 +85,7 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_check_credential_wrong_hashed_password, setup, teardown),
         cmocka_unit_test_setup_teardown(test_check_credential_allowed_user, setup, teardown),
         cmocka_unit_test_setup_teardown(test_check_credential_allowed_user_hashed_password, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_check_credential_disabled_user, setup, teardown),
     };
 
     const struct CMUnitTest test_create_new_user[] = {
