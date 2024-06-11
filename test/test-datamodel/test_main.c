@@ -112,8 +112,7 @@ int main(void) {
 
     status = cmocka_run_group_tests_name("test usermanagement", tests, test_setup_dummy_backend, test_teardown_dummy_backend);
     status += cmocka_run_group_tests_name("test usermanagement group", tests_group, test_setup_dummy_backend, test_teardown_dummy_backend);
-    status += cmocka_run_group_tests_name("test usermanagement: clear password storage", tests_user, test_setup_dummy_backend_clear_password_storage, test_teardown_dummy_backend);
-    status += cmocka_run_group_tests_name("test usermanagement: hashed password storage", tests_user, test_setup_dummy_backend_hashed_password_storage, test_teardown_dummy_backend);
+    status += cmocka_run_group_tests_name("test usermanagement password", tests_user, test_setup_dummy_backend, test_teardown_dummy_backend);
 
     return status;
 }

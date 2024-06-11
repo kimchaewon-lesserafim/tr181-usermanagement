@@ -68,8 +68,6 @@ extern "C" {
 
 #include "passwd_hash.h"
 
-bool __wrap_is_password_storage_hashed(void);
-
 char* __wrap_crypt(const char* key, const char* salt);
 
 #ifdef __cplusplus

@@ -67,11 +67,6 @@
 
 #include "stdlib.h"
 
-
-static test_config_t config = {
-    .is_hashed_password_storage_enable = true,
-};
-
 typedef struct _test_state_t {
     amxd_dm_t m_datamodel;
     amxo_parser_t m_parser;
@@ -94,7 +89,7 @@ amxb_bus_ctx_t* get_test_bus_ctx() {
     return test_state.mp_bus_ctx;
 }
 
-int test_setup_dummy_backend(UNUSED void** state) {
+int test_setup_dummy_backend() {
     amxd_object_t* root_obj = NULL;
 
     assert_int_equal(amxd_dm_init(&test_state.m_datamodel), amxd_status_ok);
@@ -125,26 +120,6 @@ int test_setup_dummy_backend(UNUSED void** state) {
     while(amxp_signal_read() == 0) {
     }
 
-    return 0;
-}
-
-int test_setup_dummy_backend_clear_password_storage(UNUSED void** state) {
-    config.is_hashed_password_storage_enable = false;
-    *state = (void*) &config;
-    printf("********************************************\n");
-    printf("*  config hashed password storage disable  *\n");
-    printf("********************************************\n");
-    test_setup_dummy_backend(state);
-    return 0;
-}
-
-int test_setup_dummy_backend_hashed_password_storage(UNUSED void** state) {
-    config.is_hashed_password_storage_enable = true;
-    printf("********************************************\n");
-    printf("*  config hashed password storage enable  *\n");
-    printf("********************************************\n");
-    *state = (void*) &config;
-    test_setup_dummy_backend(state);
     return 0;
 }
 

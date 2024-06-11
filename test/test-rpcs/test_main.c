@@ -72,45 +72,29 @@ int main(void) {
     int status = 0;
 
     const struct CMUnitTest test_invalid_inputs[] = {
-        cmocka_unit_test_setup_teardown(test_check_credential_null_username, setup_hashed_password_storage, teardown),
-        cmocka_unit_test_setup_teardown(test_check_credential_empty_username, setup_hashed_password_storage, teardown),
-        cmocka_unit_test_setup_teardown(test_check_credential_long_username, setup_hashed_password_storage, teardown),
-        cmocka_unit_test_setup_teardown(test_check_credential_null_password, setup_hashed_password_storage, teardown),
-        cmocka_unit_test_setup_teardown(test_check_credential_long_password, setup_hashed_password_storage, teardown),
-        cmocka_unit_test_setup_teardown(test_check_credential_nonexisting_user, setup_hashed_password_storage, teardown),
+        cmocka_unit_test_setup_teardown(test_check_credential_null_username, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_check_credential_empty_username, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_check_credential_long_username, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_check_credential_null_password, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_check_credential_long_password, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_check_credential_nonexisting_user, setup, teardown),
     };
 
-    const struct CMUnitTest tests_password_with_config_hashed_storage[] = {
-        cmocka_unit_test_setup_teardown(test_check_credential_wrong_password, setup_hashed_password_storage, teardown),
-        cmocka_unit_test_setup_teardown(test_check_credential_wrong_hashed_password, setup_hashed_password_storage, teardown),
-        cmocka_unit_test_setup_teardown(test_check_credential_allowed_user, setup_hashed_password_storage, teardown),
-        cmocka_unit_test_setup_teardown(test_check_credential_allowed_user_hashed_password, setup_hashed_password_storage, teardown),
+    const struct CMUnitTest tests_password[] = {
+        cmocka_unit_test_setup_teardown(test_check_credential_wrong_password, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_check_credential_wrong_hashed_password, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_check_credential_allowed_user, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_check_credential_allowed_user_hashed_password, setup, teardown),
     };
 
-    const struct CMUnitTest tests_password_with_config_clear_storage[] = {
-        cmocka_unit_test_setup_teardown(test_check_credential_wrong_password, setup_clear_password_storage, teardown),
-        cmocka_unit_test_setup_teardown(test_check_credential_wrong_hashed_password, setup_clear_password_storage, teardown),
-        cmocka_unit_test_setup_teardown(test_check_credential_allowed_user, setup_clear_password_storage, teardown),
-        cmocka_unit_test_setup_teardown(test_check_credential_allowed_user_hashed_password, setup_clear_password_storage, teardown),
+    const struct CMUnitTest test_create_new_user[] = {
+        cmocka_unit_test_setup_teardown(test_create_new_user_with_clear_password, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_create_new_user_with_hashed_password, setup, teardown),
     };
-
-    const struct CMUnitTest test_create_new_user_with_config_clear_storage[] = {
-        cmocka_unit_test_setup_teardown(test_create_new_user, setup_clear_password_storage, teardown),
-        cmocka_unit_test_setup_teardown(test_create_new_user_with_hashed_password, setup_clear_password_storage, teardown),
-
-    };
-
-    const struct CMUnitTest test_create_new_user_with_config_hashed_storage[] = {
-        cmocka_unit_test_setup_teardown(test_create_new_user, setup_hashed_password_storage, teardown),
-        cmocka_unit_test_setup_teardown(test_create_new_user_with_hashed_password, setup_hashed_password_storage, teardown),
-    };
-
 
     status = cmocka_run_group_tests_name("test check credential invalid inputs", test_invalid_inputs, test_setup, test_teardown);
-    status += cmocka_run_group_tests_name("test check credential with config: hashed password storage", tests_password_with_config_hashed_storage, test_setup, test_teardown);
-    status += cmocka_run_group_tests_name("test check credential with config: clear password storage", tests_password_with_config_clear_storage, test_setup, test_teardown);
-    status += cmocka_run_group_tests_name("test create user with config: hashed password storage", test_create_new_user_with_config_hashed_storage, test_setup, test_teardown);
-    status += cmocka_run_group_tests_name("test create user with config: clear password storage", test_create_new_user_with_config_clear_storage, test_setup, test_teardown);
+    status += cmocka_run_group_tests_name("test check credential", tests_password, test_setup, test_teardown);
+    status += cmocka_run_group_tests_name("test create user", test_create_new_user, test_setup, test_teardown);
 
     return status;
 }

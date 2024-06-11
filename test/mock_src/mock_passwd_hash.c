@@ -70,11 +70,6 @@
 
 #include "sysconf.h"
 
-bool __wrap_is_password_storage_hashed(void) {
-    bool retval = (bool) mock();
-    return retval;
-}
-
 char* __wrap_crypt(const char* key, UNUSED const char* salt) {
     const char* expected_key = (const char*) mock();
     assert_string_equal(expected_key, key);
