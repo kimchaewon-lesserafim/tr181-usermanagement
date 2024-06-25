@@ -2,12 +2,8 @@
     object Users.User {
         instance add(0, "admin-user", Username="admin", UserID="${starting_uid}") {
             parameter Enable=true;
-            parameter Password="${admin_pwd}" {
-                userflags %usersetting;
-            }
-            parameter '${prefix_}HashedPassword' {
-                userflags %usersetting;
-            }
+            parameter Password="${admin_pwd}";
+            parameter '${prefix_}HashedPassword';
             parameter GroupParticipation="Users.Group.nogroup-group.";
             parameter RoleParticipation="Users.Role.admin-role.";
             parameter StaticUser=true;

@@ -43,7 +43,9 @@
              *
              * @version 1.0
              */
-            %persistent bool Enable = false;
+            %persistent bool Enable = false {
+                userflags %usersetting;
+            }
 
             /*
              * Unique Identifier of the user. Depending on the implementation
@@ -51,7 +53,9 @@
              *
              * @version 1.0
              */
-            %persistent uint32 UserID;
+            %persistent uint32 UserID {
+                userflags %usersetting;
+            }
 
             /**
              * Name of the current user. MUST NOT be an empty string for an enabled entry.
@@ -61,6 +65,7 @@
             %unique %persistent string Username {
                 on action validate call check_maximum_length 64;
                 on action validate call check_uniq "Username";
+                userflags %usersetting;
             }
 
             /**
@@ -75,6 +80,7 @@
             %persistent string Password = "" {
                 on action validate call check_maximum_length 64;
                 on action read call hide_value;
+                userflags %usersetting;
             }
 
             /**
@@ -88,6 +94,7 @@
              */
             %persistent string '${prefix_}HashedPassword' = "" {
                 on action read call hide_value;
+                userflags %usersetting;
             }
 
             /*
@@ -103,6 +110,7 @@
                 on action validate call check_is_object_ref { "'Device.Users.'" = "Users." };
                 on action write call set_object_ref;
                 on action destroy call destroy_object_ref;
+                userflags %usersetting;
             }
 
             /*
@@ -118,6 +126,7 @@
                 on action validate call check_is_object_ref { "'Device.Users.'" = "Users." };
                 on action write call set_object_ref;
                 on action destroy call destroy_object_ref;
+                userflags %usersetting;
             }
 
             /*
@@ -126,7 +135,9 @@
              *
              * @version 1.0
              */
-            %persistent bool StaticUser = false;
+            %persistent bool StaticUser = false {
+                userflags %usersetting;
+            }
 
             /**
              * String describing the default language for the local configuration
@@ -143,6 +154,7 @@
                  */
                 on action validate call
                     matches_regexp "(^$)|(^[[:alpha:]]{1,8}(-[[:alnum:]]{1,8})*$)";
+                userflags %usersetting;
             }
 
             /*
@@ -156,6 +168,7 @@
                 on action validate call check_is_object_ref;
                 on action write call set_object_ref;
                 on action destroy call destroy_object_ref;
+                userflags %usersetting;
             }
 
             /*
@@ -168,6 +181,7 @@
             %persistent string '${prefix_}HomeDirectory' = "/var" {
                 on action validate call check_maximum_length 64;
                 on action validate call matches_regexp "^(\/[[:alnum:]_.\-]*)*$";
+                userflags %usersetting;
             }
 
             /**

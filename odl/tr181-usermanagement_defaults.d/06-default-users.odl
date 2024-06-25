@@ -18,12 +18,8 @@
         }
         instance add(0, "ssh_lan-user", Username="ssh_lan", UserID=500) {
             parameter Enable=true;
-            parameter Password="sah" {
-                userflags %usersetting;
-            }
-            parameter '${prefix_}HashedPassword' {
-                userflags %usersetting;
-            }
+            parameter Password="sah";
+            parameter '${prefix_}HashedPassword';
             parameter GroupParticipation="Users.Group.ssh_lan-group.";
             parameter StaticUser=true;
             parameter Shell="Users.SupportedShell.ash-shell.";
@@ -31,12 +27,8 @@
         }
         instance add(0, "ssh_wan-user", Username="ssh_wan", UserID=501) {
             parameter Enable=true;
-            parameter Password="sah" {
-                userflags %usersetting;
-            }
-            parameter '${prefix_}HashedPassword' {
-                userflags %usersetting;
-            }
+            parameter Password="sah";
+            parameter '${prefix_}HashedPassword';
             parameter GroupParticipation="Users.Group.ssh_wan-group.";
             parameter StaticUser=true;
             parameter Shell="Users.SupportedShell.ash-shell.";
