@@ -8,6 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.23.5 - 2024-06-25(14:00:08 +0000)
+
+### Fixes
+
+- Allow empty password when using hashed password storage in the data model (HOP-5540)
+
+### Other
+
+- Doc: Add documentation on 'Users.CreateNewUser()' api
+- - Handle user enabling/disabling, account locking and empty password
+
 ## Release v0.23.4 - 2024-05-22(07:19:43 +0000)
 
 ### Fixes

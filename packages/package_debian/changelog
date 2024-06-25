@@ -1,3 +1,11 @@
+tr181-usermanagement (0.23.5) unstable; urgency=medium
+
+  * Allow empty password when using hashed password storage in the data model (HOP-5540)
+  * Doc: Add documentation on 'Users.CreateNewUser()' api
+  * - Handle user enabling/disabling, account locking and empty password
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 25 Jun 2024 14:00:08 +0000
+
 tr181-usermanagement (0.23.4) unstable; urgency=medium
 
   * Remove wait for Users. in init script
