@@ -1,3 +1,9 @@
+tr181-usermanagement (0.23.6) unstable; urgency=medium
+
+  * [PCM] Backup/Restore does not restore new user
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 05 Jul 2024 15:45:55 +0000
+
 tr181-usermanagement (0.23.5) unstable; urgency=medium
 
   * Allow empty password when using hashed password storage in the data model (HOP-5540)

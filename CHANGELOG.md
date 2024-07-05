@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.23.6 - 2024-07-05(15:45:54 +0000)
+
+### Other
+
+- [PCM] Backup/Restore does not restore new user
+
 ## Release v0.23.5 - 2024-06-25(14:00:08 +0000)
 
 ### Fixes
