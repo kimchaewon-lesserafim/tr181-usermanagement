@@ -298,8 +298,10 @@ static int32_t fill_userdata_password(userdata_t* p_to_fill, const amxc_var_t* c
 
     when_str_empty(p_to_fill->username, exit);
 
-    if(((!STRING_EMPTY(input_password) && (strcmp(input_password, PASSWORD_SPECIAL_STR) == 0)) &&
-        !STRING_EMPTY(input_hashed_password))) {
+    // Password clear and hashed cannot be used simultaneously, except when the clear password is either empty or equal to '\a'
+    if(!STRING_EMPTY(input_password) &&
+       (strcmp(input_password, PASSWORD_SPECIAL_STR) != 0) &&
+       !STRING_EMPTY(input_hashed_password)) {
         SAH_TRACEZ_WARNING(ME, "Failed to update password of %s. Clear and hashed password parameter are exclusive", p_to_fill->username);
         goto exit;
     }
