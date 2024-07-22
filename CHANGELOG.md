@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.23.7 - 2024-07-22(13:11:12 +0000)
+
+### Other
+
+- [tr181-usermanagement] tr181-usermanagement crashes when trying to remove group
+
 ## Release v0.23.6 - 2024-07-05(15:45:54 +0000)
 
 ### Other
