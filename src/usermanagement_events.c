@@ -1080,6 +1080,7 @@ void _edit_group_id_on_system(const char* const event_name,
     when_failed_trace(sysconf_edit_group(&groupdata), exit, ERROR, "Failed to edit Group on system");
 
     update_group_user_members(group_path);
+
 exit:
     free(group_path);
     clean_groupdata(&groupdata);
@@ -1132,9 +1133,11 @@ void _del_group_from_system(const char* const event_name,
                             const amxc_var_t* event_data,
                             UNUSED void* const priv) {
     SAH_TRACEZ_IN(ME);
-    groupdata_t groupdata;
+    groupdata_t groupdata = {0};
 
     TRACE_I_EVENT("del_group_from_system", event_name);
+
+    init_groupdata(&groupdata);
 
     if(strcmp(event_name, INSTANCE_REMOVED_EVENT_NAME) != 0) {
         TRACE_W_WKOE(INSTANCE_REMOVED_EVENT_NAME, event_name);
@@ -1146,6 +1149,8 @@ void _del_group_from_system(const char* const event_name,
     if(sysconf_del_group(&groupdata) != 0) {
         SAH_TRACEZ_ERROR(ME, "Failed to delete Group from system");
     }
+
 exit:
+    clean_groupdata(&groupdata);
     SAH_TRACEZ_OUT(ME);
 }
