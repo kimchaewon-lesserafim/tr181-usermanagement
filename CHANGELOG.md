@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.23.9 - 2024-07-24(06:43:50 +0000)
+
+### Other
+
+- CLONE - [SSH] Root login doesn't require a password after reboot
+
 ## Release v0.23.8 - 2024-07-23(07:58:36 +0000)
 
 ### Fixes
