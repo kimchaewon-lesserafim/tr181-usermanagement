@@ -100,6 +100,14 @@ typedef struct passwd passwd_sys_t;
 typedef struct spwd spwd_sys_t;
 typedef struct group group_sys_t;
 
+static const struct stat default_stat = {
+    .st_mode = S_IFREG | 0600,
+    .st_uid = 0,
+    .st_gid = 0,
+    .st_nlink = 1,
+    .st_size = 0,
+};
+
 static int32_t iterate_through_db(db_entry_t* p_db_entry,
                                   const amxc_var_t* p_update_data,
                                   operation_t op) {
@@ -162,55 +170,48 @@ exit:
     return rv;
 }
 
-static int32_t copy_file(const char* src_path, const char* dest_path) {
+static int32_t copy_file(const char* src_path, const char* dest_path, const struct stat* file_stat) {
     SAH_TRACEZ_IN(ME);
     int32_t retval = -1;
-    struct stat file_stats;
     FILE* src_file = NULL;
     FILE* dest_file = NULL;
     size_t bytes_read;
-    static uint8_t buf[512];
+    char buffer[512];
 
     when_str_empty_trace(src_path, exit, ERROR, "No source path provided");
     when_str_empty_trace(dest_path, exit, ERROR, "No destination path provided");
+    when_null_trace(file_stat, exit, ERROR, "No file stat given");
 
     src_file = fopen(src_path, "r");
+    when_null_trace(src_file, exit, ERROR, "Failed to open the source %s during copy (%s)", src_path, strerror(errno));
+
     dest_file = fopen(dest_path, "w");
+    when_null_trace(dest_file, exit, ERROR, "Failed to open the destination %s during copy (%s)", dest_path, strerror(errno));
 
-    when_true_trace((src_file == NULL) || (dest_file == NULL),
-                    exit,
-                    ERROR,
-                    "Failed to open the source or destination file during copy");
-
-    when_failed_trace(fstat(fileno(src_file), &file_stats),
-                      exit,
-                      ERROR,
-                      "Failed to stat source file during copy");
-
-    while(!feof(src_file)) {
-        bytes_read = fread(&buf, sizeof(uint8_t), 512, src_file);
-        when_true_trace(ferror(src_file),
-                        exit,
-                        ERROR,
-                        "Failed to read from source file during copy");
-        fwrite(&buf, sizeof(uint8_t), bytes_read, dest_file);
-        when_true_trace(ferror(dest_file),
-                        exit,
-                        ERROR,
-                        "Failed to write to destination file during copy");
+    while((bytes_read = fread(buffer, 1, sizeof(buffer), src_file)) > 0) {
+        when_true_trace(fwrite(buffer, 1, bytes_read, dest_file) != bytes_read,
+                        exit, ERROR,
+                        "Error writing to destination %s file during copy (%s)", dest_path, strerror(errno));
     }
 
+    when_true_trace(ferror(src_file), exit, ERROR, "Error reading from source file %s (%s)", dest_path, strerror(errno));
+
+    when_failed_trace(fchown(fileno(dest_file), file_stat->st_uid, file_stat->st_gid), exit, ERROR,
+                      "Failed to change owner %s during copy (%s)", dest_path, strerror(errno));
+
+    when_failed_trace(fchmod(fileno(dest_file), file_stat->st_mode), exit, ERROR,
+                      "Failed to set file permissions %s during copy (%s)", src_path, strerror(errno));
     retval = 0;
 
 exit:
+
     if(src_file != NULL) {
         fclose(src_file);
-        src_file = NULL;
     }
     if(dest_file != NULL) {
         fclose(dest_file);
-        dest_file = NULL;
     }
+
     SAH_TRACEZ_OUT(ME);
     return retval;
 }
@@ -378,9 +379,13 @@ static int32_t sysconf_update_user_groups(const userdata_t* p_userdata,
     grp_entry_t* p_group_entry = NULL;
     db_entry_t* p_db_entry = NULL;
     bool entry_available = false;
+    struct stat group_file_stat = default_stat;
+
+    when_failed_trace(stat(GROUP_FILENAME, &group_file_stat), exit, ERROR,
+                      "Failed original group file doesn't exist (%s)", strerror(errno));
 
     if((op != DELETE) && (p_userdata->all_group_ids.list == NULL)) {
-        when_failed_trace(copy_file(GROUP_FILENAME, filename),
+        when_failed_trace(copy_file(GROUP_FILENAME, filename, &group_file_stat),
                           exit,
                           ERROR,
                           "Failed to copy original Group file to new Group file: %s",
@@ -688,15 +693,53 @@ static bool sysconf_check_groupdata(const groupdata_t* const group_data, operati
     return retval;
 }
 
+
+static int rename_file(const char* src_path, const char* dest_path, const struct stat* file_stat) {
+    SAH_TRACEZ_IN(ME);
+    int32_t retval = -1;
+    FILE* dest_file = NULL;
+
+    when_null_trace(file_stat, exit, ERROR, "No file stat given");
+
+    when_failed_trace(rename(src_path, dest_path), exit, ERROR,
+                      "Failed to raname %s during rename (%s)", dest_path, strerror(errno));
+    dest_file = fopen(dest_path, "rw");
+    when_null_trace(dest_file, exit, ERROR, "Failed to open the destination %s during rename (%s)", dest_path, strerror(errno));
+
+    when_failed_trace(fchmod(fileno(dest_file), file_stat->st_mode), exit, ERROR,
+                      "Failed to set file permissions %s during rename (%s)", dest_path, strerror(errno));
+    when_failed_trace(fchown(fileno(dest_file), file_stat->st_uid, file_stat->st_gid), exit, ERROR,
+                      "Failed to change owner %s during rename (%s)", dest_path, strerror(errno));
+
+    retval = 0;
+
+exit:
+    if(dest_file != NULL) {
+        fclose(dest_file);
+    }
+    SAH_TRACEZ_OUT(ME);
+    return retval;
+}
+
 static int32_t sysconf_user_file_transaction(void) {
     SAH_TRACEZ_IN(ME);
     int32_t retval = -1;
     int32_t success = 0;
     bool dirty = false;
+    struct stat passwd_file_stat = default_stat;
+    struct stat shadow_file_stat = default_stat;
+    struct stat group_file_stat = default_stat;
 
-    success |= copy_file(PASSWD_FILENAME, BACKUP_PASSWD_FILENAME);
-    success |= copy_file(SHADOW_FILENAME, BACKUP_SHADOW_FILENAME);
-    success |= copy_file(GROUP_FILENAME, BACKUP_GROUP_FILENAME);
+    when_failed_trace(stat(GROUP_FILENAME, &group_file_stat), exit, ERROR,
+                      "Failed original group file doesn't exist (%s)", strerror(errno));
+    when_failed_trace(stat(PASSWD_FILENAME, &passwd_file_stat), exit, ERROR,
+                      "Failed original passwd file doesn't exist (%s)", strerror(errno));
+    when_failed_trace(stat(SHADOW_FILENAME, &shadow_file_stat), exit, ERROR,
+                      "Failed original shadow file doesn't exist (%s)", strerror(errno));
+
+    success |= copy_file(PASSWD_FILENAME, BACKUP_PASSWD_FILENAME, &group_file_stat);
+    success |= copy_file(SHADOW_FILENAME, BACKUP_SHADOW_FILENAME, &passwd_file_stat);
+    success |= copy_file(GROUP_FILENAME, BACKUP_GROUP_FILENAME, &shadow_file_stat);
     when_true_trace(success != 0,
                     exit,
                     ERROR,
@@ -704,9 +747,9 @@ static int32_t sysconf_user_file_transaction(void) {
                     strerror(errno));
 
     dirty = true;
-    success |= rename(TEMP_PASSWD_FILENAME, PASSWD_FILENAME);
-    success |= rename(TEMP_SHADOW_FILENAME, SHADOW_FILENAME);
-    success |= rename(TEMP_GROUP_FILENAME, GROUP_FILENAME);
+    success |= rename_file(TEMP_PASSWD_FILENAME, PASSWD_FILENAME, &passwd_file_stat);
+    success |= rename_file(TEMP_SHADOW_FILENAME, SHADOW_FILENAME, &shadow_file_stat);
+    success |= rename_file(TEMP_GROUP_FILENAME, GROUP_FILENAME, &group_file_stat);
     when_true_trace(success != 0,
                     exit,
                     ERROR,
@@ -718,9 +761,9 @@ static int32_t sysconf_user_file_transaction(void) {
 
 exit:
     if(dirty) {
-        rename(BACKUP_PASSWD_FILENAME, PASSWD_FILENAME);
-        rename(BACKUP_SHADOW_FILENAME, SHADOW_FILENAME);
-        rename(BACKUP_GROUP_FILENAME, GROUP_FILENAME);
+        rename_file(BACKUP_PASSWD_FILENAME, PASSWD_FILENAME, &passwd_file_stat);
+        rename_file(BACKUP_SHADOW_FILENAME, SHADOW_FILENAME, &shadow_file_stat);
+        rename_file(BACKUP_GROUP_FILENAME, GROUP_FILENAME, &group_file_stat);
     }
 
     remove(BACKUP_PASSWD_FILENAME);
@@ -885,27 +928,22 @@ exit:
 static int32_t sysconf_group_file_transaction(void) {
     SAH_TRACEZ_IN(ME);
     int32_t retval = -1;
-    int32_t success = 0;
     bool dirty = false;
+    struct stat group_file_stat = default_stat;
 
-    if(copy_file(GROUP_FILENAME, BACKUP_GROUP_FILENAME) != 0) {
-        goto exit;
-    }
+    when_failed_trace(stat(GROUP_FILENAME, &group_file_stat), exit, ERROR,
+                      "Failed original group file doesn't exist (%s)", strerror(errno));
 
+    when_failed(copy_file(GROUP_FILENAME, BACKUP_GROUP_FILENAME, &group_file_stat), exit);
     dirty = true;
-    success = rename(TEMP_GROUP_FILENAME, GROUP_FILENAME);
-    if(success != 0) {
-        goto exit;
-    }
+    when_failed(rename_file(TEMP_GROUP_FILENAME, GROUP_FILENAME, &group_file_stat), exit);
     dirty = false;
-
     remove(BACKUP_GROUP_FILENAME);
-
     retval = 0;
 
 exit:
     if(dirty) {
-        rename(BACKUP_GROUP_FILENAME, GROUP_FILENAME);
+        rename_file(BACKUP_GROUP_FILENAME, GROUP_FILENAME, &group_file_stat);
     }
     SAH_TRACEZ_OUT(ME);
     return retval;
