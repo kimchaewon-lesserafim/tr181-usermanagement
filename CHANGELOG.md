@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.23.10 - 2024-08-02(13:54:57 +0000)
+
+### Other
+
+- - [tr181-usermanagement] Ensure that the original permissions and ownership are preserved for passwd, shadow, and group files.
+
 ## Release v0.23.9 - 2024-07-24(06:43:50 +0000)
 
 ### Other
