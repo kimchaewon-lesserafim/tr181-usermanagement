@@ -406,7 +406,7 @@ void test_edit_user_password(UNUSED void** state) {
     will_return(__wrap_sysconf_edit_user, &expected_user);
     will_return(__wrap_sysconf_edit_user, 0);
 
-    _edit_user_on_system("dm:object-changed", p_event_variant, NULL);
+    _edit_user_password_on_system("dm:object-changed", p_event_variant, NULL);
 
     dm_check_password(test_user.username, PASSWORD_SPECIAL_STR, NEW_HASHED_PASSWORD);
 
@@ -445,7 +445,7 @@ void test_edit_user_password_empty(UNUSED void** state) {
     will_return(__wrap_sysconf_edit_user, &expected_user);
     will_return(__wrap_sysconf_edit_user, 0);
 
-    _edit_user_on_system("dm:object-changed", p_event_variant, NULL);
+    _edit_user_password_on_system("dm:object-changed", p_event_variant, NULL);
 
     dm_check_password(test_user.username, PASSWORD_SPECIAL_STR, PASSWORD_EMPTY_STR);
 
@@ -481,7 +481,7 @@ void test_edit_user_hashed_password(UNUSED void** state) {
     will_return(__wrap_sysconf_edit_user, &expected_user);
     will_return(__wrap_sysconf_edit_user, 0);
 
-    _edit_user_on_system("dm:object-changed", p_event_variant, NULL);
+    _edit_user_password_on_system("dm:object-changed", p_event_variant, NULL);
 
     dm_check_password(test_user.username, PASSWORD_SPECIAL_STR, NEW_HASHED_PASSWORD);
 

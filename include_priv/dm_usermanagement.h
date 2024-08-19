@@ -93,7 +93,7 @@ amxd_status_t _add_instance(amxd_object_t* object, amxd_param_t* param, amxd_act
 amxd_status_t _delete_instance_if_false(amxd_object_t* object, amxd_param_t* param, amxd_action_t reason, const amxc_var_t* const args, amxc_var_t* const retval, void* priv);
 
 void _sync_user_to_system(const char* const event_name, const amxc_var_t* event_data, void* const priv);
-void _edit_user_on_system(const char* const event_name, const amxc_var_t* event_data, void* const priv);
+void _edit_user_password_on_system(const char* const event_name, const amxc_var_t* event_data, void* const priv);
 void _edit_user_name_on_system(const char* const event_name, const amxc_var_t* event_data, void* const priv);
 void _edit_user_id_on_system(const char* const event_name, const amxc_var_t* event_data, void* const priv);
 void _edit_user_shell_on_system(const char* const event_name, const amxc_var_t* event_data, void* const priv);
@@ -101,6 +101,8 @@ void _edit_user_role_participation_on_system(const char* const event_name, const
 void _edit_user_group_participation_on_system(const char* const event_name, const amxc_var_t* event_data, void* const priv);
 void _edit_user_home_directory_on_system(const char* const event_name, const amxc_var_t* event_data, void* const priv);
 void _edit_user_enable(const char* const event_name, const amxc_var_t* event_data, void* const priv);
+void _edit_user_fallback(const char* const event_name, const amxc_var_t* event_data, void* const priv);
+
 void _del_user_from_system(const char* const event_name, const amxc_var_t* event_data, void* const priv);
 
 void _sync_group_to_system(const char* const event_name, const amxc_var_t* event_data, void* const priv);

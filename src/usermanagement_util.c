@@ -73,11 +73,6 @@
 #define DM_HASHEDPASSWD_NAME "HashedPassword"
 #define DM_HOME_DIRECTORY_NAME "HomeDirectory"
 
-typedef struct _parameter_handler {
-    const char* parameter_name;
-    amxc_llist_it_t ll_it;
-} parameter_handler_t;
-
 typedef struct _path {
     const char* path;
     amxc_llist_it_t ll_it;
@@ -88,7 +83,6 @@ char* _home_directory_path = NULL;
 
 amxc_llist_t* _shared_paths = NULL;
 amxc_llist_t* _forbidden_paths = NULL;
-amxc_llist_t* _parameters_with_dedicated_handler = NULL;
 
 const cstring_t get_home_directory_path(void) {
 
@@ -116,61 +110,6 @@ const cstring_t get_hashed_password_path(void) {
 void delete_variant_from_llist_it(amxc_llist_it_t* it) {
     amxc_var_t* variant = amxc_var_from_llist_it(it);
     amxc_var_delete(&variant);
-}
-
-static void parameter_handler_delete(amxc_llist_it_t* lit) {
-    parameter_handler_t* d = NULL;
-
-    when_null(lit, exit);
-    d = amxc_container_of(lit, parameter_handler_t, ll_it);
-    free(d);
-exit:
-    return;
-}
-
-static void parameter_handler_add(amxc_llist_t* list, const char* parameter_name) {
-    parameter_handler_t* d = NULL;
-
-    when_null(list, exit);
-    d = (parameter_handler_t*) calloc(1, sizeof(parameter_handler_t));
-    when_null(d, exit);
-    d->parameter_name = parameter_name;
-    when_failed(amxc_llist_append(list, &d->ll_it), failed);
-exit:
-    return;
-failed:
-    free(d);
-    return;
-}
-
-bool check_if_parameters_have_dedicated_handler(const amxc_htable_t* p_parameters) {
-
-    bool has_dedicated_handler = false;
-    size_t count = 0;
-    when_null(p_parameters, exit);
-
-    if(_parameters_with_dedicated_handler == NULL) {
-        amxc_llist_new(&_parameters_with_dedicated_handler);
-        amxc_llist_init(_parameters_with_dedicated_handler);
-        parameter_handler_add(_parameters_with_dedicated_handler, DM_USERNAME);
-        parameter_handler_add(_parameters_with_dedicated_handler, DM_USERID);
-        parameter_handler_add(_parameters_with_dedicated_handler, DM_ENABLE_NAME);
-        parameter_handler_add(_parameters_with_dedicated_handler, DM_GROUP_PARTICIPATION_NAME);
-        parameter_handler_add(_parameters_with_dedicated_handler, DM_ROLE_PARTICIPATION_NAME);
-        parameter_handler_add(_parameters_with_dedicated_handler, DM_SHELL_NAME);
-        parameter_handler_add(_parameters_with_dedicated_handler, get_home_directory_path());
-    }
-
-    amxc_llist_for_each(lit, _parameters_with_dedicated_handler) {
-        parameter_handler_t* d = amxc_container_of(lit, parameter_handler_t, ll_it);
-        if(amxc_htable_contains(p_parameters, d->parameter_name)) {
-            count++;
-        }
-    }
-
-    has_dedicated_handler = (amxc_htable_size(p_parameters) == count);
-exit:
-    return has_dedicated_handler;
 }
 
 static void llist_path_delete(amxc_llist_it_t* lit) {
@@ -260,7 +199,6 @@ void utils_cleanup(void) {
     free(_home_directory_path);
     _home_directory_path = NULL;
 
-    amxc_llist_delete(&_parameters_with_dedicated_handler, parameter_handler_delete);
     amxc_llist_delete(&_shared_paths, llist_path_delete);
     amxc_llist_delete(&_forbidden_paths, llist_path_delete);
 }

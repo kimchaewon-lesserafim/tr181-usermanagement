@@ -80,7 +80,6 @@ const cstring_t get_home_directory_path(void);
 
 bool is_shared_path(const char* path);
 bool is_forbidden_path(const char* path);
-bool check_if_parameters_have_dedicated_handler(const amxc_htable_t* p_parameters);
 
 #ifdef __cplusplus
 }

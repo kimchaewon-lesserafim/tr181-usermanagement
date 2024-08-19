@@ -122,7 +122,7 @@ exit:
     return group;
 }
 
-static bool is_internal_dm_update(const amxd_object_t* p_object, const amxc_var_t* edit_event_data) {
+static bool check_and_reset_internal_dm_update(const amxd_object_t* p_object, const amxc_var_t* edit_event_data) {
     SAH_TRACEZ_IN(ME);
     // The purpose of this function is to prevent an infinite loopback of events.
     // The plugin modifies itself as it computes hashed passwords based on the clear password given.
@@ -461,9 +461,9 @@ exit:
     return retval;
 }
 
-static int32_t fill_userdata_edit(userdata_t* p_to_fill,
-                                  const char* const field_name,
-                                  const amxc_var_t* const p_value) {
+static int32_t fill_userdata_password_on_edit(userdata_t* p_to_fill,
+                                              const char* const field_name,
+                                              const amxc_var_t* const p_value) {
     SAH_TRACEZ_IN(ME);
     int32_t retval = -1;
     const amxc_var_t* p_new_value_var;
@@ -492,8 +492,6 @@ static int32_t fill_userdata_edit(userdata_t* p_to_fill,
         p_to_fill->hashed_password = GET_CHAR(p_new_value_var, NULL);
         p_to_fill->password = PASSWORD_SPECIAL_STR;
         retval = 0;
-    } else if(strcmp(field_name, "Shell") == 0) {
-        retval = fill_userdata_shell(p_to_fill, p_new_value_var);
     }
 
 exit:
@@ -556,7 +554,7 @@ void _sync_user_to_system(const char* const event_name,
 
 
     if(STRING_EMPTY(userdata.previous_username)) {
-        // No username provided, it has been overlooed with alias, data model must be updated
+        // No username provided, it has been overloaded with alias, data model must be updated
         update_needed |= true;
         dm_overload_user_name(&user_tansaction, &userdata);
     }
@@ -648,7 +646,8 @@ void _edit_user_role_participation_on_system(const char* const event_name,
 
     p_user_object = amxd_dm_signal_get_object(usermanagement_get_dm(), event_data);
 
-    when_true_trace(is_internal_dm_update(p_user_object, event_data), exit, INFO, "internal update, nothing to do");
+    when_true_trace(check_and_reset_internal_dm_update(p_user_object, event_data),
+                    exit, INFO, "internal update, nothing to do");
 
     fill_user_data_from_dm(&userdata, p_user_object);
     when_true_trace(userdata_is_empty(userdata), exit, ERROR, "User data is empty");
@@ -684,7 +683,8 @@ void _edit_user_enable(const char* const event_name,
 
     p_user_object = amxd_dm_signal_get_object(usermanagement_get_dm(), event_data);
 
-    when_true_trace(is_internal_dm_update(p_user_object, event_data), exit, INFO, "internal update, nothing to do");
+    when_true_trace(check_and_reset_internal_dm_update(p_user_object, event_data),
+                    exit, INFO, "internal update, nothing to do");
 
     fill_user_data_from_dm(&userdata, p_user_object);
     when_true_trace(userdata_is_empty(userdata), exit, ERROR, "User data is empty");
@@ -717,7 +717,8 @@ void _edit_user_group_participation_on_system(const char* const event_name,
 
     p_user_object = amxd_dm_signal_get_object(usermanagement_get_dm(), event_data);
 
-    when_true_trace(is_internal_dm_update(p_user_object, event_data), exit, INFO, "internal update, nothing to do");
+    when_true_trace(check_and_reset_internal_dm_update(p_user_object, event_data),
+                    exit, INFO, "internal update, nothing to do");
 
     fill_user_data_from_dm(&userdata, p_user_object);
     fill_userdata_groups(&userdata, GETP_ARG(event_data, "parameters.GroupParticipation.to"));
@@ -758,7 +759,8 @@ void _edit_user_id_on_system(const char* const event_name,
     }
 
     p_user_object = amxd_dm_signal_get_object(usermanagement_get_dm(), event_data);
-    when_true_trace(is_internal_dm_update(p_user_object, event_data), exit, INFO, "internal update, nothing to do");
+    when_true_trace(check_and_reset_internal_dm_update(p_user_object, event_data),
+                    exit, INFO, "internal update, nothing to do");
 
     fill_user_data_from_dm(&userdata, p_user_object);
 
@@ -806,7 +808,8 @@ void _edit_user_name_on_system(const char* const event_name,
     }
 
     p_user_object = amxd_dm_signal_get_object(usermanagement_get_dm(), event_data);
-    when_true_trace(is_internal_dm_update(p_user_object, event_data), exit, INFO, "internal update, nothing to do");
+    when_true_trace(check_and_reset_internal_dm_update(p_user_object, event_data),
+                    exit, INFO, "internal update, nothing to do");
 
     fill_user_data_from_dm(&userdata, p_user_object);
     username_var = GETP_ARG(event_data, "parameters.Username");
@@ -854,7 +857,8 @@ void _edit_user_shell_on_system(const char* const event_name,
     }
 
     p_user_object = amxd_dm_signal_get_object(usermanagement_get_dm(), event_data);
-    when_true_trace(is_internal_dm_update(p_user_object, event_data), exit, INFO, "internal update, nothing to do");
+    when_true_trace(check_and_reset_internal_dm_update(p_user_object, event_data),
+                    exit, INFO, "internal update, nothing to do");
 
     fill_user_data_from_dm(&userdata, p_user_object);
     when_failed_trace(fill_userdata_shell(&userdata, GETP_ARG(event_data, "parameters.Shell.to")),
@@ -893,7 +897,8 @@ void _edit_user_home_directory_on_system(UNUSED const char* const event_name,
     }
 
     p_user_object = amxd_dm_signal_get_object(usermanagement_get_dm(), event_data);
-    when_true_trace(is_internal_dm_update(p_user_object, event_data), exit, INFO, "internal update, nothing to do");
+    when_true_trace(check_and_reset_internal_dm_update(p_user_object, event_data),
+                    exit, INFO, "internal update, nothing to do");
 
     fill_user_data_from_dm(&userdata, p_user_object);
 
@@ -919,16 +924,16 @@ exit:
     SAH_TRACEZ_OUT(ME);
 }
 
-void _edit_user_on_system(const char* const event_name,
-                          const amxc_var_t* event_data,
-                          UNUSED void* const priv) {
+void _edit_user_password_on_system(const char* const event_name,
+                                   const amxc_var_t* event_data,
+                                   UNUSED void* const priv) {
     SAH_TRACEZ_IN(ME);
     userdata_t userdata = {0};
     amxd_object_t* p_user_object = NULL;
     amxd_trans_t user_tansaction;
     const amxc_htable_t* p_parameters = NULL;
 
-    TRACE_I_EVENT("edit_user_on_system", event_name);
+    TRACE_I_EVENT("edit_user_password_on_system", event_name);
 
     amxd_trans_init(&user_tansaction);
     init_userdata(&userdata);
@@ -939,13 +944,10 @@ void _edit_user_on_system(const char* const event_name,
     }
 
     p_user_object = amxd_dm_signal_get_object(usermanagement_get_dm(), event_data);
-    when_true_trace(is_internal_dm_update(p_user_object, event_data), exit, INFO, "internal update, nothing to do");
+    when_true_trace(check_and_reset_internal_dm_update(p_user_object, event_data),
+                    exit, INFO, "internal update, nothing to do");
 
     p_parameters = amxc_var_constcast(amxc_htable_t, GETP_ARG(event_data, "parameters"));
-
-    // check if there is only parameters processed by specific callbacks, nothing to do here, exit
-    when_true_trace(check_if_parameters_have_dedicated_handler(p_parameters),
-                    exit, INFO, "parameters handle in specific callback, skip processing.");
 
     // fill user data based on current data model state
     fill_user_data_from_dm(&userdata, p_user_object);
@@ -955,7 +957,7 @@ void _edit_user_on_system(const char* const event_name,
         const amxc_var_t* p_parameter_value = amxc_var_from_htable_it(hit);
         const char* const parameter_name = amxc_htable_it_get_key(hit);
 
-        if(fill_userdata_edit(&userdata, parameter_name, p_parameter_value) != 0) {
+        if(fill_userdata_password_on_edit(&userdata, parameter_name, p_parameter_value) != 0) {
             goto exit;
         }
     }
@@ -978,6 +980,22 @@ exit:
     clean_userdata(&userdata);
     SAH_TRACEZ_OUT(ME);
     return;
+}
+
+void _edit_user_fallback(UNUSED const char* const event_name,
+                         const amxc_var_t* event_data,
+                         UNUSED void* const priv) {
+    SAH_TRACEZ_IN(ME);
+    amxd_object_t* p_user_object = NULL;
+
+    TRACE_I_EVENT("edit_user_fallback", event_name);
+
+    p_user_object = amxd_dm_signal_get_object(usermanagement_get_dm(), event_data);
+    when_true_trace(check_and_reset_internal_dm_update(p_user_object, event_data),
+                    exit, INFO, "internal update, nothing to do");
+
+exit:
+    SAH_TRACEZ_OUT(ME);
 }
 
 void _del_user_from_system(const char* const event_name,
@@ -1036,7 +1054,8 @@ void _edit_group_name_on_system(const char* const event_name,
     }
 
     p_group_object = amxd_dm_signal_get_object(usermanagement_get_dm(), event_data);
-    when_true_trace(is_internal_dm_update(p_group_object, event_data), exit, INFO, "internal update, nothing to do");
+    when_true_trace(check_and_reset_internal_dm_update(p_group_object, event_data),
+                    exit, INFO, "internal update, nothing to do");
 
     fill_groupdata_from_dm(&groupdata, p_group_object);
     group_var = GETP_ARG(event_data, "parameters.Groupname");
@@ -1103,7 +1122,8 @@ void _edit_group_id_on_system(const char* const event_name,
     }
 
     p_group_object = amxd_dm_signal_get_object(usermanagement_get_dm(), event_data);
-    when_true_trace(is_internal_dm_update(p_group_object, event_data), exit, INFO, "internal update, nothing to do");
+    when_true_trace(check_and_reset_internal_dm_update(p_group_object, event_data),
+                    exit, INFO, "internal update, nothing to do");
 
     group_path = amxd_object_get_path(p_group_object, AMXD_OBJECT_NAMED);
     when_null(group_path, exit);
@@ -1143,7 +1163,8 @@ void _edit_group_role_participation_on_system(const char* const event_name,
 
     p_group_object = amxd_dm_signal_get_object(usermanagement_get_dm(), event_data);
 
-    when_true_trace(is_internal_dm_update(p_group_object, event_data), exit, INFO, "internal update, nothing to do");
+    when_true_trace(check_and_reset_internal_dm_update(p_group_object, event_data),
+                    exit, INFO, "internal update, nothing to do");
 
     fill_groupdata_from_dm(&groupdata, p_group_object);
     fill_groupdata_role_paths(&groupdata, GET_ARG(event_data, "parameters.RoleParticipation.to"));

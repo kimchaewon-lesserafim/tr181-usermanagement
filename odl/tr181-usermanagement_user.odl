@@ -203,8 +203,10 @@
     on event "dm:object-changed" call edit_user_id_on_system
         filter 'path matches "Users\.User\.[0-9]+\.$" &&
                 contains("parameters.UserID")';
-    on event "dm:object-changed" call edit_user_on_system
-        filter 'path matches "Users\.User\.[0-9]+\.$"';
+    on event "dm:object-changed" call edit_user_password_on_system
+        filter 'path matches "Users\.User\.[0-9]+\.$" &&
+                (contains("parameters.Password") ||
+                contains("parameters.${prefix_}HashedPassword"))';
     on event "dm:object-changed" call edit_user_role_participation_on_system
         filter 'path matches "Users\.User\.[0-9]+\.$" &&
                 contains("parameters.RoleParticipation")';
@@ -220,6 +222,8 @@
     on event "dm:object-changed" call edit_user_enable
         filter 'path matches "Users\.User\.[0-9]+\.$" &&
                 contains("parameters.Enable")';
+    on event "dm:object-changed" call edit_user_fallback
+        filter 'path matches "Users\.User\.[0-9]+\.$"';
 
     on event "dm:instance-removed" of "Users.User." call del_user_from_system;
 }
