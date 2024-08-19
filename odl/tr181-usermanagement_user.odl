@@ -214,6 +214,9 @@
     on event "dm:object-changed" call edit_user_home_directory_on_system
         filter 'path matches "Users\.User\.[0-9]+\.$" &&
                 contains("parameters.${prefix_}HomeDirectory")';
+    on event "dm:object-changed" call edit_user_shell_on_system
+        filter 'path matches "Users\.User\.[0-9]+\.$" &&
+                contains("parameters.Shell")';
     on event "dm:object-changed" call edit_user_enable
         filter 'path matches "Users\.User\.[0-9]+\.$" &&
                 contains("parameters.Enable")';

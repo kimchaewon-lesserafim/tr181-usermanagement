@@ -836,6 +836,39 @@ exit:
     return;
 }
 
+void _edit_user_shell_on_system(const char* const event_name,
+                                const amxc_var_t* event_data,
+                                UNUSED void* const priv) {
+
+    SAH_TRACEZ_IN(ME);
+    userdata_t userdata = {0};
+    amxd_object_t* p_user_object = NULL;
+
+    TRACE_I_EVENT("edit_user_shell_on_system", event_name);
+
+    init_userdata(&userdata);
+
+    if(strcmp(event_name, OBJECT_CHANGED_EVENT_NAME) != 0) {
+        TRACE_W_WKOE(OBJECT_CHANGED_EVENT_NAME, event_name);
+        goto exit;
+    }
+
+    p_user_object = amxd_dm_signal_get_object(usermanagement_get_dm(), event_data);
+    when_true_trace(is_internal_dm_update(p_user_object, event_data), exit, INFO, "internal update, nothing to do");
+
+    fill_user_data_from_dm(&userdata, p_user_object);
+    when_failed_trace(fill_userdata_shell(&userdata, GETP_ARG(event_data, "parameters.Shell.to")),
+                      exit, ERROR, "Failed to initialize transaction");
+
+    SAH_TRACEZ_INFO(ME, "Update sysconf for user: %s", userdata.username);
+    when_false_trace(sysconf_edit_user(&userdata) == 0, exit, ERROR, "Failed to edit User on system");
+
+exit:
+    clean_userdata(&userdata);
+    SAH_TRACEZ_OUT(ME);
+    return;
+}
+
 void _edit_user_home_directory_on_system(UNUSED const char* const event_name,
                                          UNUSED const amxc_var_t* event_data,
                                          UNUSED void* const priv) {

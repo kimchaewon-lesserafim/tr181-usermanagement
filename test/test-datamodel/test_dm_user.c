@@ -551,7 +551,7 @@ void test_edit_user_shell(UNUSED void** state) {
     will_return(__wrap_sysconf_edit_user, &edited_user);
     will_return(__wrap_sysconf_edit_user, 0);
 
-    _edit_user_on_system("dm:object-changed", p_event_variant, NULL);
+    _edit_user_shell_on_system("dm:object-changed", p_event_variant, NULL);
 
     amxc_var_delete(&p_event_variant);
 

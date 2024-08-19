@@ -96,6 +96,7 @@ void _sync_user_to_system(const char* const event_name, const amxc_var_t* event_
 void _edit_user_on_system(const char* const event_name, const amxc_var_t* event_data, void* const priv);
 void _edit_user_name_on_system(const char* const event_name, const amxc_var_t* event_data, void* const priv);
 void _edit_user_id_on_system(const char* const event_name, const amxc_var_t* event_data, void* const priv);
+void _edit_user_shell_on_system(const char* const event_name, const amxc_var_t* event_data, void* const priv);
 void _edit_user_role_participation_on_system(const char* const event_name, const amxc_var_t* event_data, void* const priv);
 void _edit_user_group_participation_on_system(const char* const event_name, const amxc_var_t* event_data, void* const priv);
 void _edit_user_home_directory_on_system(const char* const event_name, const amxc_var_t* event_data, void* const priv);
