@@ -88,7 +88,6 @@ typedef struct _userdata_t {
     const char* previous_username;
     const char* password;
     const char* hashed_password;
-    bool password_updated;
     uid_t user_id;
     gid_t primary_group_id;
     gid_list_t all_group_ids;

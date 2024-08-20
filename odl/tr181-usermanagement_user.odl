@@ -80,7 +80,6 @@
             %persistent string Password = "" {
                 on action validate call check_maximum_length 64;
                 on action read call hide_value;
-                userflags %usersetting;
             }
 
             /**
