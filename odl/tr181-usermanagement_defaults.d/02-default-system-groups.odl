@@ -56,5 +56,9 @@
             parameter Enable = true;
             parameter StaticGroup=true;
         }
+        instance add(0, "certificates-group", Groupname="certificates", GroupID=250) {
+            parameter Enable = true;
+            parameter StaticGroup=true;
+        }
     }
 }

@@ -60,7 +60,15 @@
         instance add(0, "mosquitto-user", Username="mosquitto", UserID=200) {
             parameter Enable=true;
             parameter Password="";
-            parameter GroupParticipation="Users.Group.mosquitto-group.";
+            parameter GroupParticipation="Users.Group.certificates-group.";
+            parameter StaticUser=true;
+            parameter Shell="Users.SupportedShell.false-shell.";
+            parameter '${prefix_}HomeDirectory'="/var";
+        }
+        instance add(0, "certificates-user", Username="certificates", UserID=250) {
+            parameter Enable=true;
+            parameter Password="";
+            parameter GroupParticipation="Users.Group.certificates-group.";
             parameter StaticUser=true;
             parameter Shell="Users.SupportedShell.false-shell.";
             parameter '${prefix_}HomeDirectory'="/var";
