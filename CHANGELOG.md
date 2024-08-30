@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.23.12 - 2024-08-30(11:46:17 +0000)
+
+### Other
+
+- - Users.User.{i}.X_PRPL-COM_HashedPassword must take precedence over Users.User.{i}.Password
+
 ## Release v0.23.11 - 2024-08-30(09:46:34 +0000)
 
 ### Other

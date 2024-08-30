@@ -1,3 +1,9 @@
+tr181-usermanagement (0.23.12) unstable; urgency=medium
+
+  * - Users.User.{i}.X_PRPL-COM_HashedPassword must take precedence over Users.User.{i}.Password
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 30 Aug 2024 11:46:20 +0000
+
 tr181-usermanagement (0.23.11) unstable; urgency=medium
 
   * Add new user/group for certificates to allow mosquitto to load them when running as non-root
