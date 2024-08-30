@@ -1,3 +1,9 @@
+tr181-usermanagement (0.23.11) unstable; urgency=medium
+
+  * Add new user/group for certificates to allow mosquitto to load them when running as non-root
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 30 Aug 2024 09:46:35 +0000
+
 tr181-usermanagement (0.23.10) unstable; urgency=medium
 
   * - [tr181-usermanagement] Ensure that the original permissions and ownership are preserved for passwd, shadow, and group files.
