@@ -1,3 +1,9 @@
+tr181-usermanagement (0.23.13) unstable; urgency=medium
+
+  * [AppArmor] Create AppAmor profile for plugins
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 10 Sep 2024 07:15:15 +0000
+
 tr181-usermanagement (0.23.12) unstable; urgency=medium
 
   * - Users.User.{i}.X_PRPL-COM_HashedPassword must take precedence over Users.User.{i}.Password
