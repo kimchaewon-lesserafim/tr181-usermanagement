@@ -5,6 +5,7 @@
             parameter Password="";
             parameter GroupParticipation="Users.Group.lighttpd-group.";
             parameter StaticUser=true;
+            parameter Shell="Users.SupportedShell.false-shell.";
             parameter '${prefix_}HomeDirectory'="/home/lighttpd";
         }
         instance add(0, "tr181_app-user", Username="tr181_app", UserID=10) {

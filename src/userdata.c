@@ -183,11 +183,19 @@ int32_t fill_userdata_shell(userdata_t* p_to_fill, const amxc_var_t* const p_she
     SAH_TRACEZ_IN(ME);
     int32_t rv = -1;
     amxd_object_t* p_shell_object = NULL;
+    const char* shell_path = NULL;
 
     when_null_trace(p_to_fill, exit, ERROR, "No userdata provided");
-    when_null_trace(p_shell_path, exit, ERROR, "No shell path provided");
 
-    p_shell_object = amxd_dm_findf(usermanagement_get_dm(), "%s", GET_CHAR(p_shell_path, NULL));
+    if(p_shell_path != NULL) {
+        shell_path = GET_CHAR(p_shell_path, NULL);
+    }
+
+    if(STRING_EMPTY(shell_path)) {
+        shell_path = DM_USER_SUPPORTED_SHELL_DEFAULT;
+    }
+
+    p_shell_object = amxd_dm_findf(usermanagement_get_dm(), "%s", shell_path);
     p_to_fill->shell_path = GET_CHAR(amxd_object_get_param_value(p_shell_object, "Name"), NULL);
     rv = 0;
 
