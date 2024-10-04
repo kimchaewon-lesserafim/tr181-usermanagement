@@ -203,37 +203,40 @@ exit:
     return;
 }
 
-static void dm_overload_group_empty_fields(amxd_trans_t* trans, amxd_object_t* p_object, UNUSED const char* name) {
+static bool dm_overload_group_empty_fields(amxd_trans_t* trans, amxd_object_t* p_object, UNUSED const char* name) {
     SAH_TRACEZ_IN(ME);
-    amxd_param_t* groups_param = NULL;
+    bool update_needed = false;
 
     when_null(trans, exit);
+    when_null(p_object, exit);
 
-    groups_param = amxd_object_get_param_def(p_object, DM_GROUP_PARTICIPATION_NAME);
-    when_null_trace(groups_param, exit, ERROR, "User %s group pariticpation is NULL", name);
-
-    SAH_TRACEZ_INFO(ME, "Overload group with %s for %s.", DM_USER_GROUP_PARTICIPATION_DEFAULT, name);
-    amxd_trans_set_cstring_t(trans, DM_GROUP_PARTICIPATION_NAME, DM_USER_GROUP_PARTICIPATION_DEFAULT);
-    mark_as_internal_dm_update(trans);
-
+    if(STRING_EMPTY(GET_CHAR(amxd_object_get_param_value(p_object, DM_GROUP_PARTICIPATION_NAME), NULL))) {
+        SAH_TRACEZ_INFO(ME, "Overload group with %s for %s.", DM_USER_GROUP_PARTICIPATION_DEFAULT, name);
+        amxd_trans_set_cstring_t(trans, DM_GROUP_PARTICIPATION_NAME, DM_USER_GROUP_PARTICIPATION_DEFAULT);
+        mark_as_internal_dm_update(trans);
+        update_needed = true;
+    }
 exit:
     SAH_TRACEZ_OUT(ME);
+    return update_needed;
 }
 
-static void dm_overload_role_empty_fields(amxd_trans_t* trans, amxd_object_t* p_object, UNUSED const char* name) {
+static bool dm_overload_role_empty_fields(amxd_trans_t* trans, amxd_object_t* p_object, UNUSED const char* name) {
     SAH_TRACEZ_IN(ME);
-    amxd_param_t* roles_param = amxd_object_get_param_def(p_object, DM_ROLE_PARTICIPATION_NAME);
-
+    bool update_needed = false;
     when_null(trans, exit);
+    when_null(p_object, exit);
 
-    when_null_trace(roles_param, exit, ERROR, "User %s role pariticpation is NULL", name);
-    SAH_TRACEZ_INFO(ME, "Overload role with %s for %s.", DM_USER_ROLE_PARTICIPATION_DEFAULT, name);
-
-    amxd_trans_set_cstring_t(trans, DM_ROLE_PARTICIPATION_NAME, DM_USER_ROLE_PARTICIPATION_DEFAULT);
-    mark_as_internal_dm_update(trans);
-
+    if(STRING_EMPTY(GET_CHAR(amxd_object_get_param_value(p_object, DM_ROLE_PARTICIPATION_NAME), NULL))) {
+        SAH_TRACEZ_INFO(ME, "Overload role with %s for %s.", DM_USER_ROLE_PARTICIPATION_DEFAULT, name);
+        amxd_trans_set_cstring_t(trans, DM_ROLE_PARTICIPATION_NAME, DM_USER_ROLE_PARTICIPATION_DEFAULT);
+        mark_as_internal_dm_update(trans);
+        update_needed = true;
+    }
 exit:
     SAH_TRACEZ_OUT(ME);
+    return update_needed;
+
 }
 
 static bool dm_overload_group_fields_if_needed(amxd_trans_t* trans, amxd_object_t* p_object, const groupdata_t* goupdata) {
@@ -244,11 +247,7 @@ static bool dm_overload_group_fields_if_needed(amxd_trans_t* trans, amxd_object_
     when_null(p_object, exit);
     when_null(goupdata, exit);
 
-    if(STRING_EMPTY(goupdata->role_paths)) {
-        dm_overload_role_empty_fields(trans, p_object, goupdata->groupname);
-        update_needed = true;
-    }
-
+    update_needed = dm_overload_role_empty_fields(trans, p_object, goupdata->groupname);
 exit:
     SAH_TRACEZ_OUT(ME);
     return update_needed;
@@ -262,7 +261,7 @@ static bool dm_overload_shell_empty_fields(amxd_trans_t* trans, amxd_object_t* p
     when_null(p_object, exit);
 
     if(STRING_EMPTY(GET_CHAR(amxd_object_get_param_value(p_object, DM_SHELL_NAME), NULL))) {
-        SAH_TRACEZ_INFO(ME, "Overload shell with %s for %s.", DM_USER_ROLE_PARTICIPATION_DEFAULT, username);
+        SAH_TRACEZ_INFO(ME, "Overload shell with %s for %s.", DM_USER_SUPPORTED_SHELL_DEFAULT, username);
         amxd_trans_set_cstring_t(trans, DM_SHELL_NAME, DM_USER_SUPPORTED_SHELL_DEFAULT);
         mark_as_internal_dm_update(trans);
         update_needed = true;
@@ -276,20 +275,10 @@ exit:
 static bool dm_overload_user_fields_if_needed(amxd_trans_t* trans, amxd_object_t* p_user_object, const userdata_t* userdata) {
     SAH_TRACEZ_IN(ME);
     bool update_needed = false;
-    amxd_status_t status = amxd_status_ok;
-    uint32_t gid = get_group_gid(DM_USER_GROUP_PARTICIPATION_DEFAULT, &status);
 
     update_needed |= dm_overload_shell_empty_fields(trans, p_user_object, userdata->username);
-
-    if((status == amxd_status_ok) && (userdata->all_group_ids.size == 1) && (userdata->all_group_ids.list[0] == gid)) {
-        dm_overload_group_empty_fields(trans, p_user_object, userdata->username);
-        update_needed = true;
-    }
-
-    if(STRING_EMPTY(userdata->role_paths)) {
-        dm_overload_role_empty_fields(trans, p_user_object, userdata->username);
-        update_needed = true;
-    }
+    update_needed |= dm_overload_group_empty_fields(trans, p_user_object, userdata->username);
+    update_needed |= dm_overload_role_empty_fields(trans, p_user_object, userdata->username);
 
     SAH_TRACEZ_OUT(ME);
     return update_needed;
@@ -563,7 +552,6 @@ void _sync_user_to_system(const char* const event_name,
     }
 
     dm_overload_user_fields_if_needed(&user_tansaction, p_user_object, &userdata);
-
     when_failed_trace(dm_transaction_apply(&user_tansaction), exit, ERROR, "Update transaction failed for user %s", userdata.username);
 
 exit:
@@ -605,9 +593,8 @@ void _sync_group_to_system(const char* const event_name,
     when_null(p_group_object, exit);
 
     when_failed_trace(dm_transaction_open(&group_transaction, p_group_object), exit, ERROR, "Failed to initialize transaction");
-    if(dm_overload_group_fields_if_needed(&group_transaction, p_group_object, &group_data)) {
-        when_failed_trace(dm_transaction_apply(&group_transaction), exit, ERROR, "Update transaction failed for group %s", group_data.groupname);
-    }
+    when_false(dm_overload_group_fields_if_needed(&group_transaction, p_group_object, &group_data), exit);
+    when_failed_trace(dm_transaction_apply(&group_transaction), exit, ERROR, "Update transaction failed for group %s", group_data.groupname);
 
 exit:
     dm_transaction_close(&group_transaction);
@@ -655,11 +642,9 @@ void _edit_user_role_participation_on_system(const char* const event_name,
     SAH_TRACEZ_INFO(ME, "Update sysconf for user: %s", userdata.username);
     when_false_trace(sysconf_edit_user(&userdata) == 0, exit, ERROR, "Failed to edit User on system");
 
-    if(STRING_EMPTY(userdata.role_paths)) {
-        when_failed_trace(dm_transaction_open(&user_tansaction, p_user_object), exit, ERROR, "Failed to initialize transaction");
-        dm_overload_role_empty_fields(&user_tansaction, p_user_object, userdata.username);
-        when_failed_trace(dm_transaction_apply(&user_tansaction), exit, ERROR, "Update transaction failed for user %s", userdata.username);
-    }
+    when_failed_trace(dm_transaction_open(&user_tansaction, p_user_object), exit, ERROR, "Failed to initialize transaction");
+    when_false(dm_overload_role_empty_fields(&user_tansaction, p_user_object, userdata.username), exit);
+    when_failed_trace(dm_transaction_apply(&user_tansaction), exit, ERROR, "Update transaction failed for user %s", userdata.username);
 
 exit:
     dm_transaction_close(&user_tansaction);
@@ -703,8 +688,6 @@ void _edit_user_group_participation_on_system(const char* const event_name,
     userdata_t userdata = {0};
     amxd_object_t* p_user_object = NULL;
     amxd_trans_t user_tansaction;
-    amxd_status_t status = amxd_status_ok;
-    uint32_t gid = 0;
 
     TRACE_I_EVENT("edit_user_group_participation", event_name);
 
@@ -728,12 +711,9 @@ void _edit_user_group_participation_on_system(const char* const event_name,
     SAH_TRACEZ_INFO(ME, "Update sysconf for user: %s.", userdata.username);
     when_false_trace(sysconf_edit_user(&userdata) == 0, exit, ERROR, "Failed to edit User on system");
 
-    gid = get_group_gid(DM_USER_GROUP_PARTICIPATION_DEFAULT, &status);
-    if((status == amxd_status_ok) && (userdata.all_group_ids.size == 1) && (userdata.all_group_ids.list[0] == gid)) {
-        when_failed_trace(dm_transaction_open(&user_tansaction, p_user_object), exit, ERROR, "Failed to initialize transaction");
-        dm_overload_group_empty_fields(&user_tansaction, p_user_object, userdata.username);
-        when_failed_trace(dm_transaction_apply(&user_tansaction), exit, ERROR, "Update transaction failed for user %s", userdata.username);
-    }
+    when_failed_trace(dm_transaction_open(&user_tansaction, p_user_object), exit, ERROR, "Failed to initialize transaction");
+    when_false(dm_overload_group_empty_fields(&user_tansaction, p_user_object, userdata.username), exit);
+    when_failed_trace(dm_transaction_apply(&user_tansaction), exit, ERROR, "Update transaction failed for user %s", userdata.username);
 
 exit:
     dm_transaction_close(&user_tansaction);
@@ -1168,11 +1148,9 @@ void _edit_group_role_participation_on_system(const char* const event_name,
     SAH_TRACEZ_INFO(ME, "Update sysconf for group: %s", groupdata.groupname);
     when_failed_trace(sysconf_edit_group(&groupdata), exit, ERROR, "Failed to edit User on system");
 
-    if(STRING_EMPTY(groupdata.role_paths)) {
-        when_failed_trace(dm_transaction_open(&group_tansaction, p_group_object), exit, ERROR, "Failed to initialize transaction");
-        dm_overload_role_empty_fields(&group_tansaction, p_group_object, groupdata.groupname);
-        when_failed_trace(dm_transaction_apply(&group_tansaction) != 0, exit, ERROR, "Update transaction failed for group %s", groupdata.groupname);
-    }
+    when_failed_trace(dm_transaction_open(&group_tansaction, p_group_object), exit, ERROR, "Failed to initialize transaction");
+    when_false(dm_overload_role_empty_fields(&group_tansaction, p_group_object, groupdata.groupname), exit);
+    when_failed_trace(dm_transaction_apply(&group_tansaction) != 0, exit, ERROR, "Update transaction failed for group %s", groupdata.groupname);
 
 exit:
     dm_transaction_close(&group_tansaction);
@@ -1196,7 +1174,6 @@ void _del_group_from_system(const char* const event_name,
     }
 
     fill_groupdata(&groupdata, event_data);
-
     if(sysconf_del_group(&groupdata) != 0) {
         SAH_TRACEZ_ERROR(ME, "Failed to delete Group from system");
     }
