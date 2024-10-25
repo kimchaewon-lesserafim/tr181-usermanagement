@@ -1,3 +1,9 @@
+tr181-usermanagement (0.23.14) unstable; urgency=medium
+
+  * - User default password must be locked and shell "bin/false"
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 25 Oct 2024 16:50:04 +0000
+
 tr181-usermanagement (0.23.13) unstable; urgency=medium
 
   * [AppArmor] Create AppAmor profile for plugins
