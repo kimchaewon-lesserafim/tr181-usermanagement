@@ -21,7 +21,8 @@
             parameter Enable=true;
             parameter Password="sah";
             parameter '${prefix_}HashedPassword';
-            parameter GroupParticipation="Users.Group.ssh_lan-group.";
+            parameter GroupParticipation="Users.Group.ssh_lan-group.,Users.Group.syslog-group.,Users.Group.ssh_group-group.";
+            parameter RoleParticipation="Users.Role.bus-access-role.";
             parameter StaticUser=true;
             parameter Shell="Users.SupportedShell.ash-shell.";
             parameter '${prefix_}HomeDirectory'="/home/ssh_lan";
@@ -30,7 +31,8 @@
             parameter Enable=true;
             parameter Password="sah";
             parameter '${prefix_}HashedPassword';
-            parameter GroupParticipation="Users.Group.ssh_wan-group.";
+            parameter GroupParticipation="Users.Group.ssh_wan-group.,Users.Group.syslog-group.,Users.Group.ssh_group-group.";
+            parameter RoleParticipation="Users.Role.bus-access-role.";
             parameter StaticUser=true;
             parameter Shell="Users.SupportedShell.ash-shell.";
             parameter '${prefix_}HomeDirectory'="/home/ssh_wan";

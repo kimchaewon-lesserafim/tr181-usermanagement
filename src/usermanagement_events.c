@@ -66,6 +66,7 @@
 #include "passwd_hash.h"
 #include "sysconf.h"
 #include "file_system.h"
+#include "access_role.h"
 
 #include <amxd/amxd_object.h>
 #include <amxd/amxd_transaction.h>
@@ -553,6 +554,7 @@ void _sync_user_to_system(const char* const event_name,
 
     dm_overload_user_fields_if_needed(&user_tansaction, p_user_object, &userdata);
     when_failed_trace(dm_transaction_apply(&user_tansaction), exit, ERROR, "Update transaction failed for user %s", userdata.username);
+    access_role_manage_user_bus_role(&userdata);
 
 exit:
     dm_transaction_close(&user_tansaction);
@@ -643,6 +645,7 @@ void _edit_user_role_participation_on_system(const char* const event_name,
     when_false_trace(sysconf_edit_user(&userdata) == 0, exit, ERROR, "Failed to edit User on system");
 
     when_failed_trace(dm_transaction_open(&user_tansaction, p_user_object), exit, ERROR, "Failed to initialize transaction");
+    access_role_manage_user_bus_role(&userdata);
     when_false(dm_overload_role_empty_fields(&user_tansaction, p_user_object, userdata.username), exit);
     when_failed_trace(dm_transaction_apply(&user_tansaction), exit, ERROR, "Update transaction failed for user %s", userdata.username);
 
@@ -812,6 +815,9 @@ void _edit_user_name_on_system(const char* const event_name,
         dm_overload_user_name(&user_tansaction, &userdata);
         when_failed_trace(dm_transaction_apply(&user_tansaction), exit, ERROR, "Update transaction failed for user %s", userdata.username);
     }
+
+    access_role_remove_json_file(userdata.previous_username);
+    access_role_manage_user_bus_role(&userdata);
 
 exit:
     dm_transaction_close(&user_tansaction);
@@ -1005,6 +1011,7 @@ void _del_user_from_system(const char* const event_name,
     if(!STRING_EMPTY(userdata.home_dir) && fs_check_directory_permissions(userdata.home_dir, &userdata)) {
         fs_remove_directory(userdata.home_dir, &userdata);
     }
+    access_role_remove_json_file(userdata.username);
 
     clean_userdata(&userdata);
 exit:

@@ -59,7 +59,8 @@
         "group" = "${default_trace_zone_level}",
         "db" = "${default_trace_zone_level}",
         "fs" = "${default_trace_zone_level}",
-        "misc" = "${default_trace_zone_level}"
+        "misc" = "${default_trace_zone_level}",
+        "access_role" = "${default_trace_zone_level}"
     };
 
     admin_pwd = "$(DEFAULT_ADMIN_PASSWORD)";

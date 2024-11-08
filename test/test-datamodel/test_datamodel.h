@@ -130,6 +130,10 @@ void test_edit_userid(void** state);
 
 void test_enable_user(void** state);
 
+void test_add_user_with_bus_access_role(void** state);
+
+void test_edit_user_bus_access_role(void** state);
+
 void test_disable_user(void** state);
 
 void test_check_delete_group(void** state);

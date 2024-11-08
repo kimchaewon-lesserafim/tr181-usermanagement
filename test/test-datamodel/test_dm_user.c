@@ -64,7 +64,11 @@
 #include "usermanagement_util.h"
 #include "dm_usermanagement.h"
 #include "passwd_hash.h"
+#include "access_role.h"
+#include "file_system.h"
 #include "common_test_data.h"
+#include <amxp/amxp_dir.h>
+
 
 #define TESTUSER_GROUPID DEFAULT_GROUP_ID
 
@@ -75,6 +79,7 @@
 #define NEW_SHELL_NAME "/bin/true"
 
 #define NEW_ROLE_PATH  "Users.Role.new-role."
+#define ACCESS_BUS_ROLE_PATH "Users.Role.5"
 
 #define PASSWORD "password"
 #define NEW_PASSWORD "new_password"
@@ -786,3 +791,152 @@ void test_enable_user(UNUSED void** state) {
     teardown_default_dm();
 
 }
+
+void test_add_user_with_bus_access_role(UNUSED void** state) {
+
+    amxd_object_t* p_user_dm_obj = NULL;
+    userdata_t expected_test_user = test_user;
+    userdata_t expected_del_user = empty_user;
+    user_dm_object_t user_dm_object = test_user_dm_object;
+    amxc_string_t str;
+    size_t len = 0;
+    ssize_t read = 0;
+    char* line = NULL;
+    const char* file_path = "/usr/share/acl.d/test-user.json";
+    bool is_directory_exist = false;
+    bool username_found = false;
+    int rv = 0;
+
+    amxc_string_init(&str, 0);
+
+    rv = amxp_dir_owned_make("/usr/share/acl.d/", 0777, 0, 0);
+    assert_int_equal(rv, 0);
+    is_directory_exist = fs_is_directory_exist("/usr/share/acl.d/");
+    assert_true(is_directory_exist);
+
+    setup_default_dm(get_test_datamodel());
+
+    user_dm_object.m_role_participation = ACCESS_BUS_ROLE_PATH;
+    user_dm_object.m_password = PASSWORD;
+    user_dm_object.m_hashed_password = PASSWORD_EMPTY_STR;
+
+    add_user_to_dm(get_test_datamodel(), &user_dm_object, &p_user_dm_obj);
+    amxc_var_t* p_event_variant = convert_user_to_amxc_var(&user_dm_object);
+
+    will_return(__wrap_crypt, PASSWORD);
+    will_return(__wrap_crypt, HASHED_PASSWORD);
+
+    expected_test_user.role_paths = ACCESS_BUS_ROLE_PATH;
+    expected_test_user.password = PASSWORD_SPECIAL_STR;
+    expected_test_user.hashed_password = HASHED_PASSWORD;
+
+    will_return(__wrap_sysconf_add_user, &expected_test_user);
+    will_return(__wrap_sysconf_add_user, 0);
+
+    _sync_user_to_system("dm:instance-added", p_event_variant, NULL);
+
+    assert_string_equal("Users.Role.5", GET_CHAR(amxd_object_get_param_value(p_user_dm_obj, DM_ROLE_PARTICIPATION_NAME), NULL));
+    assert_int_equal(access(file_path, F_OK), 0);
+
+    FILE* file = fopen(file_path, "r");
+    assert_non_null(file);
+    if(file != NULL) {
+        while((read = getline(&line, &len, file)) != -1) {
+            if(read > 0) {
+                amxc_string_set(&str, line);
+                if(amxc_string_search(&str, "test-user", 0) != -1) {
+                    username_found = true;
+                    break;
+                }
+                amxc_string_reset(&str);
+            }
+        }
+    }
+    assert_true(username_found);
+
+    amxc_string_clean(&str);
+    free(line);
+    fclose(file);
+
+    expected_del_user.username = "test-user";
+    expected_del_user.user_id = test_user.user_id;
+
+    will_return(__wrap_sysconf_del_user, &expected_del_user);
+    will_return(__wrap_sysconf_del_user, 0);
+    amxd_object_delete(&p_user_dm_obj);
+
+    _del_user_from_system("dm:instance-removed", p_event_variant, NULL);
+
+    assert_int_not_equal(access(file_path, F_OK), 0);
+
+    amxc_var_delete(&p_event_variant);
+
+    teardown_default_dm();
+}
+
+void test_edit_user_bus_access_role(UNUSED void** state) {
+    userdata_t edited_user = test_user;
+    user_dm_object_t edited_user_dm_object = test_user_dm_object;
+    amxd_object_t* p_user_dm_obj = NULL;
+    amxc_string_t str;
+    size_t len = 0;
+    ssize_t read = 0;
+    char* line = NULL;
+    const char* file_path = "/usr/share/acl.d/test-user.json";
+    bool is_directory_exist = false;
+    bool username_found = false;
+    int rv = 0;
+
+    amxc_string_init(&str, 0);
+
+    rv = amxp_dir_owned_make("/usr/share/acl.d/", 0777, 0, 0);
+    assert_int_equal(rv, 0);
+    is_directory_exist = fs_is_directory_exist("/usr/share/acl.d/");
+    assert_true(is_directory_exist);
+
+    setup_default_dm(get_test_datamodel());
+
+    edited_user.hashed_password = "";
+    edited_user.role_paths = ACCESS_BUS_ROLE_PATH;
+
+    edited_user_dm_object.m_role_participation = ACCESS_BUS_ROLE_PATH;
+
+    add_user_to_dm(get_test_datamodel(), &edited_user_dm_object, &p_user_dm_obj);
+    amxc_var_t* p_event_variant = convert_user_to_amxc_var_edit_string(&test_user_dm_object,
+                                                                       "RoleParticipation",
+                                                                       DEFAULT_ROLE_PATH,
+                                                                       ACCESS_BUS_ROLE_PATH);
+    will_return(__wrap_sysconf_edit_user, &edited_user);
+    will_return(__wrap_sysconf_edit_user, 0);
+    _edit_user_role_participation_on_system("dm:object-changed", p_event_variant, NULL);
+
+    assert_string_equal("Users.Role.5", GET_CHAR(amxd_object_get_param_value(p_user_dm_obj, DM_ROLE_PARTICIPATION_NAME), NULL));
+    assert_int_equal(access(file_path, F_OK), 0);
+
+    FILE* file = fopen(file_path, "r");
+    assert_non_null(file);
+    if(file != NULL) {
+        while((read = getline(&line, &len, file)) != -1) {
+            if(read > 0) {
+                amxc_string_set(&str, line);
+                if(amxc_string_search(&str, "test-user", 0) != -1) {
+                    username_found = true;
+                    break;
+                }
+                amxc_string_reset(&str);
+            }
+        }
+    }
+    assert_true(username_found);
+
+    amxc_string_clean(&str);
+    free(line);
+    fclose(file);
+
+    amxc_var_delete(&p_event_variant);
+
+    amxd_object_delete(&p_user_dm_obj);
+
+    teardown_default_dm();
+}
+

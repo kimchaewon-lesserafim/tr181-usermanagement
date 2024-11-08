@@ -60,5 +60,13 @@
             parameter Enable = true;
             parameter StaticGroup=true;
         }
+        instance add(0, "syslog-group", Groupname="syslog", GroupID=400) {
+            parameter Enable = true;
+            parameter StaticGroup=true;
+        }
+        instance add(0, "ssh_group-group", Groupname="ssh_group", GroupID=420) {
+            parameter Enable = true;
+            parameter StaticGroup=true;
+        }
     }
 }

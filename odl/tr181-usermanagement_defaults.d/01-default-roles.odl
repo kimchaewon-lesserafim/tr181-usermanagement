@@ -16,5 +16,9 @@
             parameter StaticRole = true;
             parameter Enable = true;
         }
+        instance add(0, "bus-access-role", RoleName="bus-access", RoleID=5) {
+            parameter StaticRole = true;
+            parameter Enable = true;
+        }
     }
 }
