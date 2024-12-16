@@ -1,5 +1,5 @@
 %config {
-    prefix_ = "X_PRPL-COM_";
+    global_vendor_prefix_ = "";
 }
 
 // import "mod-dmext.so";
