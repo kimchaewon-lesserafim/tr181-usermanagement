@@ -480,7 +480,7 @@ void test_edit_user_hashed_password(UNUSED void** state) {
 
     add_user_to_dm(get_test_datamodel(), &edited_user_dm_object, &p_user_dm_obj);
     amxc_var_t* p_event_variant = convert_user_to_amxc_var_edit_string(&test_user_dm_object,
-                                                                       "X_PRPL-COM_HashedPassword",
+                                                                       "X_TEST-COM_HashedPassword",
                                                                        HASHED_PASSWORD,
                                                                        NEW_HASHED_PASSWORD);
     will_return(__wrap_sysconf_edit_user, &expected_user);
@@ -510,7 +510,7 @@ void test_edit_user_homedir(UNUSED void** state) {
 
     add_user_to_dm(get_test_datamodel(), &edited_user_dm_object, &p_user_dm_obj);
     amxc_var_t* p_event_variant = convert_user_to_amxc_var_edit_string(&test_user_dm_object,
-                                                                       "X_PRPL-COM_HomeDirectory",
+                                                                       "X_TEST-COM_HomeDirectory",
                                                                        "/",
                                                                        "/root");
     will_return(__wrap_sysconf_edit_user, &edited_user);

@@ -198,7 +198,7 @@ static void convert_user_object_to_var(amxc_var_t* const p_to_fill, const user_d
     amxc_var_add_key(cstring_t, p_to_fill, "RoleParticipation", p_user->m_role_participation);
     amxc_var_add_key(cstring_t, p_to_fill, "Language", p_user->m_language);
     amxc_var_add_key(cstring_t, p_to_fill, "Password", p_user->m_password);
-    amxc_var_add_key(cstring_t, p_to_fill, "X_PRPL-COM_HashedPassword", p_user->m_hashed_password);
+    amxc_var_add_key(cstring_t, p_to_fill, "X_TEST-COM_HashedPassword", p_user->m_hashed_password);
     amxc_var_add_key(bool, p_to_fill, "StaticUser", p_user->m_static_user);
     amxc_var_add_key(cstring_t, p_to_fill, "Shell", p_user->m_shell);
 }
