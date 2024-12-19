@@ -41,6 +41,8 @@ install: all
 	$(INSTALL) -d -m 0755 $(DEST)$(BINDIR)
 	ln -sfr $(DEST)$(BINDIR)/amxrt $(DEST)$(BINDIR)/tr181-usermanagement
 	$(INSTALL) -D -p -m 0755 scripts/tr181-usermanagement.sh $(DEST)$(INITDIR)/$(COMPONENT)
+	$(INSTALL) -d -m 0755 $(DEST)//usr/share/acl.d
+	$(INSTALL) -D -p -m 0644 acl/ubus/*.json $(DEST)/usr/share/acl.d/
 
 package: all
 	$(INSTALL) -D -p -m 0644 odl/tr181-usermanagement_definition.odl $(PKGDIR)/etc/amx/tr181-usermanagement/tr181-usermanagement_definition.odl
@@ -58,6 +60,8 @@ package: all
 	rm -f $(PKGDIR)$(BINDIR)/tr181-usermanagement
 	ln -sfr $(PKGDIR)$(BINDIR)/amxrt $(PKGDIR)$(BINDIR)/tr181-usermanagement
 	$(INSTALL) -D -p -m 0755 scripts/tr181-usermanagement.sh $(PKGDIR)$(INITDIR)/$(COMPONENT)
+	$(INSTALL) -d -m 0755 $(PKGDIR)//usr/share/acl.d
+	$(INSTALL) -D -p -m 0644 acl/ubus/*.json $(PKGDIR)/usr/share/acl.d/
 	cd $(PKGDIR) && $(TAR) -czvf ../$(COMPONENT)-$(VERSION).tar.gz .
 	cp $(PKGDIR)../$(COMPONENT)-$(VERSION).tar.gz .
 	make -C packages

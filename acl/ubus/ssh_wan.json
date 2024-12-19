@@ -1,0 +1,10 @@
+{
+    "user": "ssh_wan",
+    "access": {
+        "*": {
+            "methods": [
+                "*"
+            ]
+        }
+    }
+}
