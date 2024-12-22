@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.23.15 - 2024-12-22(09:14:11 +0000)
+
+### Other
+
+- [SSH] Make getDebug working with non-root ssh user.
+
 ## Release v0.23.14 - 2024-10-25(16:50:03 +0000)
 
 ### Other
