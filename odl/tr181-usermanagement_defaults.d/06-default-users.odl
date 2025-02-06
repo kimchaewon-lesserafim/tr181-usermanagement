@@ -2,7 +2,6 @@
     object Users.User {
         instance add(0, "lighttpd-user", Username="lighttpd", UserID=103) {
             parameter Enable=true;
-            parameter Password="";
             parameter GroupParticipation="Users.Group.lighttpd-group.";
             parameter StaticUser=true;
             parameter Shell="Users.SupportedShell.false-shell.";
@@ -10,7 +9,6 @@
         }
         instance add(0, "tr181_app-user", Username="tr181_app", UserID=10) {
             parameter Enable=true;
-            parameter Password="";
             parameter GroupParticipation="Users.Group.tr181_app-group.";
             parameter RoleParticipation="Users.Role.admin-role.";
             parameter StaticUser=true;
