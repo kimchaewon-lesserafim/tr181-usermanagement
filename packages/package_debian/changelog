@@ -1,3 +1,9 @@
+tr181-usermanagement (0.23.16) unstable; urgency=medium
+
+  * adapt synt to prpl-foundation
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 07 Feb 2025 15:55:17 +0000
+
 tr181-usermanagement (0.23.15) unstable; urgency=medium
 
   * [SSH] Make getDebug working with non-root ssh user.
