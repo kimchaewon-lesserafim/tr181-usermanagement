@@ -29,7 +29,7 @@
              *
              * @version 1.0
              */
-            %unique %key %persistent string Alias {
+            %write-once %unique %key %persistent string Alias {
                 on action validate call check_maximum_length 64;
                 on action validate call matches_regexp "^[[:alpha:]]";
             }
@@ -135,7 +135,7 @@
              *
              * @version 1.0
              */
-            %persistent bool StaticUser = false {
+            %read-only %persistent bool StaticUser = false {
                 userflags %usersetting;
             }
 
