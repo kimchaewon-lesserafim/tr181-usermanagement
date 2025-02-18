@@ -1,3 +1,9 @@
+tr181-usermanagement (0.24.0) unstable; urgency=medium
+
+  * [User Management] Upgrade to DM 2.18
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 18 Feb 2025 10:06:13 +0000
+
 tr181-usermanagement (0.23.16) unstable; urgency=medium
 
   * adapt synt to prpl-foundation

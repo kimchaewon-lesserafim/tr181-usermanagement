@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.24.0 - 2025-02-18(10:06:12 +0000)
+
+### Other
+
+- [User Management] Upgrade to DM 2.18
+
 ## Release v0.23.16 - 2025-02-07(15:55:16 +0000)
 
 ### Other
