@@ -7,63 +7,63 @@
             parameter RoleParticipation="Users.Role.admin-role.";
             parameter StaticUser=true;
             parameter Shell="Users.SupportedShell.ash-shell.";
-            parameter '${global_vendor_prefix_}HomeDirectory'="/root";
+            parameter '${prefix_}HomeDirectory'="/root";
         }
         instance add(0, "daemon-user", Username="daemon", UserID=1) {
             parameter Enable=true;
             parameter GroupParticipation="Users.Group.daemon-group.";
             parameter StaticUser=true;
             parameter Shell="Users.SupportedShell.false-shell.";
-            parameter '${global_vendor_prefix_}HomeDirectory'="/var";
+            parameter '${prefix_}HomeDirectory'="/var";
         }
         instance add(0, "ftp-user", Username="ftp", UserID=55) {
             parameter Enable=true;
             parameter GroupParticipation="Users.Group.ftp-group.";
             parameter StaticUser=true;
             parameter Shell="Users.SupportedShell.false-shell.";
-            parameter '${global_vendor_prefix_}HomeDirectory'="/home/ftp";
+            parameter '${prefix_}HomeDirectory'="/home/ftp";
         }
         instance add(0, "network-user", Username="network", UserID=101) {
             parameter Enable=true;
             parameter GroupParticipation="Users.Group.network-group.";
             parameter StaticUser=true;
             parameter Shell="Users.SupportedShell.false-shell.";
-            parameter '${global_vendor_prefix_}HomeDirectory'="/var";
+            parameter '${prefix_}HomeDirectory'="/var";
         }
         instance add(0, "nobody-user", Username="nobody", UserID=65534) {
             parameter Enable=true;
             parameter GroupParticipation="Users.Group.nogroup-group.";
             parameter StaticUser=true;
             parameter Shell="Users.SupportedShell.false-shell.";
-            parameter '${global_vendor_prefix_}HomeDirectory'="/var";
+            parameter '${prefix_}HomeDirectory'="/var";
         }
         instance add(0, "chrony-user", Username="chrony", UserID=323) {
             parameter Enable=true;
             parameter GroupParticipation="Users.Group.chrony-group.";
             parameter StaticUser=true;
             parameter Shell="Users.SupportedShell.false-shell.";
-            parameter '${global_vendor_prefix_}HomeDirectory'="/var";
+            parameter '${prefix_}HomeDirectory'="/var";
         }
         instance add(0, "dnsmasq-user", Username="dnsmasq", UserID=453) {
             parameter Enable=true;
             parameter GroupParticipation="Users.Group.dnsmasq-group.";
             parameter StaticUser=true;
             parameter Shell="Users.SupportedShell.false-shell.";
-            parameter '${global_vendor_prefix_}HomeDirectory'="/var";
+            parameter '${prefix_}HomeDirectory'="/var";
         }
         instance add(0, "mosquitto-user", Username="mosquitto", UserID=200) {
             parameter Enable=true;
             parameter GroupParticipation="Users.Group.certificates-group.";
             parameter StaticUser=true;
             parameter Shell="Users.SupportedShell.false-shell.";
-            parameter '${global_vendor_prefix_}HomeDirectory'="/var";
+            parameter '${prefix_}HomeDirectory'="/var";
         }
         instance add(0, "certificates-user", Username="certificates", UserID=250) {
             parameter Enable=true;
             parameter GroupParticipation="Users.Group.certificates-group.";
             parameter StaticUser=true;
             parameter Shell="Users.SupportedShell.false-shell.";
-            parameter '${global_vendor_prefix_}HomeDirectory'="/var";
+            parameter '${prefix_}HomeDirectory'="/var";
         }
     }
 }

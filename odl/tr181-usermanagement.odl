@@ -8,6 +8,8 @@
     rw_data_path = "${prefix}/etc/config";
     storage-path = "${rw_data_path}/${name}";
 
+    %global prefix_ = "${global_vendor_prefix_}";
+
     import-dbg = false;
 
     storage-type="odl";

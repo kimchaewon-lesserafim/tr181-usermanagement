@@ -92,7 +92,7 @@
              *
              * @version 1.0
              */
-            %persistent string '${global_vendor_prefix_}HashedPassword' = "" {
+            %persistent string '${prefix_}HashedPassword' = "" {
                 on action read call hide_value;
                 userflags %usersetting;
             }
@@ -178,7 +178,7 @@
              * @version 1.0
              *
              */
-            %persistent string '${global_vendor_prefix_}HomeDirectory' = "/var" {
+            %persistent string '${prefix_}HomeDirectory' = "/var" {
                 on action validate call check_maximum_length 64;
                 on action validate call matches_regexp "^(\/[[:alnum:]_.\-]*)*$";
                 userflags %usersetting;
@@ -206,7 +206,7 @@
     on event "dm:object-changed" call edit_user_password_on_system
         filter 'path matches "Users\.User\.[0-9]+\.$" &&
                 (contains("parameters.Password") ||
-                contains("parameters.${global_vendor_prefix_}HashedPassword"))';
+                contains("parameters.${prefix_}HashedPassword"))';
     on event "dm:object-changed" call edit_user_role_participation_on_system
         filter 'path matches "Users\.User\.[0-9]+\.$" &&
                 contains("parameters.RoleParticipation")';
@@ -215,7 +215,7 @@
                 contains("parameters.GroupParticipation")';
     on event "dm:object-changed" call edit_user_home_directory_on_system
         filter 'path matches "Users\.User\.[0-9]+\.$" &&
-                contains("parameters.${global_vendor_prefix_}HomeDirectory")';
+                contains("parameters.${prefix_}HomeDirectory")';
     on event "dm:object-changed" call edit_user_shell_on_system
         filter 'path matches "Users\.User\.[0-9]+\.$" &&
                 contains("parameters.Shell")';
