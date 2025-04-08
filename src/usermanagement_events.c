@@ -313,7 +313,7 @@ static int32_t fill_userdata_password(userdata_t* p_to_fill, const amxc_var_t* c
     p_to_fill->password = PASSWORD_SPECIAL_STR;
 
     if(!STRING_EMPTY(input_hashed_password)) {
-        // password is set using Users.User.{i}.X_PRPL-COM_HashedPassword
+        // password is set using Users.User.{i}.${global_vendor_prefix_}HashedPassword
         // no need to update the dm here
         p_to_fill->hashed_password = input_hashed_password;
     } else if(STRING_EMPTY(input_password) || (strcmp(input_password, PASSWORD_SPECIAL_STR) != 0)) {

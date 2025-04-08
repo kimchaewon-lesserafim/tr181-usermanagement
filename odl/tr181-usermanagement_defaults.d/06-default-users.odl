@@ -6,7 +6,7 @@
             parameter GroupParticipation="Users.Group.lighttpd-group.";
             parameter StaticUser=true;
             parameter Shell="Users.SupportedShell.false-shell.";
-            parameter '${prefix_}HomeDirectory'="/home/lighttpd";
+            parameter '${global_vendor_prefix_}HomeDirectory'="/home/lighttpd";
         }
         instance add(0, "tr181_app-user", Username="tr181_app", UserID=10) {
             parameter Enable=true;
@@ -15,27 +15,27 @@
             parameter RoleParticipation="Users.Role.admin-role.";
             parameter StaticUser=true;
             parameter Shell="Users.SupportedShell.ash-shell.";
-            parameter '${prefix_}HomeDirectory'="/var";
+            parameter '${global_vendor_prefix_}HomeDirectory'="/var";
         }
         instance add(0, "ssh_lan-user", Username="ssh_lan", UserID=500) {
             parameter Enable=true;
             parameter Password="sah";
-            parameter '${prefix_}HashedPassword';
+            parameter '${global_vendor_prefix_}HashedPassword';
             parameter GroupParticipation="Users.Group.ssh_lan-group.,Users.Group.syslog-group.,Users.Group.ssh_group-group.";
             parameter RoleParticipation="Users.Role.bus-access-role.";
             parameter StaticUser=true;
             parameter Shell="Users.SupportedShell.ash-shell.";
-            parameter '${prefix_}HomeDirectory'="/home/ssh_lan";
+            parameter '${global_vendor_prefix_}HomeDirectory'="/home/ssh_lan";
         }
         instance add(0, "ssh_wan-user", Username="ssh_wan", UserID=501) {
             parameter Enable=true;
             parameter Password="sah";
-            parameter '${prefix_}HashedPassword';
+            parameter '${global_vendor_prefix_}HashedPassword';
             parameter GroupParticipation="Users.Group.ssh_wan-group.,Users.Group.syslog-group.,Users.Group.ssh_group-group.";
             parameter RoleParticipation="Users.Role.bus-access-role.";
             parameter StaticUser=true;
             parameter Shell="Users.SupportedShell.ash-shell.";
-            parameter '${prefix_}HomeDirectory'="/home/ssh_wan";
+            parameter '${global_vendor_prefix_}HomeDirectory'="/home/ssh_wan";
         }
     }
 }

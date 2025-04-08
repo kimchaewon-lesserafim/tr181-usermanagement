@@ -3,12 +3,12 @@
         instance add(0, "admin-user", Username="admin", UserID="${starting_uid}") {
             parameter Enable=true;
             parameter Password="${admin_pwd}";
-            parameter '${prefix_}HashedPassword';
+            parameter '${global_vendor_prefix_}HashedPassword';
             parameter GroupParticipation="Users.Group.nogroup-group.";
             parameter RoleParticipation="Users.Role.admin-role.";
             parameter StaticUser=true;
             parameter Shell="Users.SupportedShell.false-shell.";
-            parameter '${prefix_}HomeDirectory'="/var";
+            parameter '${global_vendor_prefix_}HomeDirectory'="/var";
         }
     }
 }

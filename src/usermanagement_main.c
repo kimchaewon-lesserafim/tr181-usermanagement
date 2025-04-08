@@ -91,7 +91,7 @@ amxc_var_t* usermanagement_get_config(void) {
 }
 
 const cstring_t usermanagement_get_prefix(void) {
-    amxc_var_t* setting = amxo_parser_get_config(usermanagement_get_parser(), "prefix_");
+    amxc_var_t* setting = amxo_parser_get_config(usermanagement_get_parser(), "global_vendor_prefix_");
     return amxc_var_constcast(cstring_t, setting);
 }
 
