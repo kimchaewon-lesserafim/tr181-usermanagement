@@ -131,5 +131,5 @@ int main() {
                                         restore_system_files),
     };
 
-    return cmocka_run_group_tests(tests, test_setup_noop, test_teardown_noop);
+    return cmocka_run_group_tests(tests, test_setup_sysconf, test_teardown_sysconf);
 }

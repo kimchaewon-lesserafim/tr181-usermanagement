@@ -98,6 +98,7 @@ int backup_system_files(UNUSED void** state) {
     copy_file(SHADOW_FILENAME, SHADOW_BACKUP_FILENAME);
     copy_file(GROUP_FILENAME, GROUP_BACKUP_FILENAME);
     sync();
+
     return 0;
 }
 
@@ -115,10 +116,13 @@ int restore_system_files(UNUSED void** state) {
     return 0;
 }
 
-int test_setup_noop(UNUSED void** state) {
+int test_setup_sysconf(UNUSED void** state) {
+    assert_int_equal(sysconf_init(), 0);
     return 0;
 }
 
-int test_teardown_noop(UNUSED void** state) {
+int test_teardown_sysconf(UNUSED void** state) {
+    sysconf_cleanup();
     return 0;
 }
+

@@ -83,12 +83,18 @@
 #define PASSWD_FILENAME "/etc/passwd"
 #define SHADOW_FILENAME "/etc/shadow"
 #define GROUP_FILENAME "/etc/group"
-#define TEMP_PASSWD_FILENAME "/etc/passwd.new"
-#define TEMP_SHADOW_FILENAME "/etc/shadow.new"
-#define TEMP_GROUP_FILENAME "/etc/group.new"
-#define BACKUP_PASSWD_FILENAME "/etc/passwd.backup"
-#define BACKUP_SHADOW_FILENAME "/etc/shadow.backup"
-#define BACKUP_GROUP_FILENAME "/etc/group.backup"
+#define TEMP_EXT ".new"
+#define BACKUP_EXT ".backup"
+
+static char* passwd_filename = NULL;
+static char* temp_passwd_filename = NULL;
+static char* backup_passwd_filename = NULL;
+static char* shadow_filename = NULL;
+static char* temp_shadow_filename = NULL;
+static char* backup_shadow_filename = NULL;
+static char* group_filename = NULL;
+static char* temp_group_filename = NULL;
+static char* backup_group_filename = NULL;
 
 typedef enum _operation_t {
     EDIT,
@@ -381,11 +387,12 @@ static int32_t sysconf_update_user_groups(const userdata_t* p_userdata,
     bool entry_available = false;
     struct stat group_file_stat = default_stat;
 
-    when_failed_trace(stat(GROUP_FILENAME, &group_file_stat), exit, ERROR,
+    when_str_empty_trace(filename, exit, ERROR, "No file name provided");
+    when_failed_trace(stat(group_filename, &group_file_stat), exit, ERROR,
                       "Failed original group file doesn't exist (%s)", strerror(errno));
 
     if((op != DELETE) && (p_userdata->all_group_ids.list == NULL)) {
-        when_failed_trace(copy_file(GROUP_FILENAME, filename, &group_file_stat),
+        when_failed_trace(copy_file(group_filename, filename, &group_file_stat),
                           exit,
                           ERROR,
                           "Failed to copy original Group file to new Group file: %s",
@@ -699,6 +706,8 @@ static int rename_file(const char* src_path, const char* dest_path, const struct
     int32_t retval = -1;
     FILE* dest_file = NULL;
 
+    when_str_empty_trace(src_path, exit, ERROR, "No source path provided");
+    when_str_empty_trace(dest_path, exit, ERROR, "No destination path provided");
     when_null_trace(file_stat, exit, ERROR, "No file stat given");
 
     when_failed_trace(rename(src_path, dest_path), exit, ERROR,
@@ -730,16 +739,16 @@ static int32_t sysconf_user_file_transaction(void) {
     struct stat shadow_file_stat = default_stat;
     struct stat group_file_stat = default_stat;
 
-    when_failed_trace(stat(GROUP_FILENAME, &group_file_stat), exit, ERROR,
+    when_failed_trace(stat(group_filename, &group_file_stat), exit, ERROR,
                       "Failed original group file doesn't exist (%s)", strerror(errno));
-    when_failed_trace(stat(PASSWD_FILENAME, &passwd_file_stat), exit, ERROR,
+    when_failed_trace(stat(passwd_filename, &passwd_file_stat), exit, ERROR,
                       "Failed original passwd file doesn't exist (%s)", strerror(errno));
-    when_failed_trace(stat(SHADOW_FILENAME, &shadow_file_stat), exit, ERROR,
+    when_failed_trace(stat(shadow_filename, &shadow_file_stat), exit, ERROR,
                       "Failed original shadow file doesn't exist (%s)", strerror(errno));
 
-    success |= copy_file(PASSWD_FILENAME, BACKUP_PASSWD_FILENAME, &group_file_stat);
-    success |= copy_file(SHADOW_FILENAME, BACKUP_SHADOW_FILENAME, &passwd_file_stat);
-    success |= copy_file(GROUP_FILENAME, BACKUP_GROUP_FILENAME, &shadow_file_stat);
+    success |= copy_file(passwd_filename, backup_passwd_filename, &group_file_stat);
+    success |= copy_file(shadow_filename, backup_shadow_filename, &passwd_file_stat);
+    success |= copy_file(group_filename, backup_group_filename, &shadow_file_stat);
     when_true_trace(success != 0,
                     exit,
                     ERROR,
@@ -747,9 +756,9 @@ static int32_t sysconf_user_file_transaction(void) {
                     strerror(errno));
 
     dirty = true;
-    success |= rename_file(TEMP_PASSWD_FILENAME, PASSWD_FILENAME, &passwd_file_stat);
-    success |= rename_file(TEMP_SHADOW_FILENAME, SHADOW_FILENAME, &shadow_file_stat);
-    success |= rename_file(TEMP_GROUP_FILENAME, GROUP_FILENAME, &group_file_stat);
+    success |= rename_file(temp_passwd_filename, passwd_filename, &passwd_file_stat);
+    success |= rename_file(temp_shadow_filename, shadow_filename, &shadow_file_stat);
+    success |= rename_file(temp_group_filename, group_filename, &group_file_stat);
     when_true_trace(success != 0,
                     exit,
                     ERROR,
@@ -761,14 +770,14 @@ static int32_t sysconf_user_file_transaction(void) {
 
 exit:
     if(dirty) {
-        rename_file(BACKUP_PASSWD_FILENAME, PASSWD_FILENAME, &passwd_file_stat);
-        rename_file(BACKUP_SHADOW_FILENAME, SHADOW_FILENAME, &shadow_file_stat);
-        rename_file(BACKUP_GROUP_FILENAME, GROUP_FILENAME, &group_file_stat);
+        rename_file(backup_passwd_filename, passwd_filename, &passwd_file_stat);
+        rename_file(backup_shadow_filename, shadow_filename, &shadow_file_stat);
+        rename_file(backup_group_filename, group_filename, &group_file_stat);
     }
 
-    remove(BACKUP_PASSWD_FILENAME);
-    remove(BACKUP_SHADOW_FILENAME);
-    remove(BACKUP_GROUP_FILENAME);
+    remove(backup_passwd_filename);
+    remove(backup_shadow_filename);
+    remove(backup_group_filename);
 
     SAH_TRACEZ_OUT(ME);
     return retval;
@@ -779,7 +788,7 @@ static int32_t sysconf_action_user_passwd(const amxc_var_t* const p_user_variant
     int32_t retval = -1;
     pwd_entry_t* p_pwd_entry = NULL;
 
-    p_pwd_entry = pwd_entry_new(TEMP_PASSWD_FILENAME);
+    p_pwd_entry = pwd_entry_new(temp_passwd_filename);
     when_null_trace(p_pwd_entry, exit, ERROR, "Failed to create new password entry");
     when_failed_trace(iterate_through_db((db_entry_t*) p_pwd_entry, p_user_variant, op),
                       exit,
@@ -799,7 +808,7 @@ static int32_t sysconf_action_user_shadow(const amxc_var_t* p_user_variant, oper
     int32_t retval = 1;
     sdw_entry_t* p_shadow_entry = NULL;
 
-    p_shadow_entry = sdw_entry_new(TEMP_SHADOW_FILENAME);
+    p_shadow_entry = sdw_entry_new(temp_shadow_filename);
     when_null_trace(p_shadow_entry, exit, ERROR, "Failed to create shadow entry");
     when_failed_trace(iterate_through_db((db_entry_t*) p_shadow_entry, p_user_variant, op),
                       exit,
@@ -836,7 +845,7 @@ static int32_t sysconf_action_user(const userdata_t* const user, operation_t op)
     when_failed(retval, exit);
     files_locked = true;
 
-    retval = sysconf_update_user_groups(user, TEMP_GROUP_FILENAME, op);
+    retval = sysconf_update_user_groups(user, temp_group_filename, op);
     when_failed_trace(retval, exit, ERROR, "Failed to update Groups of User");
     retval = sysconf_user_file_transaction();
     when_failed_trace(retval, exit, ERROR, "Failed to correctly modify passwd, shadow or group file");
@@ -878,7 +887,7 @@ int32_t sysconf_add_user(const userdata_t* const user) {
 
         if(s_pw == NULL) {
             // It should not appear, it means that /etc/shadow has not been edited through data model
-            SAH_TRACEZ_INFO(ME, "Sync User %s exists (no entry found in %s)", user->username, SHADOW_FILENAME);
+            SAH_TRACEZ_INFO(ME, "Sync User %s exists (no entry found in %s)", user->username, shadow_filename);
             rv = sysconf_action_user(user, CREATE);
         } else {
             SAH_TRACEZ_INFO(ME, "Edit User %s exists, editing entry", user->username);
@@ -930,21 +939,23 @@ static int32_t sysconf_group_file_transaction(void) {
     int32_t retval = -1;
     bool dirty = false;
     struct stat group_file_stat = default_stat;
+    char* real_path = NULL;
 
-    when_failed_trace(stat(GROUP_FILENAME, &group_file_stat), exit, ERROR,
+    when_failed_trace(stat(group_filename, &group_file_stat), exit, ERROR,
                       "Failed original group file doesn't exist (%s)", strerror(errno));
 
-    when_failed(copy_file(GROUP_FILENAME, BACKUP_GROUP_FILENAME, &group_file_stat), exit);
+    when_failed(copy_file(group_filename, backup_group_filename, &group_file_stat), exit);
     dirty = true;
-    when_failed(rename_file(TEMP_GROUP_FILENAME, GROUP_FILENAME, &group_file_stat), exit);
+    when_failed(rename_file(temp_group_filename, group_filename, &group_file_stat), exit);
     dirty = false;
-    remove(BACKUP_GROUP_FILENAME);
+    remove(backup_group_filename);
     retval = 0;
 
 exit:
     if(dirty) {
-        rename_file(BACKUP_GROUP_FILENAME, GROUP_FILENAME, &group_file_stat);
+        rename_file(backup_group_filename, group_filename, &group_file_stat);
     }
+    free(real_path);
     SAH_TRACEZ_OUT(ME);
     return retval;
 }
@@ -968,7 +979,7 @@ static int32_t sysconf_action_group(const groupdata_t* const group, operation_t 
     amxc_var_add_key(cstring_t, data_variant, GROUPNAME_NAME, group->groupname);
     amxc_var_add_key(cstring_t, data_variant, PREVIOUS_GROUPNAME_NAME, group->previous_groupname);
 
-    group_entry = grp_entry_new(TEMP_GROUP_FILENAME);
+    group_entry = grp_entry_new(temp_group_filename);
     when_null_trace(group_entry, exit, ERROR, "Failed to create group entry");
 
     retval = iterate_through_db((db_entry_t*) group_entry, data_variant, op);
@@ -1043,3 +1054,66 @@ int32_t sysconf_del_group(const groupdata_t* const group_to_delete) {
     SAH_TRACEZ_OUT(ME);
     return rv;
 }
+
+int32_t sysconf_init(void) {
+    SAH_TRACEZ_IN(ME);
+    int32_t rv = -1;
+
+    passwd_filename = realpath(PASSWD_FILENAME, NULL);
+    when_null_trace(passwd_filename, exit, ERROR,
+                    "Failed to find real path of %s (%s)", PASSWD_FILENAME, strerror(errno));
+    when_false_trace((asprintf(&temp_passwd_filename, "%s%s", passwd_filename, TEMP_EXT) > 0 && temp_passwd_filename != NULL),
+                     exit, ERROR, "Failed to allocate memory (%s)", strerror(errno));
+    when_false_trace((asprintf(&backup_passwd_filename, "%s%s", passwd_filename, BACKUP_EXT) > 0 && backup_passwd_filename != NULL),
+                     exit, ERROR, "Failed to allocate memory (%s)", strerror(errno));
+
+    shadow_filename = realpath(SHADOW_FILENAME, NULL);
+    when_null_trace(shadow_filename, exit, ERROR,
+                    "Failed to find real path of %s (%s)", SHADOW_FILENAME, strerror(errno));
+    when_false_trace((asprintf(&temp_shadow_filename, "%s%s", shadow_filename, TEMP_EXT) > 0 && temp_shadow_filename != NULL),
+                     exit, ERROR, "Failed to allocate memory (%s)", strerror(errno));
+    when_false_trace((asprintf(&backup_shadow_filename, "%s%s", shadow_filename, BACKUP_EXT) > 0 && backup_shadow_filename != NULL),
+                     exit, ERROR, "Failed to allocate memory (%s)", strerror(errno));
+
+    group_filename = realpath(GROUP_FILENAME, NULL);
+    when_null_trace(group_filename, exit, ERROR,
+                    "Failed to find real path of %s (%s)", GROUP_FILENAME, strerror(errno));
+    when_false_trace((asprintf(&temp_group_filename, "%s%s", group_filename, TEMP_EXT) > 0 && temp_group_filename != NULL),
+                     exit, ERROR, "Failed to allocate memory (%s)", strerror(errno));
+    when_false_trace((asprintf(&backup_group_filename, "%s%s", group_filename, BACKUP_EXT) > 0 && backup_group_filename != NULL),
+                     exit, ERROR, "Failed to allocate memory (%s)", strerror(errno));
+
+    rv = 0;
+
+exit:
+    SAH_TRACEZ_OUT(ME);
+    return rv;
+}
+
+void sysconf_cleanup(void) {
+    SAH_TRACEZ_IN(ME);
+
+    free(passwd_filename);
+    passwd_filename = NULL;
+    free(temp_passwd_filename);
+    temp_passwd_filename = NULL;
+    free(backup_passwd_filename);
+    backup_passwd_filename = NULL;
+
+    free(shadow_filename);
+    shadow_filename = NULL;
+    free(temp_shadow_filename);
+    temp_shadow_filename = NULL;
+    free(backup_shadow_filename);
+    backup_shadow_filename = NULL;
+
+    free(group_filename);
+    group_filename = NULL;
+    free(temp_group_filename);
+    temp_group_filename = NULL;
+    free(backup_group_filename);
+    backup_group_filename = NULL;
+
+    SAH_TRACEZ_OUT(ME);
+}
+

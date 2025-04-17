@@ -89,6 +89,9 @@ int32_t sysconf_add_group(const groupdata_t* const group_to_add);
 int32_t sysconf_edit_group(const groupdata_t* const group_to_edit);
 int32_t sysconf_del_group(const groupdata_t* const group_to_delete);
 
+int32_t sysconf_init(void);
+void sysconf_cleanup(void);
+
 #ifdef __cplusplus
 }
 #endif

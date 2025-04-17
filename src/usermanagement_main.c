@@ -63,6 +63,7 @@
 
 #include "usermanagement.h"
 #include "usermanagement_util.h"
+#include "sysconf.h"
 
 #define ME "main"
 
@@ -99,6 +100,7 @@ int _usermanagement_main(int reason, amxd_dm_t* dm, amxo_parser_t* parser) {
     switch(reason) {
     case AMXO_START: {
         SAH_TRACEZ_INFO(ME, "User management plugin started");
+        sysconf_init();
         utils_init();
         app.datamodel = dm;
         app.odlparser = parser;
@@ -109,6 +111,7 @@ int _usermanagement_main(int reason, amxd_dm_t* dm, amxo_parser_t* parser) {
         app.datamodel = NULL;
         app.odlparser = NULL;
         utils_cleanup();
+        sysconf_cleanup();
         break;
     }
     default: {
