@@ -1,3 +1,9 @@
+tr181-usermanagement (0.26.0) unstable; urgency=medium
+
+  * - Disable overlayfs mounting on top of rootfs
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 15 May 2025 07:36:52 +0000
+
 tr181-usermanagement (0.25.0) unstable; urgency=medium
 
   * Replace X_PRPL-COM by X_PRPLWARE-COM
