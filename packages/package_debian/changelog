@@ -1,3 +1,9 @@
+tr181-usermanagement (0.26.1) unstable; urgency=medium
+
+  * [Plugin shutdown] Plugins Accessing Already-Stopped Dependencies
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 23 May 2025 15:13:59 +0000
+
 tr181-usermanagement (0.26.0) unstable; urgency=medium
 
   * - Disable overlayfs mounting on top of rootfs
