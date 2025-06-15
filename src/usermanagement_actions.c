@@ -68,6 +68,8 @@
 #include <string.h>
 #include <amxd/amxd_object.h>
 #include <amxd/amxd_action.h>
+#include <amxb/amxb.h>
+#include <amxb/amxb_be.h>
 
 #define ME "action"
 
@@ -147,6 +149,55 @@ static bool is_duplicate_uid_allowed(const amxd_object_t* object) {
     free(path);
 exit:
     return allowed;
+}
+
+static amxd_status_t get_list_from_csv_param(amxd_object_t* obj, const char* param, amxc_var_t* list) {
+    amxd_status_t rv = amxd_status_invalid_name;
+    const amxc_var_t* csv = amxd_object_get_param_value(obj, param);
+    when_null(csv, exit);
+    rv = amxc_var_convert(list, csv, AMXC_VAR_ID_LIST);
+exit:
+    return rv;
+}
+
+static const char* extract_param_name_from_path_expr(const char* path_expr) {
+    const char* last_dot = strrchr(path_expr, '.');
+    return ((last_dot != NULL) && (*(last_dot + 1) != '\0')) ? (last_dot + 1) : NULL;
+}
+
+static const char* strip_device_prefix(const char* path) {
+    const char* prefix = "Device.";
+    size_t prefix_len = strlen(prefix);
+
+    if((path != NULL) && (strncmp(path, prefix, prefix_len) == 0)) {
+        return path + prefix_len;
+    }
+    return path;
+}
+
+static bool csv_of_paths_contains_ref_to_object(amxc_var_t* paths, const amxd_object_t* obj) {
+    bool rv = false;
+
+    when_failed_trace(amxc_var_cast(paths, AMXC_VAR_ID_LIST), exit, ERROR, "Failed to cast csv_string to list");
+
+    amxc_var_for_each(path, paths) {
+        amxd_object_t* path_obj = NULL;
+        const char* ref_path = strip_device_prefix(GET_CHAR(path, NULL));
+        if(STRING_EMPTY(ref_path)) {
+            continue;
+        }
+
+        path_obj = amxd_dm_findf(usermanagement_get_dm(), "%s", ref_path);
+        if(path_obj == NULL) {
+            SAH_TRACEZ_WARNING(ME, "Failed to find object using amxd_dm_findf failed");
+            continue;
+        }
+
+        when_true_status(path_obj == obj, exit, rv = true)
+    }
+
+exit:
+    return rv;
 }
 
 amxd_status_t _check_uniq(amxd_object_t* object,
@@ -277,6 +328,75 @@ amxd_status_t _delete_instance_if_false(amxd_object_t* object,
     status = amxd_status_ok;
 
 exit:
+    SAH_TRACEZ_OUT(ME);
+    return status;
+}
+
+amxd_status_t _prevent_delete_if_in_use(amxd_object_t* object,
+                                        UNUSED amxd_param_t* param,
+                                        amxd_action_t reason,
+                                        const amxc_var_t* const args,
+                                        UNUSED amxc_var_t* const retval,
+                                        void* priv) {
+    SAH_TRACEZ_IN(ME);
+    TRACE_I_ACTION("_prevent_delete_if_in_use", event_name);
+
+    amxd_status_t status = amxd_status_ok;
+    amxd_object_t* instance = amxd_object_get_instance(object, NULL, GET_UINT32(args, "index"));
+    amxd_object_t* parent = amxd_object_get_parent(object);
+    const char* arg_used_by = extract_param_name_from_path_expr(GET_CHAR((amxc_var_t*) priv, NULL));
+    amxb_bus_ctx_t* bus;
+    amxc_var_t* res_objects;
+    amxc_var_t used_by;
+    amxc_var_t used_by_res;
+
+    amxc_var_init(&used_by);
+    amxc_var_init(&used_by_res);
+
+    when_false_status(reason == action_object_del_inst, exit, status = amxd_status_function_not_implemented);
+    when_null(instance, exit);
+    when_null(parent, exit);
+    when_str_empty(arg_used_by, exit);
+
+    when_failed_trace(status = get_list_from_csv_param(parent, arg_used_by, &used_by), exit, ERROR, "Failed to read or convert %s", arg_used_by);
+
+    amxc_var_for_each(entry, &used_by) {
+        const char* path_expr = GET_CHAR(entry, NULL);
+        if(STRING_EMPTY(path_expr)) {
+            continue;
+        }
+
+        bus = amxb_be_who_has(path_expr);
+        if(bus == NULL) {
+            SAH_TRACEZ_WARNING(ME, "Failed to find bus context with amxb_be_who_has for path : %s", path_expr);
+            continue;
+        }
+
+        if(amxb_get(bus, path_expr, 0, &used_by_res, 5) != amxd_status_ok) {
+            SAH_TRACEZ_WARNING(ME, "Failed to amxb_get for path : %s", path_expr);
+            continue;
+        }
+
+        res_objects = amxc_var_get_first(&used_by_res);
+        if(amxc_var_is_null(res_objects)) {
+            SAH_TRACEZ_WARNING(ME, "Failed to get first var using amxc_var_get_first");
+            continue;
+        }
+
+        amxc_var_for_each(res_obj, res_objects) {
+            amxc_var_for_each(res_param, res_obj) {
+                if(csv_of_paths_contains_ref_to_object(res_param, instance)) {
+                    SAH_TRACEZ_WARNING(ME, "[BLOCKED DELETE] Role is referenced by: %s → deletion blocked", path_expr);
+                    status = amxd_status_invalid_action;
+                    goto exit;
+                }
+            }
+        }
+    }
+
+exit:
+    amxc_var_clean(&used_by_res);
+    amxc_var_clean(&used_by);
     SAH_TRACEZ_OUT(ME);
     return status;
 }

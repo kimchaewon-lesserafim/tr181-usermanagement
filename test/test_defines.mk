@@ -23,7 +23,7 @@ CFLAGS += -Werror -Wall -Wextra -Wno-attributes\
 
 LDFLAGS += -fkeep-inline-functions -fkeep-static-functions \
 		   $(shell pkg-config --libs cmocka) \
-		   -lamxc -lamxp -lamxd -lamxo \
+		   -lamxc -lamxp -lamxd -lamxo -lamxb\
 		   -lsahtrace -ldl -lpthread -lcrypt -lamxj -lyajl
 
 ifeq ($(CC_NAME),g++)

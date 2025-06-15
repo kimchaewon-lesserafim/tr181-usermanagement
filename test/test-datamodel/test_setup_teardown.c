@@ -62,7 +62,10 @@
 #include "test_datamodel.h"
 #include "dummy_backend.h"
 
+#include "resolver.h"
+
 #define ODL_MOCK_FILEPATH "../mock_odl/mock.odl"
+#define ODL_MOCK_SOFTWAREMODULES_FILEPATH "../mock_odl/mock_softwaremodules.odl"
 #define ODL_DEFINITION_FILEPATH "../../odl/tr181-usermanagement_definition.odl"
 
 #include "stdlib.h"
@@ -100,7 +103,7 @@ int test_setup_dummy_backend() {
     root_obj = amxd_dm_get_root(&test_state.m_datamodel);
     assert_non_null(root_obj);
 
-    // resolver_add_all_functions
+    resolver_add_all_functions(get_test_parser());
 
     assert_int_equal(amxb_connect(&test_state.mp_bus_ctx, "dummy:/tmp/dummy.sock"), 0);
 
@@ -114,6 +117,7 @@ int test_setup_dummy_backend() {
 
     assert_int_equal(amxo_parser_parse_file(&test_state.m_parser, ODL_MOCK_FILEPATH, root_obj), 0);
     assert_int_equal(amxo_parser_parse_file(&test_state.m_parser, ODL_DEFINITION_FILEPATH, root_obj), 0);
+    assert_int_equal(amxo_parser_parse_file(&test_state.m_parser, ODL_MOCK_SOFTWAREMODULES_FILEPATH, root_obj), 0);
 
     amxp_sigmngr_add_signal(NULL, "connection-deleted");
 

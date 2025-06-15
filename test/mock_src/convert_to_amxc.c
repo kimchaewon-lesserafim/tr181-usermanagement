@@ -227,3 +227,16 @@ void fill_shell_parameters(amxc_var_t* const p_to_fill, const shell_dm_object_t*
     amxc_var_add_key(cstring_t, p_to_fill, "Name", p_shell->m_name);
     amxc_var_add_key(bool, p_to_fill, "Enable", p_shell->m_enable);
 }
+
+void fill_role_parameters(amxc_var_t* const p_to_fill, const role_dm_object_t* p_role, bool enable_id) {
+    amxc_var_add_key(cstring_t, p_to_fill, "Alias", p_role->m_alias);
+    amxc_var_add_key(bool, p_to_fill, "Enable", p_role->m_enable);
+
+    if(enable_id) {
+        amxc_var_add_key(uint32_t, p_to_fill, "RoleID", p_role->m_role_id);
+    }
+
+    amxc_var_add_key(cstring_t, p_to_fill, "RoleName", p_role->m_role_name);
+    amxc_var_add_key(csv_string_t, p_to_fill, "RequiredCapabilities", p_role->m_required_capabilities);
+    amxc_var_add_key(bool, p_to_fill, "StaticRole", p_role->m_static_role);
+}

@@ -138,6 +138,8 @@ void test_disable_user(void** state);
 
 void test_check_delete_group(void** state);
 
+void test_check_prevent_delete_role(void** state);
+
 void test_check_update_id(void** state);
 
 int test_setup_dummy_backend();

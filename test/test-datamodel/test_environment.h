@@ -76,6 +76,8 @@ extern "C" {
 #define DEFAULT_GROUPNAME "testgroup"
 #define DEFAULT_GROUP_ALIAS "test-grp"
 #define DEFAULT_GROUP_PATH "Users.Group.test-grp."
+
+#define DEFAULT_ROLE_ALIAS "test-role"
 #define DEFAULT_ROLE_PATH "Users.Role.test-role."
 
 #define DEFAULT_SHELL_NAME "/bin/bash"
@@ -85,6 +87,7 @@ extern "C" {
 void add_group_to_dm(amxd_dm_t*, const group_dm_object_t*, amxd_object_t**);
 void add_user_to_dm(amxd_dm_t*, const user_dm_object_t*, amxd_object_t**);
 void add_shell_to_dm(amxd_dm_t* p_dm, const shell_dm_object_t* p_shell, amxd_object_t**);
+void add_role_to_dm(amxd_dm_t*, const role_dm_object_t*, amxd_object_t**);
 
 void setup_default_dm(amxd_dm_t*);
 void teardown_default_dm();
