@@ -91,6 +91,7 @@ extern "C" {
 
 amxd_status_t _add_instance(amxd_object_t* object, amxd_param_t* param, amxd_action_t reason, const amxc_var_t* const args, amxc_var_t* const retval, void* priv);
 amxd_status_t _delete_instance_if_false(amxd_object_t* object, amxd_param_t* param, amxd_action_t reason, const amxc_var_t* const args, amxc_var_t* const retval, void* priv);
+amxd_status_t _prevent_delete_if_in_use(amxd_object_t* object, amxd_param_t* param, amxd_action_t reason, const amxc_var_t* const args, amxc_var_t* const retval, void* priv);
 
 void _sync_user_to_system(const char* const event_name, const amxc_var_t* event_data, void* const priv);
 void _edit_user_password_on_system(const char* const event_name, const amxc_var_t* event_data, void* const priv);

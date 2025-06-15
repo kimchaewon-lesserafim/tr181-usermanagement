@@ -95,6 +95,16 @@ static const shell_dm_object_t default_shell = {
     .m_enable = true,
 };
 
+static const role_dm_object_t default_role = {
+    .m_index = 10,
+    .m_alias = DEFAULT_ROLE_ALIAS,
+    .m_role_id = 70000,
+    .m_role_name = "test",
+    .m_enable = true,
+    .m_static_role = false,
+    .m_required_capabilities = "",
+};
+
 void add_group_to_dm(amxd_dm_t* p_dm, const group_dm_object_t* p_group, amxd_object_t** pp_new_group) {
     amxd_object_t* p_root_obj = amxd_dm_get_root(p_dm);
     amxd_object_t* p_grp_template_obj = amxd_object_findf(p_root_obj, "Users.Group.");
@@ -140,18 +150,36 @@ void add_shell_to_dm(amxd_dm_t* p_dm, const shell_dm_object_t* p_shell, amxd_obj
     amxc_var_delete(&p_param_variant);
 }
 
+void add_role_to_dm(amxd_dm_t* p_dm, const role_dm_object_t* p_role, amxd_object_t** pp_new_role) {
+    amxd_object_t* p_root_obj = amxd_dm_get_root(p_dm);
+    amxd_object_t* p_role_template_obj = amxd_object_findf(p_root_obj, "Users.Role.");
+    amxc_var_t* p_param_variant;
+
+    amxc_var_new(&p_param_variant);
+    amxc_var_set_type(p_param_variant, AMXC_VAR_ID_HTABLE);
+    fill_role_parameters(p_param_variant, p_role, true);
+
+    amxd_status_t status = amxd_object_add_instance(pp_new_role, p_role_template_obj, p_role->m_alias, p_role->m_index, p_param_variant);
+    assert_int_equal(status, amxd_status_ok);
+
+    amxc_var_delete(&p_param_variant);
+}
+
 static amxd_object_t* p_default_group_obj = NULL;
 static amxd_object_t* p_no_group_obj = NULL;
 static amxd_object_t* p_default_shell_obj = NULL;
+static amxd_object_t* p_default_role_obj = NULL;
 
 void setup_default_dm(amxd_dm_t* p_dm) {
     add_group_to_dm(p_dm, &default_group, &p_default_group_obj);
     add_group_to_dm(p_dm, &no_group, &p_no_group_obj);
     add_shell_to_dm(p_dm, &default_shell, &p_default_shell_obj);
+    add_role_to_dm(p_dm, &default_role, &p_default_role_obj);
 }
 
 void teardown_default_dm() {
     amxd_object_delete(&p_default_group_obj);
     amxd_object_delete(&p_no_group_obj);
     amxd_object_delete(&p_default_shell_obj);
+    amxd_object_delete(&p_default_role_obj);
 }

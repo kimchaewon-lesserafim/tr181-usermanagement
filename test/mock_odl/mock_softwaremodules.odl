@@ -1,0 +1,22 @@
+%define {
+    object SoftwareModules {
+        object ExecutionUnit[] {
+            %unique %key string Alias;
+            csv_string RequiredUserRoles;
+        }
+    }
+}
+
+%populate {
+    object SoftwareModules.ExecutionUnit {
+        instance add('test') {
+            parameter RequiredUserRoles = "Device.Users.Role.[RoleName==\"test\"].";
+        }
+    }
+}
+
+%populate {
+    object 'Users' {
+        parameter RolesUsedBy = "SoftwareModules.ExecutionUnit.*.RequiredUserRoles";
+    }
+}

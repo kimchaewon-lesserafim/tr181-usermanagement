@@ -1,6 +1,25 @@
 %define {
     select Users {
         /*
+         * Defines a comma-separated list of parameter paths to check for references to Role
+         * before allowing its deletion. Each entry must represent a valid parameter path where
+         * role references may occur (e.g., RequiredUserRoles fields).
+         *
+         * This enables dynamic detection of runtime dependencies and prevents the removal
+         * of roles that are still in use by other system components.
+         *
+         * Example:
+         *   "SoftwareModules.ExecutionUnit.*.RequiredUserRoles,Foo.Bar.*.RequiredUserRoles"
+         *
+         * @note The referenced paths must match actual data model structures.
+         * @flags protected, persistent
+         * @type  csv_string
+         * @version 1.0
+         */
+        %protected %persistent csv_string RolesUsedBy {
+                default "";
+        }
+        /*
          * This object contains parameters relating to the role characteristics.
          *
          * At most one enabled entry in this table can exist with a given value for RoleName,
@@ -12,6 +31,7 @@
             counted with RoleNumberOfEntries;
             on action add-inst call add_instance "RoleID";
             on action del-inst call delete_instance_if_false "StaticRole";
+            on action del-inst call prevent_delete_if_in_use "Users.RolesUsedBy";
 
             /*
              * A non-volatile handle used to reference this instance.
