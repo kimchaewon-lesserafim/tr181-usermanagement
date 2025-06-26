@@ -65,6 +65,7 @@
 #include "resolver.h"
 
 #define ODL_MOCK_FILEPATH "../mock_odl/mock.odl"
+#define ODL_DEFAULT_MOCK_FILEPATH "../mock_odl/mock-default.odl"
 #define ODL_MOCK_SOFTWAREMODULES_FILEPATH "../mock_odl/mock_softwaremodules.odl"
 #define ODL_DEFINITION_FILEPATH "../../odl/tr181-usermanagement_definition.odl"
 
@@ -117,6 +118,7 @@ int test_setup_dummy_backend() {
 
     assert_int_equal(amxo_parser_parse_file(&test_state.m_parser, ODL_MOCK_FILEPATH, root_obj), 0);
     assert_int_equal(amxo_parser_parse_file(&test_state.m_parser, ODL_DEFINITION_FILEPATH, root_obj), 0);
+    assert_int_equal(amxo_parser_parse_file(&test_state.m_parser, ODL_DEFAULT_MOCK_FILEPATH, root_obj), 0);
     assert_int_equal(amxo_parser_parse_file(&test_state.m_parser, ODL_MOCK_SOFTWAREMODULES_FILEPATH, root_obj), 0);
 
     amxp_sigmngr_add_signal(NULL, "connection-deleted");

@@ -87,6 +87,9 @@ extern "C" {
 #define SALT_LENGTH 64
 #define SALT_CHAR_PRINTABLES "1234567890" "abcdef"
 
+#define CRYPT_HASH "Crypt"
+#define EVP_DIGEST_HASH "EVP_Digest"
+
 typedef struct password_descriptor {
     char* algo;
     char* salt;
@@ -100,12 +103,27 @@ typedef struct password_descriptor {
  * Invalid hashes are used to lock/block the user's password.
  *
  * @param username The username of the corresponding hash (used for logging only)
- * @param password The password that has to be hashed.The return value points to static
- *                 data whose content is overwritten by each call.
+ * @param password The password that has to be hashed.
+ * @param function The function to be used to generate the hashed password
  *
- * @return a char array containing the hash.
+ * @return a string containing the hash. The string is dynamically allocated and should be freed.
  **/
-const char* generate_password_hash(const char* const username, const char* const password);
+char* generate_password_hash(const char* const username, const char* const password, const char* const function);
+
+/**
+ * @brief
+ * Compute hash password using the salt provided.
+ *
+ * @param[in] username The username of the corresponding hash (used for logging only)
+ * @param[in] algo hash method to be used (MD5, SHA256, SHA512)
+ * @param[in] salt to be used to hash the password
+ * @param[in] password in clear text to be hashed
+ * @param function The function to be used to generate the hashed password
+ *                 Note: the hashed password calculated with evp_digest is not compatible with linux user (passwd/shadow)
+ *
+ * @return Hashed password in string format.
+ */
+char* compute_password_hash(const char* const username, const char* const algo, const char* const salt, const char* const password, const char* const function);
 
 /**
    @brief

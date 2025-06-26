@@ -92,15 +92,21 @@ void test_add_user_with_empty_username(void** state);
 
 void test_add_user_with_default_hashed_password(void** state);
 
-void test_add_user_with_default_clear_password(void** state);
+void test_add_user_with_default_clear_password_crypt(void** state);
+
+void test_add_user_with_default_clear_password_evp_digest(void** state);
 
 void test_add_user_with_group_and_role(void** state);
 
 void test_add_user_with_empty_group_and_role(void** state);
 
-void test_edit_user_password(void** state);
+void test_edit_user_password_crypt(void** state);
 
-void test_edit_user_password_empty(void** state);
+void test_edit_user_password_evp_digest(void** state);
+
+void test_edit_user_password_empty_crypt(void** state);
+
+void test_edit_user_password_empty_evp_digest(void** state);
 
 void test_edit_user_hashed_password(void** state);
 
@@ -128,13 +134,17 @@ void test_edit_empty_username(void** state);
 
 void test_edit_userid(void** state);
 
-void test_enable_user(void** state);
+void test_enable_user_crypt(void** state);
+
+void test_enable_user_evp_digest(void** state);
 
 void test_add_user_with_bus_access_role(void** state);
 
 void test_edit_user_bus_access_role(void** state);
 
-void test_disable_user(void** state);
+void test_disable_user_crypt(void** state);
+
+void test_disable_user_evp_digest(void** state);
 
 void test_check_delete_group(void** state);
 

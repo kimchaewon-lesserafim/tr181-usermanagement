@@ -1,5 +1,5 @@
 variables:
-  PC_PACKAGE_DEPS: libamxc libamxb libamxd libamxo sah-lib-sahtrace-dev
+  PC_PACKAGE_DEPS: libamxc libamxb libamxd libamxo sah-lib-sahtrace-dev openssl
   PC_RUN_TEST: "on"
   COMPONENT_EXTRA_TOOLS: "amxo-cg amxo-xml-to"
   PC_DOC_CHECK: "off"

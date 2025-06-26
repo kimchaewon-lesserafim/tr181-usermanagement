@@ -59,6 +59,8 @@
 ** POSSIBILITY OF SUCH DAMAGE.
 **
 ****************************************************************************/
+
+#include <string.h>
 #include "test_datamodel.h"
 #include "test_environment.h"
 #include "usermanagement_util.h"
@@ -94,6 +96,7 @@ static const userdata_t empty_user = {
     .username = NULL,
     .previous_username = NULL,
     .user_id = 0,
+    .hash_function = CRYPT_HASH,
     .hashed_password = NULL,
     .password = NULL,
     .home_dir = NULL,
@@ -110,6 +113,7 @@ static const userdata_t test_user = {
     .previous_username = NULL,
     .user_id = 666,
     .password = PASSWORD,
+    .hash_function = CRYPT_HASH,
     .hashed_password = NULL,
     .home_dir = "/",
     .role_paths = DEFAULT_ROLE_PATH,
@@ -125,6 +129,7 @@ static const user_dm_object_t test_user_dm_object = {
     .m_index = 8,
     .m_user_id = 666,
     .m_username = "test-user",
+    .m_hash_function = CRYPT_HASH,
     .m_password = PASSWORD,
     .m_hashed_password = NULL,
     .m_group_participation = DEFAULT_GROUP_PATH,
@@ -249,7 +254,7 @@ void test_add_user_with_default_hashed_password(UNUSED void** state) {
     teardown_default_dm();
 }
 
-void test_add_user_with_default_clear_password(UNUSED void** state) {
+static void test_add_user_with_default_clear_password(char* hash_function) {
     amxd_object_t* p_user_dm_obj = NULL;
     userdata_t expected_test_user = test_user;
     userdata_t expected_del_user = empty_user;
@@ -260,17 +265,24 @@ void test_add_user_with_default_clear_password(UNUSED void** state) {
 
     user_dm_object.m_password = PASSWORD;
     user_dm_object.m_hashed_password = PASSWORD_EMPTY_STR;
+    user_dm_object.m_hash_function = hash_function;
 
     setup_default_dm(get_test_datamodel());
 
     add_user_to_dm(get_test_datamodel(), &user_dm_object, &p_user_dm_obj);
     amxc_var_t* p_event_variant = convert_user_to_amxc_var(&user_dm_object);
 
-    will_return(__wrap_crypt, PASSWORD);
-    will_return(__wrap_crypt, HASHED_PASSWORD);
+    if(strcmp(hash_function, EVP_DIGEST_HASH) == 0) {
+        will_return(__wrap_compute_password_hash_evp_digest, PASSWORD);
+        will_return(__wrap_compute_password_hash_evp_digest, HASHED_PASSWORD);
+    } else {
+        will_return(__wrap_crypt, PASSWORD);
+        will_return(__wrap_crypt, HASHED_PASSWORD);
+    }
 
     expected_test_user.password = PASSWORD_SPECIAL_STR;
     expected_test_user.hashed_password = HASHED_PASSWORD;
+    expected_test_user.hash_function = hash_function;
 
     will_return(__wrap_sysconf_add_user, &expected_test_user);
     will_return(__wrap_sysconf_add_user, 0);
@@ -288,6 +300,14 @@ void test_add_user_with_default_clear_password(UNUSED void** state) {
     amxc_var_delete(&p_event_variant);
 
     teardown_default_dm();
+}
+
+void test_add_user_with_default_clear_password_crypt(UNUSED void** state) {
+    test_add_user_with_default_clear_password(CRYPT_HASH);
+}
+
+void test_add_user_with_default_clear_password_evp_digest(UNUSED void** state) {
+    test_add_user_with_default_clear_password(EVP_DIGEST_HASH);
 }
 
 void test_add_user_with_group_and_role(UNUSED void** state) {
@@ -381,7 +401,7 @@ void test_add_user_with_empty_group_and_role(UNUSED void** state) {
     teardown_default_dm();
 }
 
-void test_edit_user_password(UNUSED void** state) {
+static void test_edit_user_password(char* hash_function) {
     userdata_t edited_user = test_user;
     userdata_t expected_user;
     user_dm_object_t edited_user_dm_object = test_user_dm_object;
@@ -391,16 +411,24 @@ void test_edit_user_password(UNUSED void** state) {
 
     edited_user_dm_object.m_password = NEW_PASSWORD;
     edited_user_dm_object.m_hashed_password = HASHED_PASSWORD;
+    edited_user_dm_object.m_hash_function = hash_function;
 
     edited_user.password = NEW_PASSWORD;
     edited_user.hashed_password = NULL;
+    edited_user.hash_function = hash_function;
 
     expected_user = edited_user;
     expected_user.password = PASSWORD_SPECIAL_STR;
     expected_user.hashed_password = NEW_HASHED_PASSWORD;
+    expected_user.hash_function = hash_function;
 
-    will_return(__wrap_crypt, NEW_PASSWORD);
-    will_return(__wrap_crypt, NEW_HASHED_PASSWORD);
+    if(strcmp(hash_function, EVP_DIGEST_HASH) == 0) {
+        will_return(__wrap_compute_password_hash_evp_digest, NEW_PASSWORD);
+        will_return(__wrap_compute_password_hash_evp_digest, NEW_HASHED_PASSWORD);
+    } else {
+        will_return(__wrap_crypt, NEW_PASSWORD);
+        will_return(__wrap_crypt, NEW_HASHED_PASSWORD);
+    }
 
     add_user_to_dm(get_test_datamodel(), &edited_user_dm_object, &p_user_dm_obj);
     amxc_var_t* p_event_variant = convert_user_to_amxc_var_edit_string(&test_user_dm_object,
@@ -422,8 +450,15 @@ void test_edit_user_password(UNUSED void** state) {
     teardown_default_dm();
 }
 
+void test_edit_user_password_crypt(UNUSED void** state) {
+    test_edit_user_password(CRYPT_HASH);
+}
 
-void test_edit_user_password_empty(UNUSED void** state) {
+void test_edit_user_password_evp_digest(UNUSED void** state) {
+    test_edit_user_password(EVP_DIGEST_HASH);
+}
+
+static void test_edit_user_password_empty(char* hash_function) {
     userdata_t edited_user = test_user;
     userdata_t expected_user;
     user_dm_object_t edited_user_dm_object = test_user_dm_object;
@@ -433,13 +468,16 @@ void test_edit_user_password_empty(UNUSED void** state) {
 
     edited_user_dm_object.m_password = PASSWORD_EMPTY_STR;
     edited_user_dm_object.m_hashed_password = PASSWORD_EMPTY_STR;
+    edited_user_dm_object.m_hash_function = hash_function;
 
     edited_user.hashed_password = NULL;
     edited_user.password = PASSWORD_EMPTY_STR;
+    edited_user.hash_function = hash_function;
 
     expected_user = edited_user;
     expected_user.password = PASSWORD_SPECIAL_STR;
     expected_user.hashed_password = PASSWORD_EMPTY_STR;
+    expected_user.hash_function = hash_function;
 
     add_user_to_dm(get_test_datamodel(), &edited_user_dm_object, &p_user_dm_obj);
     amxc_var_t* p_event_variant = convert_user_to_amxc_var_edit_string(&test_user_dm_object,
@@ -459,6 +497,14 @@ void test_edit_user_password_empty(UNUSED void** state) {
     amxd_object_delete(&p_user_dm_obj);
 
     teardown_default_dm();
+}
+
+void test_edit_user_password_empty_crypt(UNUSED void** state) {
+    test_edit_user_password_empty(CRYPT_HASH);
+}
+
+void test_edit_user_password_empty_evp_digest(UNUSED void** state) {
+    test_edit_user_password_empty(EVP_DIGEST_HASH);
 }
 
 void test_edit_user_hashed_password(UNUSED void** state) {
@@ -611,7 +657,7 @@ void test_edit_user_group_participation(UNUSED void** state) {
     group_data.groupname = "newgroup";
 
     group_dm_object.m_alias = "new-group";
-    group_dm_object.m_index = 38;
+    group_dm_object.m_index = 78;
     group_dm_object.m_group_id = group_data.group_id;
     group_dm_object.m_group_name = group_data.groupname;
     group_dm_object.m_enable = true;
@@ -646,7 +692,6 @@ void test_edit_user_group_participation(UNUSED void** state) {
 }
 
 void test_edit_username(UNUSED void** state) {
-
     userdata_t edited_user = test_user;
     user_dm_object_t edited_user_dm_object = test_user_dm_object;
     amxd_object_t* p_user_dm_obj = NULL;
@@ -675,7 +720,6 @@ void test_edit_username(UNUSED void** state) {
 }
 
 void test_edit_empty_username(UNUSED void** state) {
-
     userdata_t edited_user = test_user;
     user_dm_object_t edited_user_dm_object = test_user_dm_object;
     amxd_object_t* p_user_dm_obj = NULL;
@@ -704,7 +748,6 @@ void test_edit_empty_username(UNUSED void** state) {
 }
 
 void test_edit_userid(UNUSED void** state) {
-
     userdata_t edited_user = test_user;
     user_dm_object_t edited_user_dm_object = test_user_dm_object;
     amxd_object_t* p_user_dm_obj = NULL;
@@ -731,8 +774,7 @@ void test_edit_userid(UNUSED void** state) {
     teardown_default_dm();
 }
 
-void test_disable_user(UNUSED void** state) {
-
+static void test_disable_user(char* hash_function) {
     userdata_t edited_user = test_user;
     user_dm_object_t edited_user_dm_object = test_user_dm_object;
     amxd_object_t* p_user_dm_obj = NULL;
@@ -740,9 +782,11 @@ void test_disable_user(UNUSED void** state) {
     setup_default_dm(get_test_datamodel());
 
     edited_user_dm_object.m_enable = true;
+    edited_user_dm_object.m_hash_function = hash_function;
 
     edited_user.hashed_password = "";
     edited_user.enable = false;
+    edited_user.hash_function = hash_function;
 
     add_user_to_dm(get_test_datamodel(), &edited_user_dm_object, &p_user_dm_obj);
     amxc_var_t* p_event_variant = convert_user_to_amxc_var_edit_string(&test_user_dm_object,
@@ -761,8 +805,15 @@ void test_disable_user(UNUSED void** state) {
     teardown_default_dm();
 }
 
-void test_enable_user(UNUSED void** state) {
+void test_disable_user_crypt(UNUSED void** state) {
+    test_disable_user(CRYPT_HASH);
+}
 
+void test_disable_user_evp_digest(UNUSED void** state) {
+    test_disable_user(EVP_DIGEST_HASH);
+}
+
+static void test_enable_user(char* hash_function) {
     userdata_t edited_user = test_user;
     user_dm_object_t edited_user_dm_object = test_user_dm_object;
     amxd_object_t* p_user_dm_obj = NULL;
@@ -770,9 +821,11 @@ void test_enable_user(UNUSED void** state) {
     setup_default_dm(get_test_datamodel());
 
     edited_user_dm_object.m_enable = false;
+    edited_user_dm_object.m_hash_function = hash_function;
 
     edited_user.hashed_password = "";
     edited_user.enable = true;
+    edited_user.hash_function = hash_function;
 
     add_user_to_dm(get_test_datamodel(), &edited_user_dm_object, &p_user_dm_obj);
     amxc_var_t* p_event_variant = convert_user_to_amxc_var_edit_string(&test_user_dm_object,
@@ -789,11 +842,17 @@ void test_enable_user(UNUSED void** state) {
     amxd_object_delete(&p_user_dm_obj);
 
     teardown_default_dm();
+}
 
+void test_enable_user_crypt(UNUSED void** state) {
+    test_enable_user(CRYPT_HASH);
+}
+
+void test_enable_user_evp_digest(UNUSED void** state) {
+    test_enable_user(EVP_DIGEST_HASH);
 }
 
 void test_add_user_with_bus_access_role(UNUSED void** state) {
-
     amxd_object_t* p_user_dm_obj = NULL;
     userdata_t expected_test_user = test_user;
     userdata_t expected_del_user = empty_user;

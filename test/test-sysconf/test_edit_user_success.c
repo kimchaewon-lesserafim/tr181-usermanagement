@@ -77,7 +77,8 @@ void test_change_user_shell(UNUSED void** state) {
 
     edit_data.user_id = TESTUSER_ONE_ID;
     edit_data.username = TESTUSER_ONE_NAME;
-    edit_data.previous_username = NULL,
+    edit_data.previous_username = NULL;
+    edit_data.hash_function = CRYPT_HASH;
     edit_data.hashed_password = TESTUSER_ONE_HASHED_PASSWORD;
     edit_data.primary_group_id = 0;
     edit_data.all_group_ids.size = 0;
@@ -119,7 +120,8 @@ void test_change_user_homedir(UNUSED void** state) {
 
     edit_data.user_id = TESTUSER_ONE_ID;
     edit_data.username = TESTUSER_ONE_NAME;
-    edit_data.previous_username = NULL,
+    edit_data.previous_username = NULL;
+    edit_data.hash_function = CRYPT_HASH;
     edit_data.hashed_password = TESTUSER_ONE_HASHED_PASSWORD;
     edit_data.primary_group_id = 0;
     edit_data.all_group_ids.size = 0;
@@ -163,7 +165,8 @@ void test_change_user_groups(UNUSED void** state) {
     gid_t new_group_id = TESTGROUP_TWO_GID;
     edit_data.user_id = TESTUSER_ONE_ID;
     edit_data.username = TESTUSER_ONE_NAME;
-    edit_data.previous_username = NULL,
+    edit_data.previous_username = NULL;
+    edit_data.hash_function = CRYPT_HASH;
     edit_data.hashed_password = TESTUSER_ONE_HASHED_PASSWORD;
     edit_data.primary_group_id = new_group_id;
     edit_data.all_group_ids.size = 1;
@@ -213,8 +216,9 @@ void test_change_user_password(UNUSED void** state) {
 
     edit_data.user_id = TESTUSER_ONE_ID;
     edit_data.username = TESTUSER_ONE_NAME;
-    edit_data.previous_username = NULL,
+    edit_data.previous_username = NULL;
     edit_data.password = TEST_NEW_PASSWORD;
+    edit_data.hash_function = CRYPT_HASH;
     edit_data.hashed_password = TEST_NEW_HASHED_PASSWORD;
     edit_data.primary_group_id = 0;
     edit_data.all_group_ids.size = 0;
@@ -296,7 +300,8 @@ void test_change_user_empty_password(UNUSED void** state) {
     edit_data.user_id = TESTUSER_ONE_ID;
     edit_data.username = TESTUSER_ONE_NAME;
     edit_data.password = NULL;
-    edit_data.previous_username = NULL,
+    edit_data.previous_username = NULL;
+    edit_data.hash_function = CRYPT_HASH;
     edit_data.hashed_password = PASSWORD_EMPTY_STR;
     edit_data.primary_group_id = 0;
     edit_data.all_group_ids.size = 0;
@@ -365,7 +370,8 @@ void test_change_username(UNUSED void** state) {
 
     edit_data.user_id = TESTUSER_ONE_ID;
     edit_data.username = TESTUSER_TWO_NAME;
-    edit_data.previous_username = TESTUSER_ONE_NAME,
+    edit_data.previous_username = TESTUSER_ONE_NAME;
+    edit_data.hash_function = CRYPT_HASH;
     edit_data.hashed_password = TESTUSER_ONE_HASHED_PASSWORD;
     edit_data.primary_group_id = 0;
     edit_data.all_group_ids.size = 0;
@@ -404,7 +410,8 @@ void test_change_userid(UNUSED void** state) {
 
     edit_data.user_id = 1234;
     edit_data.username = TESTUSER_ONE_NAME;
-    edit_data.previous_username = NULL,
+    edit_data.previous_username = NULL;
+    edit_data.hash_function = CRYPT_HASH;
     edit_data.hashed_password = TESTUSER_ONE_HASHED_PASSWORD;
     edit_data.primary_group_id = 0;
     edit_data.all_group_ids.size = 0;

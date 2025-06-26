@@ -66,6 +66,7 @@
 
 #include "usermanagement.h"
 #include "passwd_hash.h"
+#include "passwd_hash_evp_digest.h"
 
 #define ME "passwd"
 
@@ -94,30 +95,60 @@ error:
     return rc;
 }
 
-const char* generate_password_hash(const char* const username, const char* const password) {
-    SAH_TRACEZ_IN(ME);
-    (void) username;
+static char* compute_password_hash_crypt(const char* const username UNUSED, const char* algo, const char* salt, const char* password) {
+    char* hash = NULL;
+    const char* crypt_buf = NULL;
     char option[HASH_ALGORITHM_LENGTH + SALT_LENGTH];
+    memset(option, 0, sizeof(option));
+
+    when_null_trace(salt, exit, ERROR, "No salt provided");
+
+    snprintf(option, HASH_ALGORITHM_LENGTH + SALT_LENGTH, "$%.2s$%s", algo, salt);
+    crypt_buf = crypt(password, option);
+    when_null_trace(crypt_buf, exit, ERROR, "Failed (%d) to hash password of %s. Locking password!", errno, username);
+    hash = strdup(crypt_buf);
+
+exit:
+    return hash;
+}
+
+char* compute_password_hash(const char* const username UNUSED, const char* const algo, const char* const salt, const char* const password, const char* const function) {
+    char* hash = NULL;
+    when_null_trace(algo, exit, ERROR, "No hash algo provided");
+    when_null_trace(password, exit, ERROR, "No password provided");
+    when_null_trace(function, exit, ERROR, "No hash function provided");
+
+    if(strcmp(function, CRYPT_HASH) == 0) {
+        hash = compute_password_hash_crypt(username, algo, salt, password);
+    } else if(strcmp(function, EVP_DIGEST_HASH) == 0) {
+        hash = compute_password_hash_evp_digest(username, algo, salt, password);
+    } else {
+        SAH_TRACEZ_ERROR(ME, "Invalid hash function : %s", function);
+    }
+
+exit:
+    return hash;
+}
+
+char* generate_password_hash(const char* const username, const char* const password, const char* const function) {
+    SAH_TRACEZ_IN(ME);
     char salt[SALT_LENGTH];
-    const char* hash = NULL;
+    char* hash = NULL;
 
     salt[0] = '\0';
 
-    when_str_empty_status(password, exit, hash = PASSWORD_EMPTY_STR);
+    when_str_empty_status(password, exit, hash = strdup(PASSWORD_EMPTY_STR));
     when_true(strcmp(password, PASSWD_INVALID_STR) == 0, exit);
     when_false(generate_salt(salt), exit);
 
-    if(strlen(salt) != 0) {
-        snprintf(option, HASH_ALGORITHM_LENGTH + SALT_LENGTH, "$%.2s$%s", PASSWORD_HASH_ALGO_STR, salt);
-    }
-
     errno = 0;
-    hash = crypt(password, option);
+
+    hash = compute_password_hash(username, PASSWORD_HASH_ALGO_STR, salt, password, function);
     when_null_trace(hash, exit, ERROR, "Failed (%d) to hash password of %s. Locking password!", errno, username);
 
 exit:
     if(hash == NULL) {
-        hash = PASSWORD_LOCKED_STR;
+        hash = strdup(PASSWORD_LOCKED_STR);
     }
     SAH_TRACEZ_OUT(ME);
     return hash;

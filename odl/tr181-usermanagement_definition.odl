@@ -17,6 +17,16 @@
         %read-only csv_string SupportedCapabilities;
 
         /**
+        * This parameter contains the list of supported hash implementation on this system.
+        * 
+        * @version V1.0
+        */
+        %protected %read-only string HashFunctionsSupported {
+            on action validate call check_enum ["Crypt", "Crypt,EVP_Digest"];
+            default "Crypt";
+        }
+
+        /**
         * [ASYNC] Checks whether the input Username and Password are valid for allowing access to the user interface on the device. If not valid, then an indication of why they are not valid is output.
         * @param Username The user name for logging in to the user interface on the device.
         * @param Password The password for logging in to the user interface on the device.

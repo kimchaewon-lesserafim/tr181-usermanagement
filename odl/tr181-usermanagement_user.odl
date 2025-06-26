@@ -97,6 +97,20 @@
                 userflags %usersetting;
             }
 
+            /**
+             * The hash implementation.
+             *
+             * The value MUST be a member of the list reported by the HashImplementationSupported parameter.
+             * The value of this parameter represents the hash implementation used to generate HashedPassword parameter.
+             *
+             * @version 1.0
+             */
+            %protected %persistent string HashFunction {
+                on action validate call check_is_in "Users.HashFunctionsSupported";
+                userflags %usersetting;
+                default "Crypt";
+            }
+
             /*
              * Comma-separated list (maximum list length 1024) of strings.
              * Each list item MUST be the Path Name of a row in the Group table.

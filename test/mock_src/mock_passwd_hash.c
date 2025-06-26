@@ -64,6 +64,7 @@
 #include <stdarg.h>
 #include <setjmp.h>
 #include <stdlib.h>
+#include <string.h>
 #include <cmocka.h>
 
 #include <stdio.h>
@@ -75,5 +76,12 @@ char* __wrap_crypt(const char* key, UNUSED const char* salt) {
     assert_string_equal(expected_key, key);
     char* hash = (char*) mock();
     return hash;
+}
+
+char* __wrap_compute_password_hash_evp_digest(UNUSED const char* const username, UNUSED const char* const algo, UNUSED const char* const salt, const char* const password) {
+    const char* expected_password = (const char*) mock();
+    assert_string_equal(expected_password, password);
+    char* hash = (char*) mock();
+    return strdup(hash);
 }
 

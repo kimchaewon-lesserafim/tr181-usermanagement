@@ -117,7 +117,6 @@ const char* string_check_credentials_status[check_credentials_num_of_status] = {
    Get password from User object.
 
    @param[in] p_user_object pointer to a object containing the user parameters.
-   @param[in] is_hashed boolean indicate whenever the password to retrieve is hashed or not.
    @param[out] ret_status amxd_status_ok when the there is no error in the function.
 
    @return
@@ -136,6 +135,30 @@ static cstring_t get_password_from_user(amxd_object_t* p_user_object, amxd_statu
 exit:
     SAH_TRACEZ_OUT(ME);
     return (cstring_t) user_password;
+}
+
+/**
+   @brief
+   Get hash function from User object.
+
+   @param[in] p_user_object pointer to a object containing the user parameters.
+   @param[out] ret_status amxd_status_ok when the there is no error in the function.
+
+   @return
+   Hash function in string format.
+ */
+static cstring_t get_hash_function_from_user(amxd_object_t* p_user_object, amxd_status_t* ret_status) {
+    SAH_TRACEZ_IN(ME);
+    const cstring_t hash_function = GET_CHAR(amxd_object_get_param_value(p_user_object, "HashFunction"), NULL);
+    if(hash_function == NULL) {
+        SAH_TRACEZ_ERROR(ME, "User's hash implementation is NULL.");
+        *ret_status = amxd_status_parameter_not_found;
+        goto exit;
+    }
+
+exit:
+    SAH_TRACEZ_OUT(ME);
+    return (cstring_t) hash_function;
 }
 
 /**
@@ -182,16 +205,15 @@ exit:
     return valid_str;
 }
 
-static const cstring_t compute_password(bool is_hashed, const cstring_t input_password, cstring_t user_password_expected, amxc_var_t* args) {
+static cstring_t compute_password(const cstring_t username, bool is_hashed, const cstring_t hash_function, const cstring_t input_password, cstring_t user_password_expected, amxc_var_t* args) {
     SAH_TRACEZ_IN(ME);
     password_descriptor_t* password_descriptor = NULL;
-    const cstring_t password_formatted = NULL;
-    char option[HASH_ALGORITHM_LENGTH + SALT_LENGTH];
+    cstring_t password_formatted = NULL;
 
     when_null_trace(args, exit, ERROR, "args object is NULL.");
 
     if(is_hashed) {
-        password_formatted = input_password;
+        password_formatted = strdup(input_password);
     } else {
         password_descriptor = extract_password_descriptor(user_password_expected);
         if(password_descriptor == NULL) {
@@ -206,8 +228,7 @@ static const cstring_t compute_password(bool is_hashed, const cstring_t input_pa
             goto exit;
         }
 
-        snprintf(option, HASH_ALGORITHM_LENGTH + SALT_LENGTH, "$%s$%s", password_descriptor->algo, password_descriptor->salt);
-        password_formatted = crypt(input_password, option);
+        password_formatted = compute_password_hash(username, password_descriptor->algo, password_descriptor->salt, input_password, hash_function);
     }
 
 exit:
@@ -233,7 +254,8 @@ amxd_status_t _CheckCredentialsDiagnostics(UNUSED amxd_object_t* object, UNUSED 
     amxd_object_t* users = NULL;
     bool valid_str = false;
     cstring_t user_password_expected = NULL;
-    const char* password_formatted = NULL;
+    cstring_t hash_function = NULL;
+    char* password_formatted = NULL;
     const cstring_t input_username = GET_CHAR(args, CHECK_CREDENTIALS_USERNAME);
     const cstring_t input_password = GET_CHAR(args, CHECK_CREDENTIALS_PASSWORD);
     bool is_hashed = GET_BOOL(args, CHECK_CREDENTIALS_IS_HASHED);
@@ -277,10 +299,19 @@ amxd_status_t _CheckCredentialsDiagnostics(UNUSED amxd_object_t* object, UNUSED 
         goto exit;
     }
 
-    //Compare the passwords
+    //get the password
     user_password_expected = get_password_from_user(p_user_object, &ret_status);
     if((ret_status != amxd_status_ok) || (user_password_expected == NULL)) {
         SAH_TRACEZ_ERROR(ME, "Failed to get the Password parameter from the User object.");
+        amxc_var_add_key(cstring_t, args, STATUS_KEY, CREDENTIAL_STATUS(error_other));
+        ret_status = amxd_status_ok;
+        goto exit;
+    }
+
+    //get the hash implementation
+    hash_function = get_hash_function_from_user(p_user_object, &ret_status);
+    if((ret_status != amxd_status_ok) || (hash_function == NULL)) {
+        SAH_TRACEZ_ERROR(ME, "Failed to get the HashFunction parameter from the User object.");
         amxc_var_add_key(cstring_t, args, STATUS_KEY, CREDENTIAL_STATUS(error_other));
         ret_status = amxd_status_ok;
         goto exit;
@@ -306,7 +337,7 @@ amxd_status_t _CheckCredentialsDiagnostics(UNUSED amxd_object_t* object, UNUSED 
     }
 
     //Manage password comparison
-    password_formatted = compute_password(is_hashed, input_password, user_password_expected, args);
+    password_formatted = compute_password(input_username, is_hashed, hash_function, input_password, user_password_expected, args);
     when_null(password_formatted, exit);
 
     if(strcmp(password_formatted, user_password_expected) != 0) {
@@ -317,6 +348,9 @@ amxd_status_t _CheckCredentialsDiagnostics(UNUSED amxd_object_t* object, UNUSED 
 
     amxc_var_add_key(cstring_t, args, STATUS_KEY, CREDENTIAL_STATUS(credentials_good));
 exit:
+    if(password_formatted != NULL) {
+        free(password_formatted);
+    }
     SAH_TRACEZ_OUT(ME);
     return ret_status;
 }

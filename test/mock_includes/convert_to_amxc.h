@@ -85,6 +85,7 @@ typedef struct _user_dm_object_t {
     uint32_t m_user_id;
     const char* m_username;
     char* m_password;
+    char* m_hash_function;
     char* m_hashed_password;
     const char* m_group_participation;
     const char* m_role_participation;

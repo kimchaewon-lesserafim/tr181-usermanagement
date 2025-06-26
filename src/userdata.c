@@ -99,7 +99,9 @@ void clean_userdata(userdata_t* const to_clean) {
     SAH_TRACEZ_IN(ME);
     when_null(to_clean, exit);
 
+    free(to_clean->hashed_password);
     free(to_clean->all_group_ids.list);
+    to_clean->hashed_password = NULL;
     to_clean->all_group_ids.list = NULL;
 
 exit:
@@ -115,7 +117,8 @@ void fill_user_data_from_dm(userdata_t* userdata, amxd_object_t* p_user_object) 
     userdata->user_id = GET_UINT32(amxd_object_get_param_value(p_user_object, DM_USERID), NULL);
     userdata->username = GET_CHAR(amxd_object_get_param_value(p_user_object, DM_USERNAME), NULL);
     userdata->password = GET_CHAR(amxd_object_get_param_value(p_user_object, DM_PASSWD_NAME), NULL);
-    userdata->hashed_password = GET_CHAR(amxd_object_get_param_value(p_user_object, get_hashed_password_path()), NULL);
+    userdata->hash_function = GET_CHAR(amxd_object_get_param_value(p_user_object, DM_HASHFUNCTION_NAME), NULL);
+    userdata->hashed_password = amxd_object_get_cstring_t(p_user_object, get_hashed_password_path(), NULL);
     userdata->home_dir = GET_CHAR(amxd_object_get_param_value(p_user_object, get_home_directory_path()), NULL);
     userdata->role_paths = GET_CHAR(amxd_object_get_param_value(p_user_object, DM_ROLE_PARTICIPATION_NAME), NULL);
     userdata->enable = GET_BOOL(amxd_object_get_param_value(p_user_object, DM_ENABLE_NAME), NULL);

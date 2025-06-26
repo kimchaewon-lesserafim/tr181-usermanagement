@@ -306,21 +306,30 @@ static int32_t fill_userdata_password(userdata_t* p_to_fill, const amxc_var_t* c
     int32_t retval = -1;
     const char* input_password = GET_CHAR(user_parameters, DM_PASSWD_NAME);
     const char* input_hashed_password = GET_CHAR(user_parameters, get_hashed_password_path());
+    const char* input_hash_function = GET_CHAR(user_parameters, DM_HASHFUNCTION_NAME);
 
     when_str_empty(p_to_fill->username, exit);
+
+    // initialized the hash function used to generate hash password
+    p_to_fill->hash_function = input_hash_function;
 
     // initialized the password
     p_to_fill->password = PASSWORD_SPECIAL_STR;
 
+    if(p_to_fill->hashed_password != NULL) {
+        free(p_to_fill->hashed_password);
+        p_to_fill->hashed_password = NULL;
+    }
+
     if(!STRING_EMPTY(input_hashed_password)) {
         // password is set using Users.User.{i}.${prefix_}HashedPassword
         // no need to update the dm here
-        p_to_fill->hashed_password = input_hashed_password;
+        p_to_fill->hashed_password = strdup(input_hashed_password);
     } else if(STRING_EMPTY(input_password) || (strcmp(input_password, PASSWORD_SPECIAL_STR) != 0)) {
         // password set using Users.User.{i}.Password
-        p_to_fill->hashed_password = generate_password_hash(p_to_fill->username, input_password);
+        p_to_fill->hashed_password = generate_password_hash(p_to_fill->username, input_password, p_to_fill->hash_function);
     } else {
-        p_to_fill->hashed_password = input_hashed_password;
+        p_to_fill->hashed_password = (input_hashed_password != NULL) ? strdup(input_hashed_password) : NULL;
     }
 
     retval = 0;
@@ -468,6 +477,7 @@ static int32_t fill_userdata_password_on_edit(userdata_t* p_to_fill, const amxc_
     int32_t retval = -1;
     const char* input_password = NULL;
     const char* input_hashed_password = NULL;
+    const char* input_hash_function = NULL;
     amxc_string_t hashed_password_path;
 
     amxc_string_init(&hashed_password_path, 0);
@@ -479,16 +489,26 @@ static int32_t fill_userdata_password_on_edit(userdata_t* p_to_fill, const amxc_
 
     input_password = GETP_CHAR(edit_event_data, "parameters.Password.to");
     input_hashed_password = GETP_CHAR(edit_event_data, amxc_string_get(&hashed_password_path, 0));
+    input_hash_function = GETP_CHAR(edit_event_data, "parameters.HashFunction.to");
+
+    //if a new hash function is provided then use it
+    if(!STRING_EMPTY(input_hash_function)) {
+        p_to_fill->hash_function = input_hash_function;
+    }
 
     p_to_fill->password = PASSWORD_SPECIAL_STR;
 
-    if(!STRING_EMPTY(input_hashed_password)) {
-        p_to_fill->hashed_password = input_hashed_password;
-    } else if(STRING_EMPTY(input_password) || (strcmp(input_password, PASSWORD_SPECIAL_STR) != 0)) {
-        p_to_fill->hashed_password = generate_password_hash(p_to_fill->username, input_password);
+    if(p_to_fill->hashed_password != NULL) {
+        free(p_to_fill->hashed_password);
+        p_to_fill->hashed_password = NULL;
+    }
 
+    if(!STRING_EMPTY(input_hashed_password)) {
+        p_to_fill->hashed_password = strdup(input_hashed_password);
+    } else if(STRING_EMPTY(input_password) || (strcmp(input_password, PASSWORD_SPECIAL_STR) != 0)) {
+        p_to_fill->hashed_password = generate_password_hash(p_to_fill->username, input_password, p_to_fill->hash_function);
     } else {
-        p_to_fill->hashed_password = input_hashed_password;
+        p_to_fill->hashed_password = (input_hashed_password != NULL) ? strdup(input_hashed_password) : NULL;
     }
 
     retval = 0;

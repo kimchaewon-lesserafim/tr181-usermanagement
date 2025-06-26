@@ -62,6 +62,7 @@
 #include "test_datamodel.h"
 #include "test_environment.h"
 #include "dm_usermanagement.h"
+#include "passwd_hash.h"
 
 #define ME "dm"
 
@@ -71,6 +72,7 @@ static const user_dm_object_t test_user_dm_object = {
     .m_user_id = 666,
     .m_username = "test-user",
     .m_password = "",
+    .m_hash_function = CRYPT_HASH,
     .m_hashed_password = "",
     .m_group_participation = DEFAULT_GROUP_PATH,
     .m_role_participation = DEFAULT_ROLE_PATH,

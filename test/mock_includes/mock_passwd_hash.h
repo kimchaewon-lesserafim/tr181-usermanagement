@@ -59,8 +59,8 @@
 ** POSSIBILITY OF SUCH DAMAGE.
 **
 ****************************************************************************/
-#ifndef __MOCK_SYSCONF_H__
-#define __MOCK_SYSCONF_H__
+#ifndef __MOCK_PASSWD_HASH_H__
+#define __MOCK_PASSWD_HASH_H__
 
 #ifdef __cplusplus
 extern "C" {
@@ -69,9 +69,10 @@ extern "C" {
 #include "passwd_hash.h"
 
 char* __wrap_crypt(const char* key, const char* salt);
+char* __wrap_compute_password_hash_evp_digest(const char* const username, const char* const algo, const char* const salt, const char* const password);
 
 #ifdef __cplusplus
 }
 #endif
 
-#endif // __MOCK_SYSCONF_H__
+#endif // __MOCK_PASSWD_HASH_H__

@@ -76,6 +76,7 @@ extern "C" {
 #define DM_USERID "UserID"
 #define DM_USERNAME "Username"
 #define DM_PASSWD_NAME "Password"
+#define DM_HASHFUNCTION_NAME "HashFunction"
 #define DM_GROUP_PARTICIPATION_NAME "GroupParticipation"
 #define DM_ROLE_PARTICIPATION_NAME "RoleParticipation"
 #define DM_SHELL_NAME "Shell"

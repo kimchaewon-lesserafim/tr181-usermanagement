@@ -226,7 +226,7 @@ static int32_t grp_entry_entry_update(db_entry_t* p_this, const amxc_var_t* p_da
     }
 
     if(password != NULL) {
-        new_group->gr_passwd = strdup(generate_password_hash(new_group_name, password));
+        new_group->gr_passwd = generate_password_hash(new_group_name, password, CRYPT_HASH);
     } else {
         new_group->gr_passwd = strdup(grp_entry->mp_grent->gr_passwd);
     }
@@ -265,7 +265,7 @@ static int32_t grp_entry_entry_create_new(db_entry_t* p_this, const amxc_var_t* 
     }
 
     if(password != NULL) {
-        new_group->gr_passwd = strdup(generate_password_hash(new_group_name, password));
+        new_group->gr_passwd = generate_password_hash(new_group_name, password, CRYPT_HASH);
     } else {
         new_group->gr_passwd = strdup("x");
     }

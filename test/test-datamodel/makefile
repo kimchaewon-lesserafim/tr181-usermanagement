@@ -9,6 +9,7 @@ LDFLAGS +=  -lamxb \
 			-Wl,--wrap=sysconf_add_user,--wrap=sysconf_edit_user,--wrap=sysconf_del_user \
 			-Wl,--wrap=sysconf_add_group,--wrap=sysconf_edit_group,--wrap=sysconf_del_group \
 			-Wl,--wrap=crypt \
+			-Wl,--wrap=compute_password_hash_evp_digest \
 			-Wl,--wrap=usermanagement_get_dm
 
 TARGET = $(OBJDIR)/test-datamodel
