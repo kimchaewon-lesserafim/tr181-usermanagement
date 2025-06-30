@@ -9,6 +9,7 @@
          * @version 1.0
          */
         %persistent object Role[] {
+            counted with RoleNumberOfEntries;
             on action add-inst call add_instance "RoleID";
             on action del-inst call delete_instance_if_false "StaticRole";
 
@@ -17,7 +18,7 @@
              *
              * @version 1.0
              */
-            %unique %key %persistent string Alias {
+            %write-once %unique %key %persistent string Alias {
                 on action validate call check_maximum_length 64;
             }
 
@@ -53,7 +54,19 @@
              *
              * @version 1.0
              */
-            %persistent bool StaticRole = false;
+            %read-only %persistent bool StaticRole = false;
+
+            /*
+             * Comma-separated list of strings. Each list item MUST be a member of the list reported
+             * by the Users.SupportedCapabilities parameter. Capabilities that have been assigned to this Role.
+             *
+             * @version 2.18
+             */
+            %persistent csv_string RequiredCapabilities {
+                default "";
+                on action validate call check_is_in "Users.SupportedCapabilities";
+                userflags %usersetting;
+            }
 
             /**
             * Internal parameter used by the plugin itself to identify if an update has been initiated internally.

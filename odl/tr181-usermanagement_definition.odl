@@ -6,6 +6,16 @@
      * @version 1.0
      */
     %persistent object Users {
+
+        /**
+        * Comma-separated list of strings. This parameter contains the supported capabilities on this system.
+        * These are privileges that allow precise control for individual processes. Essentially, capabilities
+        * can be assigned to processes giving them necessary permissions to perform certain functions.
+        * Please refer to Linux man page on capabilities (“capabilities(7) - Linux manual page”).
+        * @version V2.18
+        */
+        %read-only csv_string SupportedCapabilities;
+
         /**
         * [ASYNC] Checks whether the input Username and Password are valid for allowing access to the user interface on the device. If not valid, then an indication of why they are not valid is output.
         * @param Username The user name for logging in to the user interface on the device.
