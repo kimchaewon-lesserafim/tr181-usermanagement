@@ -1,3 +1,9 @@
+tr181-usermanagement (0.27.0) unstable; urgency=medium
+
+  * [usermanagement] Handling capabilities
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 07 Jul 2025 12:03:00 +0000
+
 tr181-usermanagement (0.26.1) unstable; urgency=medium
 
   * [Plugin shutdown] Plugins Accessing Already-Stopped Dependencies
