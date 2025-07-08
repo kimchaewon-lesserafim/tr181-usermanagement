@@ -9,13 +9,14 @@
          * @version 1.0
          */
         %persistent object SupportedShell[] {
+            counted with SupportedShellNumberOfEntries;
 
             /*
              * A non-volatile handle used to reference this instance.
              *
              * @version 1.0
              */
-            %unique %key %persistent string Alias {
+            %write-once %unique %key %persistent string Alias {
                 on action validate call check_maximum_length 64;
             }
 
@@ -31,7 +32,7 @@
              *
              * @version 1.0
              */
-            %unique %key %persistent string Name {
+            %read-only %unique %key %persistent string Name {
                 on action validate call check_maximum_length 64;
             }
 

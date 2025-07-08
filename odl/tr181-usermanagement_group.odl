@@ -9,6 +9,7 @@
          * @version 1.0
          */
         %persistent object Group[] {
+            counted with GroupNumberOfEntries;
             on action add-inst call add_instance "GroupID";
             on action del-inst call delete_instance_if_false "StaticGroup";
 
@@ -20,7 +21,7 @@
              *
              * @version 1.0
              */
-            %unique %key %persistent string Alias;
+            %write-once %unique %key %persistent string Alias;
 
             /*
              * Enables/disables this group object instance.
@@ -76,7 +77,7 @@
              *
              * @version 1.0
              */
-            %persistent bool StaticGroup = false;
+            %read-only  %persistent bool StaticGroup = false;
 
             /**
             * Internal parameter used by the plugin itself to identify if an update has been initiated internally.

@@ -101,6 +101,16 @@ typedef struct _shell_dm_object_t {
     bool m_enable;
 } shell_dm_object_t;
 
+typedef struct _role_dm_object_t {
+    uint32_t m_index;
+    const char* m_alias;
+    bool m_enable;
+    uint32_t m_role_id;
+    const char* m_role_name;
+    const char* m_required_capabilities;
+    bool m_static_role;
+} role_dm_object_t;
+
 void fill_group_parameters(amxc_var_t* const p_to_fill, const group_dm_object_t* p_group, bool enable_id);
 amxc_var_t* convert_group_to_amxc_var(const group_dm_object_t*, bool enable_id);
 amxc_var_t* convert_group_to_amxc_var_edit_string(const group_dm_object_t* p_user, const char*, const char* before, const char*);
@@ -110,6 +120,8 @@ amxc_var_t* convert_user_to_amxc_var(const user_dm_object_t*);
 amxc_var_t* convert_user_to_amxc_var_edit_string(const user_dm_object_t*, const char*, const char*, const char*);
 
 void fill_shell_parameters(amxc_var_t* const to_fill, const shell_dm_object_t* p_shell);
+
+void fill_role_parameters(amxc_var_t* const p_to_fill, const role_dm_object_t* p_role, bool enable_id);
 
 #ifdef __cplusplus
 }

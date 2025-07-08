@@ -114,9 +114,14 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_edit_user_bus_access_role, test_setup_plugin, test_teardown_plugin),
     };
 
+    const struct CMUnitTest tests_role[] = {
+        cmocka_unit_test_setup_teardown(test_check_prevent_delete_role, test_setup_plugin, test_teardown_plugin),
+    };
+
     status = cmocka_run_group_tests_name("test usermanagement", tests, test_setup_dummy_backend, test_teardown_dummy_backend);
     status += cmocka_run_group_tests_name("test usermanagement group", tests_group, test_setup_dummy_backend, test_teardown_dummy_backend);
     status += cmocka_run_group_tests_name("test usermanagement password", tests_user, test_setup_dummy_backend, test_teardown_dummy_backend);
+    status += cmocka_run_group_tests_name("test usermanagement role", tests_role, test_setup_dummy_backend, test_teardown_dummy_backend);
 
     return status;
 }
