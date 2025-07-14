@@ -1,3 +1,9 @@
+tr181-usermanagement (0.28.0) unstable; urgency=medium
+
+  * [tr181-usermanagement] Add support of evp_digest hash function
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 14 Jul 2025 08:38:51 +0000
+
 tr181-usermanagement (0.27.0) unstable; urgency=medium
 
   * [usermanagement] Handling capabilities

@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.28.0 - 2025-07-14(08:38:50 +0000)
+
+### Other
+
+- [tr181-usermanagement] Add support of evp_digest hash function
+
 ## Release v0.27.0 - 2025-07-07(12:02:59 +0000)
 
 ### Other
