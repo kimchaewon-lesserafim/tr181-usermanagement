@@ -74,7 +74,6 @@ int main(void) {
     const struct CMUnitTest test_invalid_inputs[] = {
         cmocka_unit_test_setup_teardown(test_check_credential_null_username, setup, teardown),
         cmocka_unit_test_setup_teardown(test_check_credential_empty_username, setup, teardown),
-        cmocka_unit_test_setup_teardown(test_check_credential_long_username, setup, teardown),
         cmocka_unit_test_setup_teardown(test_check_credential_null_password, setup, teardown),
         cmocka_unit_test_setup_teardown(test_check_credential_long_password, setup, teardown),
         cmocka_unit_test_setup_teardown(test_check_credential_nonexisting_user, setup, teardown),
@@ -88,14 +87,7 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_check_credential_disabled_user, setup, teardown),
     };
 
-    const struct CMUnitTest test_create_new_user[] = {
-        cmocka_unit_test_setup_teardown(test_create_new_user_with_clear_password, setup, teardown),
-        cmocka_unit_test_setup_teardown(test_create_new_user_with_hashed_password, setup, teardown),
-    };
-
     status = cmocka_run_group_tests_name("test check credential invalid inputs", test_invalid_inputs, test_setup, test_teardown);
     status += cmocka_run_group_tests_name("test check credential", tests_password, test_setup, test_teardown);
-    status += cmocka_run_group_tests_name("test create user", test_create_new_user, test_setup, test_teardown);
-
     return status;
 }

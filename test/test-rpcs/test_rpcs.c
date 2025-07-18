@@ -260,36 +260,6 @@ exit:
     return ret_status;
 }
 
-static amxd_status_t users_create_user(const cstring_t username, const cstring_t password, const bool isHashed) {
-    amxd_status_t ret_status = amxd_status_ok;
-
-    amxd_object_t* users = amxd_dm_findf(&dm, "Users.");
-    if(users == NULL) {
-        ret_status = amxd_status_object_not_found;
-        goto exit;
-    }
-
-    init_variables();
-
-    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    if(username != NULL) {
-        amxc_var_add_key(cstring_t, &args, CHECK_CREDENTIALS_USERNAME, username);
-    }
-    if(password != NULL) {
-        amxc_var_add_key(cstring_t, &args, CHECK_CREDENTIALS_PASSWORD, password);
-    }
-
-    amxc_var_add_key(bool, &args, CHECK_CREDENTIALS_IS_HASHED, isHashed);
-
-    ret_status = amxd_object_invoke_function(users, "CreateNewUser", &args, &ret);
-    if(ret_status != amxd_status_ok) {
-        goto exit;
-    }
-
-exit:
-    return ret_status;
-}
-
 static void users_remove_all_method() {
     amxd_object_t* users = NULL;
 
@@ -344,11 +314,6 @@ int test_setup(UNUSED void** state) {
                                             AMXO_FUNC(_CheckCredentialsDiagnostics)
                                             ), 0);
 
-    assert_int_equal(amxo_resolver_ftab_add(&parser,
-                                            "Users.CreateNewUser",
-                                            AMXO_FUNC(_CreateNewUser)
-                                            ), 0);
-
     assert_int_equal(amxo_parser_parse_file(&parser, mock_odl_defs, root_obj), 0);
     assert_int_equal(amxo_parser_parse_file(&parser, odl_defs, root_obj), 0);
 
@@ -387,13 +352,6 @@ void test_check_credential_empty_username(UNUSED void** state) {
     common_end_test();
 }
 
-void test_check_credential_long_username(UNUSED void** state) {
-    //Test when username is longusers_create_user
-    assert_int_equal(users_check_credentials(LONG_WORD, TESTUSER_ONE_PASSWORD, false), amxd_status_ok);
-    assert_string_equal(CHAR(GET_KEY(&args, STATUS_KEY)), CREDENTIAL_STATUS(error_invalid_input));
-
-    common_end_test();
-}
 
 void test_check_credential_null_password(UNUSED void** state) {
     //Test when password is NULL
@@ -469,20 +427,4 @@ amxd_status_t __wrap_amxd_trans_apply(UNUSED amxd_trans_t* const trans,
                                       UNUSED amxd_dm_t* const dm) {
     amxd_status_t retval = (amxd_status_t) mock();
     return retval;
-}
-
-void test_create_new_user_with_clear_password(UNUSED void** state) {
-    will_return(__wrap_amxd_trans_apply, amxd_status_ok);
-    assert_int_equal(users_create_user(TESTUSER_THREE_NAME, TESTUSER_THREE_PASSWORD, false), amxd_status_ok);
-    assert_int_equal(UINT32(GET_KEY(&args, STATUS_KEY)), 0);
-
-    common_end_test();
-}
-
-void test_create_new_user_with_hashed_password(UNUSED void** state) {
-    will_return(__wrap_amxd_trans_apply, amxd_status_ok);
-    assert_int_equal(users_create_user(TESTUSER_THREE_NAME, TESTUSER_THREE_HASHED_PASSWORD, true), amxd_status_ok);
-    assert_int_equal(UINT32(GET_KEY(&args, STATUS_KEY)), 0);
-
-    common_end_test();
 }

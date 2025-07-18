@@ -33,9 +33,5 @@
     "Device.Users.CheckCredentialsDiagnostics": {
         "Order": 1,
         "CommandEvent": "rwxn"
-    },
-    "Device.Users.CreateNewUser": {
-        "Order": 1,
-        "CommandEvent": "rwxn"
     }
 }

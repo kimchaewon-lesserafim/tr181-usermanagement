@@ -81,7 +81,6 @@ void resolver_add_all_functions(amxo_parser_t* parser) {
 
     // Users.
     resolver_add_function(parser, CheckCredentialsDiagnostics);
-    resolver_add_function(parser, CreateNewUser);
 
     // Users.Group
     resolver_add_function(parser, sync_group_to_system);

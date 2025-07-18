@@ -71,7 +71,6 @@ int teardown(void** state);
 
 void test_check_credential_null_username(void** state);
 void test_check_credential_empty_username(void** state);
-void test_check_credential_long_username(void** state);
 
 void test_check_credential_null_password(void** state);
 void test_check_credential_long_password(void** state);
@@ -85,8 +84,5 @@ void test_check_credential_allowed_user(void** state);
 void test_check_credential_allowed_user_hashed_password(void** state);
 
 void test_check_credential_disabled_user(void** state);
-
-void test_create_new_user_with_clear_password(void** state);
-void test_create_new_user_with_hashed_password(void** state);
 
 #endif

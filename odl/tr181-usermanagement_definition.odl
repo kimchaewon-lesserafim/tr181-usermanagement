@@ -38,16 +38,6 @@
         */
         %async void CheckCredentialsDiagnostics(%in string Username, %in string Password, %in bool IsHashed = false, %out string Status);
 
-
-        /**
-        * Create a User instance on the device.
-        * @param Username The user name.
-        * @param Password The password clear or hashed.
-        * @param Hashed: Optional, boolean that indicate if password given is hashed or not (default is false).
-        *
-        * @version V1.0
-        */
-        %protected void CreateNewUser(%in string Username, %in string Password, %in bool IsHashed = false, %out string Status);
     }
 }
 
