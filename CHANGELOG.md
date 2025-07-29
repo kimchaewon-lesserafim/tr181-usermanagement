@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.28.1 - 2025-07-29(08:29:43 +0000)
+
+### Other
+
+- REP7 - Admin user can create hidden root user
+
 ## Release v0.28.0 - 2025-07-14(08:38:50 +0000)
 
 ### Other
