@@ -43,9 +43,6 @@ install: all
 	$(INSTALL) -D -p -m 0755 scripts/tr181-usermanagement.sh $(DEST)$(INITDIR)/$(COMPONENT)
 	$(INSTALL) -d -m 0755 $(DEST)//usr/share/acl.d
 	$(INSTALL) -D -p -m 0644 acl/ubus/*.json $(DEST)/usr/share/acl.d/
-	sed -i "s/START=START_ORDER/START=$(CONFIG_SAH_AMX_USERMANAGEMENT_ORDER)/" $(DEST)$(INITDIR)/$(COMPONENT)
-	sed -i "s/STOP=STOP_ORDER/STOP=$(CONFIG_SAH_AMX_USERMANAGEMENT_ORDER)/" $(DEST)$(INITDIR)/$(COMPONENT)
-
 
 package: all
 	$(INSTALL) -D -p -m 0644 odl/tr181-usermanagement_definition.odl $(PKGDIR)/etc/amx/tr181-usermanagement/tr181-usermanagement_definition.odl
