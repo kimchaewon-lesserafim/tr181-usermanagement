@@ -3,7 +3,7 @@
         instance add(0, "lighttpd-user", Username="lighttpd", UserID=103) {
             parameter Enable=true;
             parameter Password="";
-            parameter GroupParticipation="Users.Group.lighttpd-group.";
+            parameter GroupParticipation="Users.Group.lighttpd-group.,Users.Group.certificates-group.";
             parameter StaticUser=true;
             parameter Shell="Users.SupportedShell.false-shell.";
             parameter '${global_vendor_prefix_}HomeDirectory'="/home/lighttpd";
